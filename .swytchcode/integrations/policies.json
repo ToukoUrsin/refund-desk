@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "defaults": {
+    "on_violation": "fail",
+    "evaluation": "pre_execution"
+  },
+  "policies": [
+    {
+      "id": "refund-needs-complaint",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "field": "metadata",
+        "operator": "not_exists"
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "Every refund must carry the complaint it settles in metadata."
+      }
+    },
+    {
+      "id": "agent-refund-limit",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "field": "amount",
+        "operator": "\u003e",
+        "value": 10000
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "The agent may refund at most 100 USD per complaint.",
+        "hint": "Send the complaint to the human review queue instead."
+      }
+    }
+  ]
+}
