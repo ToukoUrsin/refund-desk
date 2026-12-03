@@ -22,6 +22,7 @@ hits = collections.defaultdict(list)
 counters = {"swy": 0, "llm": 0}
 audit = collections.deque(maxlen=60)
 executed = {}  # complaint id -> {"pi", "cents", "refund"} of the refund this machine executed
+DECIDE_SLOTS = threading.BoundedSemaphore(2)  # at most two decisions at once on the 512 MB machine; others wait
 MIN_TEXT_SHARE = 0.75  # looks_like_text: every one of the 1,000 held-out complaints scores 0.88 or more; gibberish scores near 0
 lock = threading.Lock()
 
@@ -64,6 +65,11 @@ def health():
 
 def decide_full(c):
     """Both reads and the screening call in parallel, then the rule, then the reply."""
+    with DECIDE_SLOTS:
+        return _decide_full(c)
+
+
+def _decide_full(c):
     t0 = time.time()
     share = D.looks_like_text(c)
     with ThreadPoolExecutor(2) as ex:

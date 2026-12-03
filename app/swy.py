@@ -1,9 +1,10 @@
 """Every Stripe call goes through the Swytchcode CLI: the agent never holds the Stripe key, policies.json is checked
 before each call, and every call lands in Swytchcode's audit log."""
-import hashlib, json, os, subprocess, time
+import hashlib, json, os, subprocess, threading, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.environ.get("SWYTCHCODE_BIN", "swytchcode")
+SLOTS = threading.BoundedSemaphore(int(os.environ.get("SWY_SLOTS", "3")))  # swytchcode processes alive at once (memory)
 
 
 STANDIN_CENTS = 10000  # test-mode stand-in for the customer's original payment: one per complaint, so Stripe refuses refunds above it in total
@@ -20,7 +21,8 @@ def exec_(canonical_id, body, idempotency_key=None):
         cmd += ["--header", f"Idempotency-Key={idempotency_key}"]
     t0 = time.time()
     try:
-        p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=45)
+        with SLOTS:
+            p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=45)
     except subprocess.TimeoutExpired:
         return {"canonical_id": canonical_id, "status": "error", "error": "swytchcode exec timed out after 45 s", "ms": 45000, "idempotency_key": idempotency_key}
     ms = int((time.time() - t0) * 1000)

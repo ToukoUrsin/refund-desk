@@ -49,7 +49,9 @@ def classify(c, q=None):
 
 def neighbours(c, k=K, q=None):
     q = vec(c) if q is None else q
-    s = _idx["lk"](q, _idx["P"])[0]
+    # P @ q.T keeps P as it is; linear_kernel(q, P) made scipy copy the whole 23,786-row matrix per call, which ran a
+    # 512 MB machine out of memory under three concurrent decisions. Rows are L2-normalised, so this is the same cosine.
+    s = (_idx["P"] @ q.T).toarray().ravel()
     top = s.argsort()[::-1][:k]
     return [{**_idx["past"][j], "similarity": round(float(s[j]), 3)} for j in top]
 

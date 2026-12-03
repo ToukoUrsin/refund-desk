@@ -31,7 +31,7 @@
       },
       "action": {
         "type": "POLICY_BLOCKED",
-        "message": "A single refund over 100 USD needs a person; the agent may not send it.",
+        "message": "The agent may refund at most 100 USD per complaint.",
         "hint": "Send the complaint to the human review queue instead."
       }
     }
