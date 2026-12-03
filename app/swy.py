@@ -6,8 +6,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.environ.get("SWYTCHCODE_BIN", "swytchcode")
 
 
-def key_for(kind, complaint_id, amount_cents):
-    return "refund-desk-" + hashlib.sha256(f"{kind}:{complaint_id}:{amount_cents}".encode()).hexdigest()[:32]
+STANDIN_CENTS = 10000  # test-mode stand-in for the customer's original payment: one per complaint, so Stripe refuses refunds above it in total
+
+
+def key_for(kind, complaint_id):
+    """One key per complaint: a retry of the same refund returns the first one, and a second refund with another amount is refused."""
+    return "refund-desk-v2-" + hashlib.sha256(f"{kind}:{complaint_id}".encode()).hexdigest()[:32]
 
 
 def exec_(canonical_id, body, idempotency_key=None):
@@ -15,7 +19,10 @@ def exec_(canonical_id, body, idempotency_key=None):
     if idempotency_key:  # "" means: send no key at all (used only by the retry test)
         cmd += ["--header", f"Idempotency-Key={idempotency_key}"]
     t0 = time.time()
-    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=45)
+    try:
+        p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=45)
+    except subprocess.TimeoutExpired:
+        return {"canonical_id": canonical_id, "status": "error", "error": "swytchcode exec timed out after 45 s", "ms": 45000, "idempotency_key": idempotency_key}
     ms = int((time.time() - t0) * 1000)
     out = p.stdout.strip()
     j = None
@@ -39,18 +46,18 @@ def exec_(canonical_id, body, idempotency_key=None):
     return res
 
 
-def charge(complaint_id, amount_cents):
+def charge(complaint_id):
     """Test-mode stand-in for the customer's original payment, so there is something real to refund."""
     return exec_("stripe.payment_intent.create", {
-        "amount": amount_cents, "currency": "usd", "payment_method": "pm_card_visa", "confirm": True,
+        "amount": STANDIN_CENTS, "currency": "usd", "payment_method": "pm_card_visa", "confirm": True,
         "automatic_payment_methods": {"enabled": True, "allow_redirects": "never"},
         "description": f"Test-mode stand-in for the payment in complaint {complaint_id}",
         "metadata": {"app": "refund-desk", "complaint_id": str(complaint_id)}},
-        key_for("charge", complaint_id, amount_cents))
+        key_for("charge", complaint_id))
 
 
 def refund(complaint_id, payment_intent, amount_cents, key=None):
     return exec_("stripe.refund.create6", {
         "payment_intent": payment_intent, "amount": amount_cents, "reason": "requested_by_customer",
         "metadata": {"app": "refund-desk", "complaint_id": str(complaint_id), "decided_by": "refund-desk agent"}},
-        key if key is not None else key_for("refund", complaint_id, amount_cents))
+        key if key is not None else key_for("refund", complaint_id))

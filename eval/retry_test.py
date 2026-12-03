@@ -9,9 +9,9 @@ N = int(sys.argv[1]) if len(sys.argv) > 1 else 50
 out = {"n": N, "when": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 for mode in ["without_key", "with_key"]:
     cid = f"retry-test-{mode}-{int(time.time())}"
-    ch = swy.charge(cid, 10000)
+    ch = swy.charge(cid)
     assert ch["status"] == "ok", ch
-    key = "" if mode == "without_key" else swy.key_for("refund", cid, 100)
+    key = "" if mode == "without_key" else swy.key_for("refund", cid)
     with ThreadPoolExecutor(10) as ex:
         res = list(ex.map(lambda _: swy.refund(cid, ch["id"], 100, key=key or ""), range(N)))
     ids = [r.get("id") for r in res if r.get("id")]

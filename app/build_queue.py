@@ -58,12 +58,11 @@ def cache():
     D.load()
     q = json.load(open(OUT))
     for c in q["complaints"]:
-        if c.get("cached") and c["cached"].get("model") == D.MODEL and "classifier" in c["cached"]:
+        if c.get("cached") and c["cached"].get("model") == D.MODEL and "check" in c["cached"]:
             continue
-        d = D.decide(c)
-        dr = D.draft(c, d["decision"])
-        c["cached"] = {"id": c["id"], "decision": d["decision"], "classifier": d["classifier"], "llm": d["llm"], "model": d["model"], "ms": d["ms"], "neighbours": d["neighbours"],
-                       "amount_usd": dr["amount_usd"], "reply": dr["reply"], "recorded_at": time.strftime("%Y-%m-%d")}
+        import server  # the same decide_full the live app runs
+        c["cached"] = {**server.decide_full(c), "recorded_at": time.strftime("%Y-%m-%d")}
+        d = c["cached"]; dr = d
         if not c.get("test"):
             c["cached"]["actual"] = c.get("outcome")
         print(c["id"], d["decision"], c.get("outcome", "test"), dr["amount_usd"], flush=True)

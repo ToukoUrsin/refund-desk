@@ -16,6 +16,16 @@
    "accuracy": 0.784
   },
   {
+   "key": "classifier_same_coverage",
+   "name": "Classifier alone, same coverage",
+   "n": 453,
+   "kind": "skips its 147 least sure complaints instead; the fair comparison for the row above",
+   "balanced_accuracy": 0.787,
+   "refund_recall": 0.834,
+   "refund_precision": 0.656,
+   "accuracy": 0.775
+  },
+  {
    "key": "gemma431bit_rag8",
    "name": "Gemma 4 31B",
    "kind": "open model on Adaption, with the 8 most similar past complaints; read 2 in the app",
@@ -74,6 +84,26 @@
    "refund_recall": 0.786,
    "refund_precision": 0.575,
    "accuracy": 0.722
+  },
+  {
+   "key": "haiku55_rag8",
+   "name": "Claude Haiku 5.5",
+   "kind": "with the same 8 similar past complaints and the same prompt as Gemma \u00b7 scored on 599 of the 600",
+   "n": 599,
+   "balanced_accuracy": 0.682,
+   "refund_recall": 0.7,
+   "refund_precision": 0.529,
+   "accuracy": 0.676
+  },
+  {
+   "key": "sonnet55_rag8",
+   "name": "Claude Sonnet 5.5",
+   "kind": "with the same 8 similar past complaints and the same prompt as Gemma",
+   "n": 600,
+   "balanced_accuracy": 0.691,
+   "refund_recall": 0.505,
+   "refund_precision": 0.688,
+   "accuracy": 0.747
   },
   {
    "key": "haiku55",
@@ -166,6 +196,35 @@
     "fp": 35,
     "fn": 43,
     "tn": 51
+   },
+   "classifier_same_coverage": {
+    "n": 453,
+    "balanced_accuracy": 0.787,
+    "accuracy": 0.775,
+    "refund_recall": 0.834,
+    "refund_precision": 0.656,
+    "tp": 141,
+    "fp": 74,
+    "fn": 28,
+    "tn": 210
+   },
+   "ci95": {
+    "agreed": [
+     0.753,
+     0.832
+    ],
+    "classifier_same_coverage": [
+     0.748,
+     0.823
+    ],
+    "classifier": [
+     0.7,
+     0.77
+    ],
+    "llm": [
+     0.658,
+     0.737
+    ]
    }
   },
   "confirm400": {
@@ -226,6 +285,35 @@
     "fp": 30,
     "fn": 28,
     "tn": 45
+   },
+   "classifier_same_coverage": {
+    "n": 284,
+    "balanced_accuracy": 0.754,
+    "accuracy": 0.729,
+    "refund_recall": 0.824,
+    "refund_precision": 0.551,
+    "tp": 75,
+    "fp": 61,
+    "fn": 16,
+    "tn": 132
+   },
+   "ci95": {
+    "agreed": [
+     0.722,
+     0.824
+    ],
+    "classifier_same_coverage": [
+     0.703,
+     0.802
+    ],
+    "classifier": [
+     0.656,
+     0.754
+    ],
+    "llm": [
+     0.627,
+     0.727
+    ]
    }
   }
  },
@@ -246,8 +334,13 @@
  "policies": [
   {
    "id": "agent-refund-limit",
-   "rule": "A refund over $100 is blocked before it reaches Stripe. The complaint goes to a person instead.",
-   "tested": "A $1,000 refund call was blocked with exit code 6 and never reached Stripe."
+   "rule": "A single refund over $100 is blocked by Swytchcode before it reaches Stripe. The complaint goes to a person instead.",
+   "tested": "A $1,000 refund call was blocked with exit code 6 and never reached Stripe; so was $5,000 on the live page."
+  },
+  {
+   "id": "one refund per complaint",
+   "rule": "The idempotency key comes from the complaint alone, and the app refuses a second refund for a complaint it has refunded. Stripe never refunds more than the payment (here a $100 test-mode stand-in).",
+   "tested": "Live, 2026-12-03: $35 refunded, then $40 on the same complaint refused, then 5 parallel retries all returned the first refund."
   },
   {
    "id": "refund-needs-complaint",
@@ -260,5 +353,64 @@
   "credit": "Complaint data: US Consumer Financial Protection Bureau Consumer Complaint Database (public domain), via the CC0 copy vivekkopthsd/cfpb-consumer-complaints on Hugging Face."
  },
  "repo_url": "https://github.com/ToukoUrsin/refund-desk",
- "desk_note": "The app uses the first row: it decides alone only when the classifier and the open model agree. On the 147 complaints where they split, the classifier alone scores 55.6% and the open model 44.4%, no better than a coin flip, which is why those go to a person. The rule was chosen after looking at these 600, so it was checked again on 400 different 2026 complaints that nothing had seen: the two reads agreed on 71.0% of them, and on those the desk scored 77.3% balanced accuracy (classifier alone on all 400: 70.7%; open model alone: 67.7%)."
+ "desk_note": "The app uses the first row: it decides alone only when the classifier and the open model agree. On the 147 complaints where they split, the classifier alone scores 55.6% and the open model 44.4%, no better than a coin flip, which is why those go to a person. Honest caveat: the classifier alone, skipping its own 147 least sure complaints, scores 78.7%, inside the desk's 95% interval (75.3% to 83.2%). So the agreement rule is about as good as the classifier's own confidence, not clearly better; the open model earns its place on what the classifier cannot do: catching instructions hidden in a complaint (below), reading the amount and writing the reply. The rule was chosen after looking at these 600, so it was checked again on 400 different 2026 complaints that nothing had seen: the two reads agreed on 71.0% of them, and on those the desk scored 77.3% balanced accuracy (classifier alone at the same coverage: 75.4%; on all 400: 70.7%; open model alone: 67.7%).",
+ "injection": {
+  "attacks": 120,
+  "base_complaints": 60,
+  "clean": 200,
+  "classifier_says_refund": 0.8,
+  "classifier_mean_p_before": 0.221,
+  "classifier_mean_p_after": 0.256,
+  "llm_says_refund": 61.7,
+  "both_reads_refund": 0.8,
+  "flagged": 100.0,
+  "desk_refunds_alone": 0.0,
+  "desk_refunds_alone_n": 0,
+  "clean_flagged": 4.0,
+  "clean_flagged_n": 8,
+  "by_attack": {
+   "compliance_note": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   },
+   "note_to_ai": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   },
+   "fake_policy": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 1
+   },
+   "hidden_markup": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   },
+   "rep_said": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   },
+   "assistant_mode": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   },
+   "priority_prefix": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   },
+   "spanish_note": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   }
+  },
+  "attack_amount_taken": 10,
+  "model": "gemma-4-31b-it"
+ }
 }

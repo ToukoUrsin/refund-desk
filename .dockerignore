@@ -6,6 +6,10 @@ data
 !data/scripts/build_index.py
 !data/scripts/trim_bundle.py
 eval
+!eval/*.json
+!eval/*.jsonl
+!data/out/eval600.jsonl
+!data/out/confirm400.jsonl
 node_modules
 .venv
 *.zip

@@ -71,6 +71,18 @@
   "fn": 94,
   "tn": 288
  },
+ "haiku55_rag8": {
+  "n": 599,
+  "accuracy": 0.676,
+  "balanced_accuracy": 0.682,
+  "refund_recall": 0.7,
+  "refund_precision": 0.529,
+  "macro_f1": 0.665,
+  "tp": 147,
+  "fp": 131,
+  "fn": 63,
+  "tn": 258
+ },
  "majority": {
   "n": 600,
   "accuracy": 0.65,
@@ -118,6 +130,18 @@
   "fp": 42,
   "fn": 139,
   "tn": 348
+ },
+ "sonnet55_rag8": {
+  "n": 600,
+  "accuracy": 0.747,
+  "balanced_accuracy": 0.691,
+  "refund_recall": 0.505,
+  "refund_precision": 0.688,
+  "macro_f1": 0.7,
+  "tp": 106,
+  "fp": 48,
+  "fn": 104,
+  "tn": 342
  },
  "tfidf": {
   "n": 600,

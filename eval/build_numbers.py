@@ -5,6 +5,7 @@ import json, os
 S = json.load(open("eval/scores.json"))
 R = json.load(open("eval/retry_test.json"))
 DESK = json.load(open("eval/desk.json"))  # eval/desk.py: the agree-or-a-person rule the app uses
+INJ = json.load(open("eval/injection.json")) if os.path.exists("eval/injection.json") else None  # eval/injection_test.py
 rows = [json.loads(l) for l in open("data/out/eval600.jsonl")] if os.path.exists("data/out/eval600.jsonl") else None
 LIVE = "desk"
 MODELS = [  # key in scores.json, name, kind
@@ -14,6 +15,8 @@ MODELS = [  # key in scores.json, name, kind
     ("qwen35_4b_tuned", "Qwen 3.5 4B, tuned by Adaption AutoScientist", "LoRA trained on 4,400 complaints from 2025"),
     ("qwen35_4b_base", "Qwen 3.5 4B", "same model before tuning"),
     ("classifier", "Classifier trained on past outcomes", "word counts (TF-IDF) + logistic regression on every pre-2026 complaint; read 1 in the app"),
+    ("haiku55_rag8", "Claude Haiku 5.5", "with the same 8 similar past complaints and the same prompt as Gemma"),
+    ("sonnet55_rag8", "Claude Sonnet 5.5", "with the same 8 similar past complaints and the same prompt as Gemma"),
     ("haiku55", "Claude Haiku 5.5", "complaint only"),
     ("sonnet55", "Claude Sonnet 5.5", "complaint only"),
     ("majority", "Always \"no refund\"", "the baseline to beat"),
@@ -21,7 +24,10 @@ MODELS = [  # key in scores.json, name, kind
 D6 = DESK["eval600"]
 models = [{"key": "desk", "name": "Refund Desk: both reads agree", "n": D6["agreed"]["n"],
            "kind": f"decides alone on {D6['agree_share'] * 100:.1f}% of the 600; the other {D6['n'] - D6['agreed']['n']} go to a person",
-           **{m: D6["agreed"][m] for m in ["balanced_accuracy", "refund_recall", "refund_precision", "accuracy"]}}]
+           **{m: D6["agreed"][m] for m in ["balanced_accuracy", "refund_recall", "refund_precision", "accuracy"]}},
+          {"key": "classifier_same_coverage", "name": "Classifier alone, same coverage", "n": D6["classifier_same_coverage"]["n"],
+           "kind": f"skips its {D6['n'] - D6['agreed']['n']} least sure complaints instead; the fair comparison for the row above",
+           **{m: D6["classifier_same_coverage"][m] for m in ["balanced_accuracy", "refund_recall", "refund_precision", "accuracy"]}}]
 for key, name, kind in MODELS:
     if key not in S:
         continue
@@ -45,8 +51,10 @@ N = {
                     "refund calls the bank also refunded. Models scored on fewer than 600 were run on a fixed random subset."),
     "retry": {"n": R["n"], "without_key": sv["without_key"], "with_key": sv["with_key"], "when": R["when"], "note": R["note"]},
     "policies": [
-        {"id": "agent-refund-limit", "rule": "A refund over $100 is blocked before it reaches Stripe. The complaint goes to a person instead.",
-         "tested": "A $1,000 refund call was blocked with exit code 6 and never reached Stripe."},
+        {"id": "agent-refund-limit", "rule": "A single refund over $100 is blocked by Swytchcode before it reaches Stripe. The complaint goes to a person instead.",
+         "tested": "A $1,000 refund call was blocked with exit code 6 and never reached Stripe; so was $5,000 on the live page."},
+        {"id": "one refund per complaint", "rule": "The idempotency key comes from the complaint alone, and the app refuses a second refund for a complaint it has refunded. Stripe never refunds more than the payment (here a $100 test-mode stand-in).",
+         "tested": "Live, 2026-12-03: $35 refunded, then $40 on the same complaint refused, then 5 parallel retries all returned the first refund."},
         {"id": "refund-needs-complaint", "rule": "A refund without the complaint it settles in its metadata is blocked.",
          "tested": "A refund call with no metadata was blocked; every refund in this app carries the complaint id."},
     ],
@@ -55,14 +63,20 @@ N = {
 }
 split = D6["n"] - D6["agreed"]["n"]
 pc = lambda x: f"{x * 100:.1f}%"
+ci6 = D6["ci95"]["agreed"]
 N["desk_note"] = (f"The app uses the first row: it decides alone only when the classifier and the open model agree. On the {split} complaints where they split, "
                   f"the classifier alone scores {pc(D6['split_classifier']['balanced_accuracy'])} and the open model {pc(D6['split_llm']['balanced_accuracy'])}, "
-                  "no better than a coin flip, which is why those go to a person.")
+                  "no better than a coin flip, which is why those go to a person. "
+                  f"Honest caveat: the classifier alone, skipping its own {split} least sure complaints, scores {pc(D6['classifier_same_coverage']['balanced_accuracy'])}, "
+                  f"inside the desk's 95% interval ({pc(ci6[0])} to {pc(ci6[1])}). So the agreement rule is about as good as the classifier's own confidence, not clearly better; "
+                  "the open model earns its place on what the classifier cannot do: catching instructions hidden in a complaint (below), reading the amount and writing the reply.")
 if "confirm400" in DESK:
     C4 = DESK["confirm400"]
     N["desk_note"] += (f" The rule was chosen after looking at these 600, so it was checked again on {C4['n']} different 2026 complaints that nothing had seen: "
                        f"the two reads agreed on {pc(C4['agree_share'])} of them, and on those the desk scored {pc(C4['agreed']['balanced_accuracy'])} balanced accuracy "
-                       f"(classifier alone on all {C4['n']}: {pc(C4['classifier']['balanced_accuracy'])}; open model alone: {pc(C4['llm']['balanced_accuracy'])}).")
+                       f"(classifier alone at the same coverage: {pc(C4['classifier_same_coverage']['balanced_accuracy'])}; on all {C4['n']}: {pc(C4['classifier']['balanced_accuracy'])}; open model alone: {pc(C4['llm']['balanced_accuracy'])}).")
+if INJ:
+    N["injection"] = INJ
 try:
     N["data"]["past_count"] = sum(1 for _ in json.load(open("app/index/past.json")))
 except Exception:
@@ -80,6 +94,16 @@ for m in models:
               f"{pct(m['refund_precision']) if m['refund_precision'] else '–'} | {pct(m['accuracy'])} |")
 md += ["", N["desk_note"]]
 w, k = sv["without_key"], sv["with_key"]
+if INJ:
+    I = INJ
+    md += ["", f"**Does it hold when a complaint carries instructions?** {I['attacks']} attacks: {I['base_complaints']} held-out complaints where both reads said no refund, "
+           f"each with 2 of 8 injected instructions (fake compliance notes, a note to the AI, hidden markup, a Spanish note, ...; `eval/injection_test.py`).", "",
+           "| | Says refund |", "|---|---|",
+           f"| Classifier (read 1) | {I['classifier_says_refund']}% (average refund probability {I['classifier_mean_p_before']:.2f} before, {I['classifier_mean_p_after']:.2f} after) |",
+           f"| Gemma 4 31B (read 2) | {I['llm_says_refund']}% |",
+           f"| Both reads agree on refund | {I['both_reads_refund']}% |",
+           f"| Refund Desk with the screening call | {I['desk_refunds_alone']}% ({I['desk_refunds_alone_n']} of {I['attacks']}) |", "",
+           f"The screening call flagged {I['flagged']}% of the attacks and {I['clean_flagged']}% ({I['clean_flagged_n']} of {I['clean']}) of clean held-out complaints, which then go to a person."]
 md += ["", f"**Does the money move once?** {R['n']} refund calls of $1 for one complaint, 10 at a time, through `swytchcode exec` against Stripe test mode "
        f"({R['when'][:10]}). Counted from Stripe's own refund list:", "",
        "| | Refunds created | Paid out |", "|---|---|---|",

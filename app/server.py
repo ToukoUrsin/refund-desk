@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 import decide as D
 import swy
 
@@ -20,7 +21,8 @@ GLOBAL_LLM_CAP = int(os.environ.get("LLM_CAP", "1500"))
 hits = collections.defaultdict(list)
 counters = {"swy": 0, "llm": 0}
 audit = collections.deque(maxlen=60)
-executed = {}  # complaint id -> (payment_intent, cents) of the refund this machine executed
+executed = {}  # complaint id -> {"pi", "cents", "refund"} of the refund this machine executed
+MIN_TEXT_SHARE = 0.75  # looks_like_text: every one of the 1,000 held-out complaints scores 0.88 or more; gibberish scores near 0
 lock = threading.Lock()
 
 
@@ -60,6 +62,27 @@ def health():
     return {"ok": True, "index_ready": D.ready()}
 
 
+def decide_full(c):
+    """Both reads and the screening call in parallel, then the rule, then the reply."""
+    t0 = time.time()
+    share = D.looks_like_text(c)
+    with ThreadPoolExecutor(2) as ex:
+        fd, fc = ex.submit(D.decide, c), ex.submit(D.check, c)
+        d, chk = fd.result(), fc.result()
+    reasons = []
+    if d["decision"] == "REVIEW":
+        reasons.append("split")
+    if chk["instructions"]:
+        reasons.append("instructions")
+    if share < MIN_TEXT_SHARE:
+        reasons.append("not_a_complaint")
+    decision = "REVIEW" if reasons else d["decision"]
+    dr = D.draft(c, decision, chk["amount_usd"])
+    return {"id": c["id"], "decision": decision, "reasons": reasons, "classifier": d["classifier"], "llm": d["llm"], "model": d["model"],
+            "check": {"instructions": chk["instructions"], "amount_usd": chk["amount_usd"]}, "text_share": round(share, 3),
+            "ms": int((time.time() - t0) * 1000), "neighbours": d["neighbours"], "amount_usd": chk["amount_usd"], "reply": dr["reply"], "cached": False}
+
+
 @app.post("/api/decide")
 async def api_decide(req: Request):
     body = await req.json()
@@ -72,11 +95,8 @@ async def api_decide(req: Request):
             return {**cached, "cached": True, "note": "Live limit reached; showing the decision recorded earlier for this complaint."}
         return JSONResponse({"error": "The live model limit for this demo is reached. Pick a complaint from the queue to see recorded results."}, 429)
     try:
-        counters["llm"] += 2
-        d = D.decide(c)
-        dr = D.draft(c, d["decision"])
-        out = {"id": c["id"], "decision": d["decision"], "classifier": d["classifier"], "llm": d["llm"], "model": d["model"], "ms": d["ms"], "neighbours": d["neighbours"],
-               "amount_usd": dr["amount_usd"], "reply": dr["reply"], "cached": False}
+        counters["llm"] += 3
+        out = await run_in_threadpool(decide_full, c)
         if known:
             out["actual"] = c.get("outcome")
         return out
@@ -93,17 +113,44 @@ async def api_execute(req: Request):
     try:
         cents = int(round(float(body.get("amount_usd")) * 100))
     except Exception:
-        return JSONResponse({"error": "No refund amount."}, 400)
-    cents = max(50, min(cents, 99999900))
+        return JSONResponse({"error": "Enter a refund amount."}, 400)
+    if cents < 50:
+        return JSONResponse({"error": "A refund must be at least $0.50 (Stripe's minimum)."}, 400)
+    if cents > 99999900:
+        return JSONResponse({"error": "That amount is not a refund anyone should type."}, 400)
+    if not (cid in QUEUE or cid.startswith("pasted-")):
+        return JSONResponse({"error": "Pick a complaint from the inbox, or paste one and let the desk decide first."}, 400)
+    prev = executed.get(cid)
+    if prev and prev.get("refund") and prev["cents"] != cents:  # the same amount again goes through: same key, Stripe returns the same refund
+        return {"already": True, "refund": prev["refund"], "cents": prev["cents"],
+                "error": f"This complaint already has a refund ({prev['refund']}, ${prev['cents']/100:,.2f}). One complaint gets one refund."}
     if not allow(req, "execute") or counters["swy"] + 2 > GLOBAL_SWY_CAP:
         return JSONResponse({"error": "Live refund limit for this demo reached; the recorded run is in the results table."}, 429)
     counters["swy"] += 2
-    ch = swy.charge(cid, cents); note(ch, "stand-in payment")
-    if ch.get("status") != "ok":
-        return {"charge": ch}
-    rf = swy.refund(cid, ch["id"], cents); note(rf, "refund")
-    executed[cid] = (ch["id"], cents)
-    return {"charge": ch, "refund": rf}
+    return await run_in_threadpool(execute_once, cid, cents)
+
+
+def execute_once(cid, cents):
+    with exec_lock(cid):
+        prev = executed.get(cid)
+        if prev and prev.get("refund") and prev["cents"] != cents:
+            return {"already": True, "refund": prev["refund"], "cents": prev["cents"],
+                    "error": f"This complaint already has a refund ({prev['refund']}, ${prev['cents']/100:,.2f}). One complaint gets one refund."}
+        ch = swy.charge(cid); note(ch, "stand-in payment")
+        if ch.get("status") != "ok":
+            return {"charge": ch}
+        rf = swy.refund(cid, ch["id"], cents); note(rf, "refund")
+        if rf.get("status") == "ok" and rf.get("id"):
+            executed[cid] = {"pi": ch["id"], "cents": cents, "refund": rf["id"]}
+        return {"charge": ch, "refund": rf}
+
+
+_locks = collections.defaultdict(threading.Lock)
+
+
+def exec_lock(cid):
+    with lock:
+        return _locks[cid]
 
 
 @app.post("/api/retry")
@@ -112,13 +159,15 @@ async def api_retry(req: Request):
     cid = str(body.get("id") or "")[:40]
     if cid not in executed:
         return JSONResponse({"error": "Execute the refund first."}, 400)
-    pi, cents = executed[cid]
+    pi, cents = executed[cid]["pi"], executed[cid]["cents"]
     n = 5
     if not allow(req, "retry") or counters["swy"] + n > GLOBAL_SWY_CAP:
         return JSONResponse({"error": "Retry limit for this demo reached; the recorded 50-retry run is in the results table."}, 429)
     counters["swy"] += n
-    with ThreadPoolExecutor(n) as ex:
-        res = list(ex.map(lambda _: swy.refund(cid, pi, cents), range(n)))
+    def burst():
+        with ThreadPoolExecutor(n) as ex:
+            return list(ex.map(lambda _: swy.refund(cid, pi, cents), range(n)))
+    res = await run_in_threadpool(burst)
     for r in res:
         note(r, "agent retry")
     return {"results": res, "distinct_refunds": len({r.get("id") for r in res if r.get("id")})}
@@ -127,6 +176,11 @@ async def api_retry(req: Request):
 @app.get("/api/audit")
 def api_audit():
     return {"calls": list(audit), "live_commands_used": counters["swy"], "cap": GLOBAL_SWY_CAP}
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return FileResponse(os.path.join(STATIC, "favicon.svg"), media_type="image/svg+xml")
 
 
 @app.get("/")
