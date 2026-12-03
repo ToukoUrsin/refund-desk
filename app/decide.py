@@ -2,8 +2,7 @@
 REFUND or NO_REFUND with the exact prompt that was scored on the held-out set, then draft the reply and pull out the
 disputed amount in a second call."""
 import json, os, re, time, threading
-import httpx, joblib
-from sklearn.metrics.pairwise import linear_kernel
+import httpx
 
 HERE = os.path.dirname(__file__)
 BASE = "https://api.prod.adaptionlabs.ai/api/v1"
@@ -14,6 +13,9 @@ _ready = threading.Event()
 
 
 def load():
+    import joblib  # imported here so the web server starts before scikit-learn loads
+    from sklearn.metrics.pairwise import linear_kernel
+    _idx["lk"] = linear_kernel
     v, P = joblib.load(os.path.join(HERE, "index", "tfidf.joblib"))
     past = json.load(open(os.path.join(HERE, "index", "past.json")))
     _idx.update(v=v, P=P, past=past)
@@ -31,7 +33,7 @@ def doc(product, sub_product, issue, sub_issue, narrative):
 def neighbours(c, k=K):
     _ready.wait(30)
     q = _idx["v"].transform([doc(c.get("product") or "-", c.get("sub_product") or "-", c.get("issue") or "-", c.get("sub_issue") or "-", c["narrative"])])
-    s = linear_kernel(q, _idx["P"])[0]
+    s = _idx["lk"](q, _idx["P"])[0]
     top = s.argsort()[::-1][:k]
     return [{**_idx["past"][j], "similarity": round(float(s[j]), 3)} for j in top]
 
@@ -47,11 +49,12 @@ def decision_prompt(c, nb):
 
 def _call(prompt, max_tokens=16):
     key = os.environ["ADAPTION_API_KEY"]
-    for attempt in range(3):
+    for attempt in range(4):
         r = httpx.post(BASE + "/responses", headers={"Authorization": f"Bearer {key}"}, timeout=45,
                        json={"model": MODEL, "input": prompt, "max_output_tokens": max_tokens})
         if r.status_code == 429:
-            time.sleep(2 + attempt * 3); continue
+            m = re.search(r"(\d+) second", r.text)
+            time.sleep(min(int(m.group(1)) if m else 2 + attempt * 2, 8)); continue
         r.raise_for_status()
         d = r.json()
         out = d.get("output_text") or "".join(x.get("text", "") for o in d.get("output", []) if o.get("type") == "message" for x in o.get("content", []))
@@ -69,7 +72,8 @@ def decide(c):
 
 
 REPLY = """You write the bank's reply to a customer complaint. The decision is already made: {decision}.
-Write a short, plain reply (at most 90 words) to the customer. If REFUND, say what is refunded. If NO_REFUND, explain kindly and say what happens next.
+Write a short, plain reply (at most 90 words) to the customer. If REFUND, say the bank is refunding the amount the customer disputes. If NO_REFUND, explain kindly and say what happens next.
+Use only facts stated in the complaint. Never invent amounts, fee names, dates, account details or promises (for example about credit reports).
 Also give the amount in US dollars the customer asks to get back, as written in the complaint (amounts look like {{$35.00}}); null if none is stated.
 Return only JSON: {{"amount_usd": number or null, "reply": "..."}}
 

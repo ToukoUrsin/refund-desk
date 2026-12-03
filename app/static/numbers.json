@@ -1,0 +1,111 @@
+{
+ "heldout": {
+  "n": 600,
+  "period": "between 2026-01-02 and 2026-07-20",
+  "refund_share": 0.35
+ },
+ "models": [
+  {
+   "key": "gemma431bit_rag8",
+   "name": "Gemma 4 31B",
+   "kind": "open model on Adaption, with the 8 most similar past complaints \u00b7 scored on 44 of the 600",
+   "n": 44,
+   "balanced_accuracy": 0.771,
+   "refund_recall": 0.75,
+   "refund_precision": 0.75,
+   "accuracy": 0.773
+  },
+  {
+   "key": "gemma426ba4bit_rag8",
+   "name": "Gemma 4 26B A4B",
+   "kind": "open model on Adaption, with the 8 most similar past complaints \u00b7 scored on 49 of the 600",
+   "n": 49,
+   "balanced_accuracy": 0.745,
+   "refund_recall": 0.789,
+   "refund_precision": 0.625,
+   "accuracy": 0.735
+  },
+  {
+   "key": "gemma426ba4bit_zero",
+   "name": "Gemma 4 26B A4B",
+   "kind": "open model on Adaption, complaint only \u00b7 scored on 257 of the 600",
+   "n": 257,
+   "balanced_accuracy": 0.7,
+   "refund_recall": 0.648,
+   "refund_precision": 0.576,
+   "accuracy": 0.716
+  },
+  {
+   "key": "tfidf",
+   "name": "Word-count classifier",
+   "kind": "TF-IDF + logistic regression on every pre-2026 complaint",
+   "n": 600,
+   "balanced_accuracy": 0.738,
+   "refund_recall": 0.79,
+   "refund_precision": 0.574,
+   "accuracy": 0.722
+  },
+  {
+   "key": "haiku55",
+   "name": "Claude Haiku 5.5",
+   "kind": "complaint only \u00b7 scored on 599 of the 600",
+   "n": 599,
+   "balanced_accuracy": 0.646,
+   "refund_recall": 0.552,
+   "refund_precision": 0.535,
+   "accuracy": 0.674
+  },
+  {
+   "key": "sonnet55",
+   "name": "Claude Sonnet 5.5",
+   "kind": "complaint only",
+   "n": 600,
+   "balanced_accuracy": 0.615,
+   "refund_recall": 0.338,
+   "refund_precision": 0.628,
+   "accuracy": 0.698
+  },
+  {
+   "key": "majority",
+   "name": "Always \"no refund\"",
+   "kind": "the baseline to beat",
+   "n": 600,
+   "balanced_accuracy": 0.5,
+   "refund_recall": 0.0,
+   "refund_precision": 0,
+   "accuracy": 0.65
+  }
+ ],
+ "live_model": "gemma431bit_rag8",
+ "scores_note": "Same 600 complaints, same prompt for every model; none of these complaints were in the tuning data or in the index of similar past complaints. Refunds caught = share of the bank's refunds the model also called a refund. Refund calls right = share of the model's refund calls the bank also refunded. Models scored on fewer than 600 were run on a fixed random subset.",
+ "retry": {
+  "n": 50,
+  "without_key": {
+   "refunds": 40,
+   "refunded_cents": 4000
+  },
+  "with_key": {
+   "refunds": 1,
+   "refunded_cents": 100
+  },
+  "when": "2026-12-03T16:04:28Z",
+  "note": "Calls that did not return a refund came back from Stripe as errors under 10-way concurrency (no refund created); Stripe's own refund list above is the count that matters."
+ },
+ "policies": [
+  {
+   "id": "agent-refund-limit",
+   "rule": "A refund over $100 is blocked before it reaches Stripe. The complaint goes to a person instead.",
+   "tested": "A $1,000 refund call was blocked with exit code 6 and never reached Stripe."
+  },
+  {
+   "id": "refund-needs-complaint",
+   "rule": "A refund without the complaint it settles in its metadata is blocked.",
+   "tested": "A refund call with no metadata was blocked; every refund in this app carries the complaint id."
+  }
+ ],
+ "data": {
+  "past_count": 23786,
+  "credit": "Complaint data: US Consumer Financial Protection Bureau Consumer Complaint Database (public domain), via the CC0 copy vivekkopthsd/cfpb-consumer-complaints on Hugging Face."
+ },
+ "repo_url": ""
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>refund desk. Complaint decisions a bank can check, refunds that happen once</title>
+<meta name="description" content="An open-source complaint desk: an open model decides refund or not on real CFPB complaints, Swytchcode executes the Stripe refund exactly once and inside policy.">
+<link rel="preload" href="/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="/">refund desk<span>.</span></a>
+  <p class="claim">A complaint comes in. An open model decides refund or not. Swytchcode moves the money once, inside policy.</p>
+  <nav><a href="#results">Results</a><a href="#how">How it works</a><a id="repo-link" href="#">Code</a></nav>
+</header>
+
+<main class="desk">
+  <aside class="inbox" aria-label="Complaint inbox">
+    <div class="inbox-head">
+      <h2>Inbox</h2>
+      <button class="ghost small" id="paste-btn" type="button">Paste a complaint</button>
+    </div>
+    <p class="inbox-note">Real complaints about Bank of America sent to the US Consumer Financial Protection Bureau in 2026. None of them were used for training.</p>
+    <ol id="queue" class="queue"></ol>
+  </aside>
+
+  <section class="case" id="case" aria-live="polite">
+    <div class="case-empty" id="case-empty">Pick a complaint from the inbox.</div>
+  </section>
+</main>
+
+<section class="results" id="results">
+  <div class="wrap">
+    <h2>Does it decide like the bank did?</h2>
+    <p class="lede" id="heldout-lede"></p>
+    <table class="scores" id="scores">
+      <thead><tr><th scope="col">Model</th><th scope="col">Balanced accuracy</th><th scope="col">Refunds caught</th><th scope="col">Refund calls right</th><th scope="col">Accuracy</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="fine" id="scores-note"></p>
+
+    <h2>Does the money move once?</h2>
+    <p class="lede" id="retry-lede"></p>
+    <div class="retry-grid" id="retry-grid"></div>
+    <p class="fine" id="retry-note"></p>
+
+    <h2>Does policy hold when the model is wrong?</h2>
+    <ul class="policies" id="policies"></ul>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Find similar cases.</strong> The new complaint is matched against <span id="n-past"></span> earlier complaints about the same bank and how each was closed.</li>
+      <li><strong>Decide.</strong> An open model hosted by Adaption Labs reads the complaint and those cases and answers REFUND or NO_REFUND. A second call drafts the reply and reads the disputed amount.</li>
+      <li><strong>Execute through Swytchcode.</strong> The agent never holds the Stripe key. Every call goes through <code>swytchcode exec</code>, which checks policies.json first and logs the call. The idempotency key is derived from the complaint, so a retry returns the same refund.</li>
+    </ol>
+    <h3>What this is not</h3>
+    <ul class="limits" id="limits">
+      <li>CFPB complaints stand in for a bank's own support inbox. The "right answer" is what Bank of America actually did, which is not always what was fair.</li>
+      <li>Stripe runs in test mode. The payment being refunded is a test-mode stand-in created for each complaint, because the real payments are not public.</li>
+      <li>The narratives were published by the CFPB with personal details removed (shown as XXXX). The CFPB stopped publishing narratives in August 2026; this uses a public CC0 copy of the database.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Built by Touko Ursin with AI agents (Claude). MIT licence.</p>
+    <p class="fine" id="foot-data"></p>
+  </div>
+</footer>
+
+<dialog id="paste-dialog">
+  <form method="dialog" id="paste-form">
+    <h2>Paste a complaint</h2>
+    <label for="paste-text">Complaint text</label>
+    <textarea id="paste-text" rows="9" required minlength="40" placeholder="I was charged an overdraft fee of $35.00 on ..."></textarea>
+    <label for="paste-product">Product (optional)</label>
+    <input id="paste-product" placeholder="Checking or savings account">
+    <div class="row">
+      <button class="primary" value="go" type="submit">Decide</button>
+      <button class="ghost" value="cancel" type="button" id="paste-cancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

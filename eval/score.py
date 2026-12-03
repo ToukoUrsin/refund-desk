@@ -3,7 +3,12 @@
 import json, glob, sys
 out = {}
 for p in sorted(glob.glob("eval/preds_*.jsonl")):
-    rs = [json.loads(l) for l in open(p)]; rs = [r for r in rs if "pred" in r]
+    rs = {}
+    for l in open(p):  # one row per complaint: a resumed run may have appended a retry for the same id
+        if l.strip():
+            r = json.loads(l)
+            if r.get("pred") in ("REFUND", "NO_REFUND"): rs[r["id"]] = r
+    rs = list(rs.values())
     tp = sum(r["pred"]=="REFUND" and r["label"]=="REFUND" for r in rs); fn = sum(r["pred"]!="REFUND" and r["label"]=="REFUND" for r in rs)
     fp = sum(r["pred"]=="REFUND" and r["label"]!="REFUND" for r in rs); tn = sum(r["pred"]!="REFUND" and r["label"]!="REFUND" for r in rs)
     rec = tp/(tp+fn) if tp+fn else 0; spec = tn/(tn+fp) if tn+fp else 0; prec = tp/(tp+fp) if tp+fp else 0

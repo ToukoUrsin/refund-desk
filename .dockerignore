@@ -1,0 +1,12 @@
+.git
+**/__pycache__
+app/index
+data
+!data/out/bank.jsonl.gz
+!data/scripts/build_index.py
+!data/scripts/trim_bundle.py
+eval
+node_modules
+.venv
+*.zip
+.env

@@ -7,3 +7,4 @@ __pycache__/
 
 .swytchcode/workspace.json
 data/out/bank.jsonl
+app/index/

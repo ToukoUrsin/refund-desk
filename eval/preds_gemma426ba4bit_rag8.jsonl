@@ -1,48 +1,8 @@
-{"id": "21244917", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 19 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "22451526", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 19 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "19653493", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 19 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "18424959", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 19 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "21065405", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 19 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "22454575", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 19 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "18421901", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 19 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "19113798", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 19 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "20193154", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 33 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "18548185", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 33 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "23677523", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 32 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "18659463", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 33 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "18814339", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 33 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "18578590", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 32 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "19236654", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 32 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "18652199", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 33 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "20208887", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 46 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "22333831", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 46 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "24030286", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 45 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "21577024", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 45 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "23282778", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 45 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "19620883", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 45 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "20500888", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 46 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "19076641", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 46 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
 {"id": "20213771", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 608, "in": 1798, "out": 3}
 {"id": "19071071", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 605, "in": 1101, "out": 3}
 {"id": "23100453", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 649, "in": 1703, "out": 5}
 {"id": "22072302", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 615, "in": 1774, "out": 3}
 {"id": "19042301", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 524, "in": 831, "out": 3}
-{"id": "23443296", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 58 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "23255885", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 58 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "23501465", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 58 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "20344387", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 27 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "19988087", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 27 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "19530569", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 27 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "23593550", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 27 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "18439290", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 27 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "24122640", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 12 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "20100951", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 12 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "22987425", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 12 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "19352463", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 41 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "20604315", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 41 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "22123396", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 41 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "21720120", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 41 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "21634287", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 41 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
 {"id": "21194322", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 444, "in": 618, "out": 3}
 {"id": "20775603", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 1422, "in": 1950, "out": 3}
 {"id": "18529812", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 573, "in": 1418, "out": 5}
@@ -58,26 +18,10 @@
 {"id": "21733821", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 263, "in": 1861, "out": 3}
 {"id": "22980439", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 263, "in": 1061, "out": 3}
 {"id": "21286028", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 268, "in": 1943, "out": 5}
-{"id": "18966429", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 24 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "23886378", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 24 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "22218102", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 24 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
 {"id": "19982463", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 303, "in": 1932, "out": 5}
 {"id": "21651697", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 265, "in": 697, "out": 5}
 {"id": "22215396", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 261, "in": 1455, "out": 3}
-{"id": "19741990", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 54 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "19516080", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 54 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "20135879", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 38 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "20219755", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 37 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "18812329", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 37 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
 {"id": "20583470", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 287, "in": 1576, "out": 5}
-{"id": "19038934", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 24 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "19616241", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 23 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "22300923", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 24 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "18442340", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 8 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "22069271", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 8 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "21508490", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 52 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "19179327", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 52 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "20782975", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 51 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
 {"id": "19778853", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 277, "in": 1192, "out": 5}
 {"id": "23092159", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 517, "in": 706, "out": 3}
 {"id": "22464355", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 633, "in": 872, "out": 3}
@@ -86,27 +30,9 @@
 {"id": "19520708", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 237, "in": 1002, "out": 3}
 {"id": "21079510", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 288, "in": 825, "out": 5}
 {"id": "22809315", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 320, "in": 2351, "out": 5}
-{"id": "21565231", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 27 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "18882678", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 27 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "18701135", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 27 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "22113970", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 22 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "20068559", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 22 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "21283530", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 5 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "22805935", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 6 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "21424411", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 6 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "21115224", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 41 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "18865144", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 41 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "19734151", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 41 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "19694660", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 36 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "18642834", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 36 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "21688141", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 20 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "18997158", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 20 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "21154737", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 19 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
 {"id": "18647051", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 598, "in": 652, "out": 5}
 {"id": "18691477", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 593, "in": 690, "out": 3}
 {"id": "23147138", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 1516, "in": 1268, "out": 5}
-{"id": "21539386", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 51 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "19272523", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 51 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
 {"id": "20195671", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 595, "in": 594, "out": 3}
 {"id": "22176580", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 995, "in": 1774, "out": 5}
 {"id": "20128184", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 594, "in": 668, "out": 5}
@@ -121,19 +47,94 @@
 {"id": "19348760", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 548, "in": 1904, "out": 3}
 {"id": "21505092", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 305, "in": 1561, "out": 5}
 {"id": "20958980", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 246, "in": 715, "out": 5}
-{"id": "20185281", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 23 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "19173998", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 23 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "20962296", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 23 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "19633385", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 23 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "21978579", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 22 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "20567790", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 22 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "19680329", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 4 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "21138713", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 4 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "22694901", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 36 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "21035659", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 36 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "18657607", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 36 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "19049277", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 36 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
-{"id": "21546656", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 36 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "20997012", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 36 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "22816137", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 17 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "NO_REFUND"}
-{"id": "19239228", "error": "RuntimeError(\"429 {'error': {'message': 'Rate limit exceeded for inference requests. Retry after 17 seconds.', 'type': 'invalid_request_error', 'param': None, 'code': None}}\")", "label": "REFUND"}
+{"id": "21244917", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 660, "in": 2087, "out": 3}
+{"id": "22451526", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 622, "in": 1717, "out": 5}
+{"id": "19653493", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 644, "in": 1401, "out": 3}
+{"id": "18424959", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 1334, "in": 647, "out": 3}
+{"id": "21065405", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 273, "in": 1208, "out": 5}
+{"id": "22454575", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 318, "in": 1606, "out": 5}
+{"id": "18421901", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 271, "in": 1883, "out": 3}
+{"id": "19113798", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 284, "in": 988, "out": 5}
+{"id": "20193154", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 300, "in": 1452, "out": 3}
+{"id": "18548185", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 235, "in": 926, "out": 5}
+{"id": "23677523", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 253, "in": 1941, "out": 3}
+{"id": "18659463", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 262, "in": 1761, "out": 3}
+{"id": "18814339", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 289, "in": 1067, "out": 5}
+{"id": "18578590", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 258, "in": 1712, "out": 3}
+{"id": "19236654", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 275, "in": 809, "out": 5}
+{"id": "18652199", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 243, "in": 980, "out": 5}
+{"id": "20208887", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 355, "in": 471, "out": 5}
+{"id": "22333831", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 270, "in": 1979, "out": 5}
+{"id": "24030286", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 609, "in": 867, "out": 5}
+{"id": "21577024", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 266, "in": 750, "out": 5}
+{"id": "23282778", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 551, "in": 595, "out": 5}
+{"id": "19620883", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 552, "in": 840, "out": 3}
+{"id": "20500888", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 669, "in": 1475, "out": 3}
+{"id": "19076641", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 292, "in": 1449, "out": 5}
+{"id": "23443296", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 605, "in": 2014, "out": 5}
+{"id": "23255885", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 299, "in": 1954, "out": 3}
+{"id": "23501465", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 307, "in": 1297, "out": 5}
+{"id": "20344387", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 652, "in": 1041, "out": 5}
+{"id": "19988087", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 290, "in": 1401, "out": 5}
+{"id": "19530569", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 321, "in": 1246, "out": 5}
+{"id": "23593550", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 333, "in": 1976, "out": 3}
+{"id": "18439290", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 232, "in": 491, "out": 5}
+{"id": "24122640", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 256, "in": 1670, "out": 3}
+{"id": "20100951", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 235, "in": 577, "out": 5}
+{"id": "22987425", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 277, "in": 1924, "out": 3}
+{"id": "19352463", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 568, "in": 644, "out": 5}
+{"id": "20604315", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 604, "in": 1588, "out": 3}
+{"id": "22123396", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 287, "in": 2144, "out": 5}
+{"id": "21720120", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 273, "in": 702, "out": 5}
+{"id": "21634287", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 300, "in": 868, "out": 3}
+{"id": "18966429", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 280, "in": 1725, "out": 5}
+{"id": "23886378", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 241, "in": 682, "out": 3}
+{"id": "22218102", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 257, "in": 844, "out": 3}
+{"id": "19741990", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 726, "in": 2353, "out": 5}
+{"id": "19516080", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 695, "in": 1252, "out": 5}
+{"id": "20135879", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 231, "in": 956, "out": 5}
+{"id": "20219755", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 249, "in": 1047, "out": 3}
+{"id": "18812329", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 262, "in": 1891, "out": 3}
+{"id": "19038934", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 293, "in": 2092, "out": 3}
+{"id": "19616241", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 231, "in": 727, "out": 3}
+{"id": "22300923", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 251, "in": 516, "out": 5}
+{"id": "18442340", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 238, "in": 597, "out": 5}
+{"id": "22069271", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 644, "in": 1550, "out": 5}
+{"id": "21508490", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 690, "in": 1657, "out": 5}
+{"id": "19179327", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 518, "in": 698, "out": 3}
+{"id": "20782975", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 244, "in": 1026, "out": 3}
+{"id": "21565231", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 291, "in": 617, "out": 3}
+{"id": "18882678", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 285, "in": 1189, "out": 5}
+{"id": "18701135", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 270, "in": 1247, "out": 5}
+{"id": "22113970", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 285, "in": 848, "out": 3}
+{"id": "20068559", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 286, "in": 1498, "out": 3}
+{"id": "21283530", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 273, "in": 1482, "out": 3}
+{"id": "22805935", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 641, "in": 2030, "out": 5}
+{"id": "21424411", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 675, "in": 1060, "out": 3}
+{"id": "21115224", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 522, "in": 814, "out": 3}
+{"id": "18865144", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 294, "in": 1527, "out": 3}
+{"id": "19734151", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 275, "in": 1264, "out": 5}
+{"id": "19694660", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 310, "in": 1708, "out": 5}
+{"id": "18642834", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 293, "in": 1571, "out": 5}
+{"id": "21688141", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 288, "in": 1754, "out": 3}
+{"id": "18997158", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 282, "in": 1567, "out": 3}
+{"id": "21154737", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 788, "in": 1504, "out": 5}
+{"id": "21539386", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 792, "in": 1574, "out": 5}
+{"id": "19272523", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 640, "in": 1564, "out": 3}
+{"id": "20185281", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 252, "in": 933, "out": 3}
+{"id": "19173998", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 253, "in": 950, "out": 5}
+{"id": "20962296", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 262, "in": 968, "out": 5}
+{"id": "19633385", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 282, "in": 2203, "out": 5}
+{"id": "21978579", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 230, "in": 441, "out": 5}
+{"id": "20567790", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 279, "in": 1707, "out": 3}
+{"id": "19680329", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 821, "in": 2247, "out": 5}
+{"id": "21138713", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 716, "in": 1572, "out": 5}
+{"id": "22694901", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 706, "in": 779, "out": 5}
+{"id": "21035659", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 261, "in": 1223, "out": 3}
+{"id": "18657607", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 638, "in": 1416, "out": 5}
+{"id": "19049277", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 321, "in": 1496, "out": 3}
+{"id": "21546656", "pred": "REFUND", "label": "NO_REFUND", "raw": "REFUND", "ms": 290, "in": 1166, "out": 3}
+{"id": "20997012", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 421, "in": 1821, "out": 5}
+{"id": "22816137", "pred": "NO_REFUND", "label": "NO_REFUND", "raw": "NO_REFUND", "ms": 253, "in": 697, "out": 5}
+{"id": "19239228", "pred": "REFUND", "label": "REFUND", "raw": "REFUND", "ms": 419, "in": 1459, "out": 3}
+{"id": "20885900", "pred": "NO_REFUND", "label": "REFUND", "raw": "NO_REFUND", "ms": 281, "in": 1304, "out": 5}

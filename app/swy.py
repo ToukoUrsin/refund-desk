@@ -15,16 +15,17 @@ def exec_(canonical_id, body, idempotency_key=None):
     if idempotency_key:  # "" means: send no key at all (used only by the retry test)
         cmd += ["--header", f"Idempotency-Key={idempotency_key}"]
     t0 = time.time()
-    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=60)
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=45)
     ms = int((time.time() - t0) * 1000)
     out = p.stdout.strip()
     j = None
-    for start in [out.find("{")]:
-        if start >= 0:
-            try:
-                j = json.loads(out[start:])
-            except Exception:
-                j = None
+    both = out + "\n" + p.stderr  # on a non-zero exit the CLI writes its JSON error to stderr
+    start = both.find("{")
+    if start >= 0:  # the CLI may print log lines after the JSON object
+        try:
+            j, _ = json.JSONDecoder().raw_decode(both[start:])
+        except Exception:
+            j = None
     res = {"canonical_id": canonical_id, "exit_code": p.returncode, "ms": ms, "idempotency_key": idempotency_key}
     if j and "error" in j and j.get("category") == "policy_denied":
         res.update(status="blocked_by_policy", error=j.get("error"), hint=j.get("hint"))
