@@ -107,6 +107,8 @@ ADAPTION_API_KEY=... DECIDE_MODEL=gemma-4-31b-it uvicorn server:app --app-dir ap
 
 Reproduce the numbers: `python eval/hosted_eval.py gemma-4-31b-it rag eval/preds_gemma431bit_rag8.jsonl`, `python eval/live_classifier.py data/out/eval600.jsonl eval/preds_classifier.jsonl`, `python eval/desk.py eval600 eval/preds_classifier.jsonl eval/preds_gemma431bit_rag8.jsonl confirm400 eval/confirm_classifier.jsonl eval/confirm_gemma431bit_rag8.jsonl`, then `python eval/score.py && python eval/build_numbers.py`. Claude with the same 8 cases: `python eval/rag_claude.py claude-haiku-5-5 eval/preds_haiku55_rag8.jsonl`. Planted instructions: `python eval/injection_test.py`. The retry test: `python eval/retry_test.py 50`.
 
+**On your own tickets.** Export past tickets as JSONL with the same fields as the CFPB extract (`id`, `date`, `product`, `issue`, `narrative`, `outcome`, where `"Closed with monetary relief"` marks a refund). `data/scripts/build_index.py` builds read 1 and the similar-case index from it, and `eval/desk.py` scores the desk against your own outcomes on tickets it has not seen, before any money moves. Then set your own cap in `.swytchcode/integrations/policies.json`. Nobody outside this repo has run it on their tickets yet.
+
 Deploy: `fly deploy` (set `ADAPTION_API_KEY`, `STRIPE_SECRET_KEY` and `SWYTCHCODE_TOKEN` as Fly secrets).
 
 ## Limits
