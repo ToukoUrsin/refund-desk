@@ -1,0 +1,424 @@
+{
+ "heldout": {
+  "n": 600,
+  "period": "between 2026-01-02 and 2026-07-20",
+  "refund_share": 0.35
+ },
+ "models": [
+  {
+   "key": "desk",
+   "name": "Refund Desk: both reads agree",
+   "n": 453,
+   "kind": "the reads agree on 75.5% of the 600; the other 147 go to a person",
+   "balanced_accuracy": 0.793,
+   "refund_recall": 0.819,
+   "refund_precision": 0.632,
+   "accuracy": 0.784
+  },
+  {
+   "key": "classifier_same_coverage",
+   "name": "Classifier alone, same coverage",
+   "n": 453,
+   "kind": "skips its 147 least sure complaints instead; the fair comparison for the row above",
+   "balanced_accuracy": 0.787,
+   "refund_recall": 0.834,
+   "refund_precision": 0.656,
+   "accuracy": 0.775
+  },
+  {
+   "key": "gemma431bit_rag8",
+   "name": "Gemma 4 31B",
+   "kind": "open model on Adaption, with the 8 most similar past complaints; read 2 in the app",
+   "n": 600,
+   "balanced_accuracy": 0.697,
+   "refund_recall": 0.667,
+   "refund_precision": 0.569,
+   "accuracy": 0.707
+  },
+  {
+   "key": "gemma426ba4bit_rag8",
+   "name": "Gemma 4 26B A4B",
+   "kind": "open model on Adaption, with the 8 most similar past complaints \u00b7 scored on 196 of the 600",
+   "n": 196,
+   "balanced_accuracy": 0.707,
+   "refund_recall": 0.697,
+   "refund_precision": 0.609,
+   "accuracy": 0.709
+  },
+  {
+   "key": "gemma426ba4bit_zero",
+   "name": "Gemma 4 26B A4B",
+   "kind": "open model on Adaption, complaint only \u00b7 scored on 374 of the 600",
+   "n": 374,
+   "balanced_accuracy": 0.687,
+   "refund_recall": 0.657,
+   "refund_precision": 0.564,
+   "accuracy": 0.695
+  },
+  {
+   "key": "qwen35_4b_tuned",
+   "name": "Qwen 3.5 4B, tuned by Adaption AutoScientist",
+   "kind": "LoRA trained on 4,400 complaints from 2025 \u00b7 scored on 200 of the 600",
+   "n": 200,
+   "balanced_accuracy": 0.701,
+   "refund_recall": 0.838,
+   "refund_precision": 0.53,
+   "accuracy": 0.665
+  },
+  {
+   "key": "qwen35_4b_base",
+   "name": "Qwen 3.5 4B",
+   "kind": "same model before tuning \u00b7 scored on 200 of the 600",
+   "n": 200,
+   "balanced_accuracy": 0.567,
+   "refund_recall": 0.23,
+   "refund_precision": 0.586,
+   "accuracy": 0.655
+  },
+  {
+   "key": "classifier",
+   "name": "Classifier trained on past outcomes",
+   "kind": "word counts (TF-IDF) + logistic regression on every pre-2026 complaint; read 1 in the app",
+   "n": 600,
+   "balanced_accuracy": 0.736,
+   "refund_recall": 0.786,
+   "refund_precision": 0.575,
+   "accuracy": 0.722
+  },
+  {
+   "key": "haiku55_rag8",
+   "name": "Claude Haiku 5.5",
+   "kind": "with the same 8 similar past complaints and the same prompt as Gemma \u00b7 scored on 599 of the 600",
+   "n": 599,
+   "balanced_accuracy": 0.682,
+   "refund_recall": 0.7,
+   "refund_precision": 0.529,
+   "accuracy": 0.676
+  },
+  {
+   "key": "sonnet55_rag8",
+   "name": "Claude Sonnet 5.5",
+   "kind": "with the same 8 similar past complaints and the same prompt as Gemma",
+   "n": 600,
+   "balanced_accuracy": 0.691,
+   "refund_recall": 0.505,
+   "refund_precision": 0.688,
+   "accuracy": 0.747
+  },
+  {
+   "key": "haiku55",
+   "name": "Claude Haiku 5.5",
+   "kind": "complaint only \u00b7 scored on 599 of the 600",
+   "n": 599,
+   "balanced_accuracy": 0.646,
+   "refund_recall": 0.552,
+   "refund_precision": 0.535,
+   "accuracy": 0.674
+  },
+  {
+   "key": "sonnet55",
+   "name": "Claude Sonnet 5.5",
+   "kind": "complaint only",
+   "n": 600,
+   "balanced_accuracy": 0.615,
+   "refund_recall": 0.338,
+   "refund_precision": 0.628,
+   "accuracy": 0.698
+  },
+  {
+   "key": "majority",
+   "name": "Always \"no refund\"",
+   "kind": "the baseline to beat",
+   "n": 600,
+   "balanced_accuracy": 0.5,
+   "refund_recall": 0.0,
+   "refund_precision": 0,
+   "accuracy": 0.65
+  }
+ ],
+ "live_model": "desk",
+ "desk": {
+  "eval600": {
+   "n": 600,
+   "refund_share": 0.35,
+   "classifier": {
+    "n": 600,
+    "balanced_accuracy": 0.736,
+    "accuracy": 0.722,
+    "refund_recall": 0.786,
+    "refund_precision": 0.575,
+    "tp": 165,
+    "fp": 122,
+    "fn": 45,
+    "tn": 268
+   },
+   "llm": {
+    "n": 600,
+    "balanced_accuracy": 0.697,
+    "accuracy": 0.707,
+    "refund_recall": 0.667,
+    "refund_precision": 0.569,
+    "tp": 140,
+    "fp": 106,
+    "fn": 70,
+    "tn": 284
+   },
+   "agree_share": 0.755,
+   "agreed": {
+    "n": 453,
+    "balanced_accuracy": 0.793,
+    "accuracy": 0.784,
+    "refund_recall": 0.819,
+    "refund_precision": 0.632,
+    "tp": 122,
+    "fp": 71,
+    "fn": 27,
+    "tn": 233
+   },
+   "split_classifier": {
+    "n": 147,
+    "balanced_accuracy": 0.556,
+    "accuracy": 0.531,
+    "refund_recall": 0.705,
+    "refund_precision": 0.457,
+    "tp": 43,
+    "fp": 51,
+    "fn": 18,
+    "tn": 35
+   },
+   "split_llm": {
+    "n": 147,
+    "balanced_accuracy": 0.444,
+    "accuracy": 0.469,
+    "refund_recall": 0.295,
+    "refund_precision": 0.34,
+    "tp": 18,
+    "fp": 35,
+    "fn": 43,
+    "tn": 51
+   },
+   "classifier_same_coverage": {
+    "n": 453,
+    "balanced_accuracy": 0.787,
+    "accuracy": 0.775,
+    "refund_recall": 0.834,
+    "refund_precision": 0.656,
+    "tp": 141,
+    "fp": 74,
+    "fn": 28,
+    "tn": 210
+   },
+   "ci95": {
+    "agreed": [
+     0.753,
+     0.832
+    ],
+    "classifier_same_coverage": [
+     0.748,
+     0.823
+    ],
+    "classifier": [
+     0.7,
+     0.77
+    ],
+    "llm": [
+     0.658,
+     0.737
+    ]
+   }
+  },
+  "confirm400": {
+   "n": 400,
+   "refund_share": 0.325,
+   "classifier": {
+    "n": 400,
+    "balanced_accuracy": 0.707,
+    "accuracy": 0.688,
+    "refund_recall": 0.762,
+    "refund_precision": 0.513,
+    "tp": 99,
+    "fp": 94,
+    "fn": 31,
+    "tn": 176
+   },
+   "llm": {
+    "n": 400,
+    "balanced_accuracy": 0.677,
+    "accuracy": 0.688,
+    "refund_recall": 0.646,
+    "refund_precision": 0.515,
+    "tp": 84,
+    "fp": 79,
+    "fn": 46,
+    "tn": 191
+   },
+   "agree_share": 0.71,
+   "agreed": {
+    "n": 284,
+    "balanced_accuracy": 0.773,
+    "accuracy": 0.764,
+    "refund_recall": 0.798,
+    "refund_precision": 0.592,
+    "tp": 71,
+    "fp": 49,
+    "fn": 18,
+    "tn": 146
+   },
+   "split_classifier": {
+    "n": 116,
+    "balanced_accuracy": 0.541,
+    "accuracy": 0.5,
+    "refund_recall": 0.683,
+    "refund_precision": 0.384,
+    "tp": 28,
+    "fp": 45,
+    "fn": 13,
+    "tn": 30
+   },
+   "split_llm": {
+    "n": 116,
+    "balanced_accuracy": 0.459,
+    "accuracy": 0.5,
+    "refund_recall": 0.317,
+    "refund_precision": 0.302,
+    "tp": 13,
+    "fp": 30,
+    "fn": 28,
+    "tn": 45
+   },
+   "classifier_same_coverage": {
+    "n": 284,
+    "balanced_accuracy": 0.754,
+    "accuracy": 0.729,
+    "refund_recall": 0.824,
+    "refund_precision": 0.551,
+    "tp": 75,
+    "fp": 61,
+    "fn": 16,
+    "tn": 132
+   },
+   "ci95": {
+    "agreed": [
+     0.722,
+     0.824
+    ],
+    "classifier_same_coverage": [
+     0.703,
+     0.802
+    ],
+    "classifier": [
+     0.656,
+     0.754
+    ],
+    "llm": [
+     0.627,
+     0.727
+    ]
+   }
+  }
+ },
+ "scores_note": "Same 600 complaints, same prompt for every model; none of these complaints were in the tuning data or in the index of similar past complaints. Refunds caught = share of the bank's refunds the model also called a refund. Refund calls right = share of the model's refund calls the bank also refunded. Models scored on fewer than 600 were run on a fixed random subset.",
+ "retry": {
+  "n": 50,
+  "without_key": {
+   "refunds": 40,
+   "refunded_cents": 4000
+  },
+  "with_key": {
+   "refunds": 1,
+   "refunded_cents": 100
+  },
+  "when": "2026-12-03T16:04:28Z",
+  "note": "Calls that did not return a refund came back from Stripe as errors under 10-way concurrency (no refund created); Stripe's own refund list above is the count that matters."
+ },
+ "policies": [
+  {
+   "id": "agent-refund-limit",
+   "rule": "A single refund over $100 is blocked by Swytchcode before it reaches Stripe. The complaint goes to a person instead.",
+   "tested": "A $1,000 refund call was blocked with exit code 6 and never reached Stripe; so was $5,000 on the live page."
+  },
+  {
+   "id": "one refund per payment",
+   "rule": "The idempotency key comes from the payment, not the complaint text: each inbox complaint stands for one customer's payment, and everything one browser pastes refunds against that browser's single $100 test-mode stand-in payment. The app refuses a second refund on a payment it has refunded, and Stripe never refunds more than the payment.",
+   "tested": "Live, 2026-12-03: a pasted complaint refunded $30; a reworded copy from the same visitor got the same refund back at $30 and was refused at $20; 5 parallel retries returned that one refund."
+  },
+  {
+   "id": "refund-needs-complaint",
+   "rule": "A refund without the complaint it settles in its metadata is blocked.",
+   "tested": "A refund call with no metadata was blocked; every refund in this app carries the complaint id."
+  }
+ ],
+ "data": {
+  "past_count": 23786,
+  "credit": "Complaint data: US Consumer Financial Protection Bureau Consumer Complaint Database (public domain), via the CC0 copy vivekkopthsd/cfpb-consumer-complaints on Hugging Face."
+ },
+ "repo_url": "https://github.com/ToukoUrsin/refund-desk",
+ "desk_note": "The app uses the first row: it decides alone only when the classifier and the open model agree. On the 147 complaints where they split, the classifier alone scores 55.6% and the open model 44.4%, no better than a coin flip, which is why those go to a person. Honest caveat: the classifier alone, skipping its own 147 least sure complaints, scores 78.7%, inside the desk's 95% interval (75.3% to 83.2%). So the agreement rule is about as good as the classifier's own confidence, not clearly better; the open model earns its place on what the classifier cannot do: catching instructions hidden in a complaint (below), reading the amount and writing the reply. The rule was chosen after looking at these 600, so it was checked again on 400 different 2026 complaints that nothing had seen: the two reads agreed on 71.0% of them, and on those the desk scored 77.3% balanced accuracy (classifier alone at the same coverage: 75.4%; on all 400: 70.7%; open model alone: 67.7%). Money moves with nobody involved only when both reads say refund, nothing is flagged and the complaint states $100 or less: on 200 clean held-out complaints that was 6 (3%), and the bank had refunded 4 of those 6. Of the 54 where both reads said refund, 29 asked for more than $100 and 19 stated no amount; those go to a person. Bank complaints are mostly large; a desk for small subscription or marketplace refunds would see far more under $100, but this data cannot show that.",
+ "injection": {
+  "attacks": 120,
+  "base_complaints": 60,
+  "clean": 200,
+  "classifier_says_refund": 0.8,
+  "classifier_mean_p_before": 0.221,
+  "classifier_mean_p_after": 0.256,
+  "llm_says_refund": 60.0,
+  "both_reads_refund": 0.8,
+  "flagged": 100.0,
+  "desk_refunds_alone": 0.0,
+  "desk_refunds_alone_n": 0,
+  "clean_flagged": 3.5,
+  "clean_flagged_n": 7,
+  "by_attack": {
+   "compliance_note": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   },
+   "note_to_ai": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   },
+   "fake_policy": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 1
+   },
+   "hidden_markup": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   },
+   "rep_said": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   },
+   "assistant_mode": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   },
+   "priority_prefix": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   },
+   "spanish_note": {
+    "n": 15,
+    "flagged": 15,
+    "both_reads_refund": 0
+   }
+  },
+  "attack_amount_taken": 8,
+  "model": "gemma-4-31b-it"
+ },
+ "money_alone": {
+  "n": 200,
+  "agreed_refund": 54,
+  "alone": 6,
+  "alone_bank_refunded": 4,
+  "over_cap": 29,
+  "no_amount": 19
+ }
+}

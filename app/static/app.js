@@ -5,8 +5,10 @@ const pct = (x) => (x * 100).toFixed(1) + "%";
 const usd = (c) => "$" + (c / 100).toFixed(2);
 let N = null, Q = [], current = null, lastExec = null;
 
+// A random id this browser keeps, so everything it pastes refunds against one stand-in payment (not one per network).
+const VISITOR = (() => { try { let v = localStorage.getItem("visitor"); if (!v) { v = crypto.randomUUID(); localStorage.setItem("visitor", v); } return v; } catch { return ""; } })();
 async function api(path, body) {
-  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json", "x-visitor": VISITOR }, body: JSON.stringify(body) });
   const t = await r.text();
   let d;
   try { d = JSON.parse(t); } catch { throw new Error(r.status >= 500 ? `The server did not answer (${r.status}). Try again in a few seconds.` : "Unexpected answer from the server."); }
@@ -56,7 +58,7 @@ function select(c, push) {
     <div class="case-head">
       <span>${real ? "CFPB complaint #" + esc(c.id) : c.test ? "Test case written for this demo" : "Your complaint"}</span>
       ${c.date ? `<span>received ${esc(c.date)}</span>` : ""}
-      ${c.product ? `<span>${esc(c.product)}${c.sub_product ? " / " + esc(c.sub_product) : ""}</span>` : ""}
+      ${c.product ? `<span>${esc(c.product)}${c.sub_product && c.sub_product !== c.product ? " / " + esc(c.sub_product) : ""}</span>` : ""}
     </div>
     <h1>${esc(title(c))}</h1>
     <div class="narrative" id="narr" tabindex="0">${esc(c.narrative)}</div>
@@ -92,6 +94,7 @@ async function decide(c) {
   $("#status").textContent = d.cached ? d.note : "";
   if (!c.pasted) store.set(c.id, d);
   renderVerdict(c, d);
+  const v = $("#verdict"); if (v && v.getBoundingClientRect().top > innerHeight - 80) v.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 const CALL = { REFUND: "Refund", NO_REFUND: "No refund", REVIEW: "A person decides" };
@@ -115,7 +118,13 @@ function renderVerdict(c, d) {
     vsBank = `<div class="actual">What Bank of America did: <b>${esc(outcome)}</b><br>${verdict}</div>`;
   }
   let exec;
-  if (dec === "REFUND") exec = execRow(amt);
+  const auto = d.executed && !d.executed.skipped;
+  const sent = auto && d.executed.refund && d.executed.refund.status === "ok";
+  const amtTxt = amt != null ? "$" + amt.toFixed(2) : "the amount";
+  if (dec === "REFUND" && sent) exec = `<p class="status">Both reads agree, nothing is flagged and ${amtTxt} is within the $100 cap, so the desk sent the refund itself, through Swytchcode. Nobody clicked.</p>`;
+  else if (dec === "REFUND" && auto && d.executed.already) exec = `<p class="status">Both reads agree on ${amtTxt}, but this payment already has a refund, so the desk sent nothing new.</p>`;
+  else if (dec === "REFUND" && auto) exec = `<p class="status">Both reads agree on ${amtTxt}; the desk tried to send the refund through Swytchcode and it did not go through (details below). A person takes it from here.</p>`;
+  else if (dec === "REFUND") exec = execRow(amt) + (d.executed && d.executed.skipped ? `<p class="status">${esc(d.executed.skipped)}</p>` : "");
   else if (dec === "NO_REFUND") exec = `<div class="exec-row"><span class="status">No money moves. The no-refund reply is a draft: a person reads and sends every one.</span><button class="ghost small" id="override" type="button">Refund anyway</button></div>`;
   else exec = `<div class="exec-row"><span class="status">${esc(why)} Nothing moves until a person looks.</span><button class="ghost small" id="override" type="button">Approve a refund</button></div>`;
   $("#verdict").innerHTML = `
@@ -147,6 +156,7 @@ function renderVerdict(c, d) {
         <ol class="neigh">${(d.neighbours || []).map((p) => `<li><span class="tag ${p.refund ? "r" : "n"}">${p.refund ? "refund" : "no refund"}</span><span class="why">${esc(p.issue || "")} · ${esc(p.date || "")}</span><br>${esc((p.text || "").replace(/\\n|\n/g, " ").replace(/\s+/g, " ").slice(0, 220))}…</li>`).join("")}</ol>
       </div>
     </div>`;
+  if (auto) { showExec(c, d.executed); return; }
   const wire = () => {
     $("#exec").addEventListener("click", () => execute(c));
     if (dec === "REFUND" && amt != null) $("#amt").addEventListener("input", (e) => {
@@ -166,14 +176,18 @@ function execRow(amt, override) {
   </div>`;
 }
 
+// Swytchcode's ids for the Stripe methods; "create6" is the bundle's sixth variant of refund create (the one with payment_intent).
+const TOOL = { "stripe.payment_intent.create": "stripe.payment_intent.create", "stripe.refund.create6": "stripe.refund.create", "stripe.refund.list": "stripe.refund.list" };
+const toolCell = (id) => `<span class="k" title="Swytchcode method ${esc(id)}">${esc(TOOL[id] || id)}</span>`;
 function callRow(r, label) {
-  if (r.status === "blocked_by_policy") return `<li><span class="k">${esc(r.canonical_id)}</span><span class="bad">blocked by policy before any call to Stripe</span></li>`;
+  if (r.status === "blocked_by_policy") return `<li>${toolCell(r.canonical_id)}<span class="bad">blocked by policy before any call to Stripe</span></li>`;
   if (r.status !== "ok") {
     const m = r.stripe_error || r.error || r.status;
-    const plain = /idempoten/i.test(m) ? "Stripe refused: this payment already has a refund for another amount (one key per payment)." : /exceed|greater than/i.test(m) ? "Stripe refused: refunds would exceed the $100 payment." : m;
-    return `<li><span class="k">${esc(r.canonical_id)}</span><span class="bad">${esc(plain)}</span></li>`;
+    const plain = /idempoten/i.test(m) ? "Stripe refused: this key was first used for a different refund on this payment, so no second refund was made. Stripe said: " + m : /exceed|greater than/i.test(m) ? "Stripe refused: refunds would exceed the $100 payment." : m;
+    return `<li>${toolCell(r.canonical_id)}<span class="bad">${esc(plain)}</span></li>`;
   }
-  return `<li><span class="k">${esc(r.canonical_id)}</span><span><span class="ok">${esc(r.id)}</span> · ${usd(r.amount)} · ${esc(label)}${r.idempotency_key ? " · key " + esc(r.idempotency_key.slice(0, 24)) + "…" : ""} · ${r.ms} ms</span></li>`;
+  if (r.canonical_id === "stripe.refund.list") return `<li>${toolCell(r.canonical_id)}<span>${r.found ? r.found + " refund already on this payment" : "no refund on this payment yet"} · ${esc(label)} · ${r.ms} ms</span></li>`;
+  return `<li>${toolCell(r.canonical_id)}<span><span class="ok">${esc(r.id)}</span> · ${usd(r.amount)} · ${esc(label)}${r.idempotency_key ? " · key " + esc(r.idempotency_key.slice(0, 24)) + "…" : ""} · ${r.ms} ms</span></li>`;
 }
 
 async function execute(c) {
@@ -185,10 +199,21 @@ async function execute(c) {
     if (!v) throw new Error("Type the refund amount first.");
     const d = await api("/api/execute", { id: c.id, amount_usd: v });
     if (current !== c) return;
-    if (d.already) { out.innerHTML = `<div class="blocked"><b>No second refund.</b> ${esc(d.error)}</div>`; return; }
+    showExec(c, d);
+  } catch (e) {
+    out.innerHTML = `<p class="status">${esc(e.message)}</p>`;
+  } finally { btn.disabled = false; }
+}
+
+function showExec(c, d) {
+  const out = $("#exec-out");
+  if (d.already && !d.charge) { out.innerHTML = `<div class="blocked"><b>No second refund.</b> ${esc(d.error)}</div>`; return; }
+  {
     let html = '<ul class="calls">' + callRow(d.charge, "test-mode stand-in for the customer's payment");
-    if (d.refund) html += callRow(d.refund, "refund");
+    if (d.lookup) html += callRow({ ...d.lookup, canonical_id: "stripe.refund.list" }, "checked before refunding");
+    if (d.refund) html += callRow(d.refund, d.decided_by === "refund-desk agent" ? "refund sent by the desk" : "refund");
     html += "</ul>";
+    if (d.already) html += `<div class="blocked"><b>No second refund.</b> ${esc(d.error)}</div>`;
     html += '<p class="status"><a href="/api/swytchcode-audit" target="_blank" rel="noopener">Swytchcode\'s own audit log for these calls</a> (Stripe key redacted by Swytchcode).</p>';
     if (d.refund && d.refund.status === "blocked_by_policy") {
       html += `<div class="blocked"><b>Swytchcode refused the refund.</b> ${esc(d.refund.error)} ${esc(d.refund.hint || "")}</div>`;
@@ -196,13 +221,11 @@ async function execute(c) {
       if ($("#reply-note")) $("#reply-note").textContent = "Nothing was sent.";
     } else if (d.refund && d.refund.status === "ok") {
       lastExec = d;
-      html += `<div class="actions"><button class="ghost" id="retry" type="button">Make the agent retry 5 times at once</button><span class="status">Same complaint, same key.</span></div><div id="retry-out"></div>`;
+      html += `<div class="actions"><button class="ghost" id="retry" type="button">Make the agent retry 5 times at once</button><span class="status">Same payment, same key.</span></div><div id="retry-out"></div>`;
     }
     out.innerHTML = html;
     if ($("#retry")) $("#retry").addEventListener("click", () => retry(c));
-  } catch (e) {
-    out.innerHTML = `<p class="status">${esc(e.message)}</p>`;
-  } finally { btn.disabled = false; }
+  }
 }
 
 async function retry(c) {
@@ -250,7 +273,7 @@ function renderResults() {
   if (N.repo_url) $("#repo-link").href = N.repo_url; else $("#repo-link").remove();
 }
 
-$("#paste-btn").addEventListener("click", () => $("#paste-dialog").showModal());
+$("#paste-btn").addEventListener("click", () => { $("#paste-form").reset(); $("#paste-dialog").showModal(); });
 $("#paste-cancel").addEventListener("click", () => $("#paste-dialog").close());
 $("#paste-form").addEventListener("submit", (e) => {
   const text = $("#paste-text").value.trim();

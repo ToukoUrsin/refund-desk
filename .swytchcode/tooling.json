@@ -13485,6 +13485,2166 @@
       },
       "summary": "Create customer balance refund",
       "type": "method"
+    },
+    "stripe.refund.list": {
+      "desc": "\u003cp\u003eReturns a list of all refunds you created. We return the refunds in sorted order, with the most recent refunds appearing first. The 10 most recent refunds are always available by default on the Charge object.\u003c/p\u003e",
+      "inputs": [
+        {
+          "charge": {
+            "LOCATION": "query",
+            "REQUIRED": false,
+            "STYLE": "form",
+            "TYPE": "STRING"
+          }
+        },
+        {
+          "created": {
+            "EXPLODE": true,
+            "LOCATION": "query",
+            "REQUIRED": false,
+            "STYLE": "deepObject",
+            "TYPE": "OBJECT",
+            "schema": {
+              "properties": {
+                "_COMPOSITION": {
+                  "required": false,
+                  "type": "ANY_OF"
+                },
+                "variant_0": {
+                  "properties": {
+                    "gt": {
+                      "required": false,
+                      "type": "integer"
+                    },
+                    "gte": {
+                      "required": false,
+                      "type": "integer"
+                    },
+                    "lt": {
+                      "required": false,
+                      "type": "integer"
+                    },
+                    "lte": {
+                      "required": false,
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object"
+                },
+                "variant_1": {
+                  "required": false,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        {
+          "ending_before": {
+            "LOCATION": "query",
+            "REQUIRED": false,
+            "STYLE": "form",
+            "TYPE": "STRING"
+          }
+        },
+        {
+          "expand": {
+            "EXPLODE": true,
+            "LOCATION": "query",
+            "REQUIRED": false,
+            "STYLE": "deepObject",
+            "TYPE": "[]STRING"
+          }
+        },
+        {
+          "limit": {
+            "LOCATION": "query",
+            "REQUIRED": false,
+            "STYLE": "form",
+            "TYPE": "INT"
+          }
+        },
+        {
+          "payment_intent": {
+            "LOCATION": "query",
+            "MAX_LENGTH": 5000,
+            "REQUIRED": false,
+            "STYLE": "form",
+            "TYPE": "STRING"
+          }
+        },
+        {
+          "starting_after": {
+            "LOCATION": "query",
+            "REQUIRED": false,
+            "STYLE": "form",
+            "TYPE": "STRING"
+          }
+        }
+      ],
+      "integration": "Stripe.stripe@2026-06-24.dahlia",
+      "method_hash": "1e71d37f0a61b90534f21ffd09fe56c2bacaae899ba37c7c26c7cd77bdcfde02",
+      "output": {
+        "schema": {
+          "properties": {
+            "data": {
+              "items": {
+                "properties": {
+                  "amount": {
+                    "required": true,
+                    "type": "integer"
+                  },
+                  "balance_transaction": {
+                    "properties": {
+                      "_COMPOSITION": {
+                        "required": false,
+                        "type": "ANY_OF"
+                      },
+                      "variant_0": {
+                        "required": false,
+                        "type": "string"
+                      },
+                      "variant_balance_transaction": {
+                        "properties": {
+                          "amount": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "available_on": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "balance_type": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "created": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "currency": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "description": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "exchange_rate": {
+                            "required": false,
+                            "type": "FLOAT"
+                          },
+                          "fee": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "fee_details": {
+                            "items": {
+                              "properties": {
+                                "amount": {
+                                  "required": true,
+                                  "type": "integer"
+                                },
+                                "application": {
+                                  "required": false,
+                                  "type": "string"
+                                },
+                                "currency": {
+                                  "required": true,
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "required": false,
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "required": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "amount",
+                                "currency",
+                                "type"
+                              ],
+                              "type": "object"
+                            },
+                            "required": true,
+                            "type": "array"
+                          },
+                          "id": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "net": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "object": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "reporting_category": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "source": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_application_fee": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_charge": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_connect_collection_transfer": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_customer_cash_balance_transaction": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_dispute": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_fee_refund": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_issuing_authorization_59426766": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_issuing_dispute_6ba4ab3": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_issuing_transaction_c633f97b": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_payout": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_refund": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_reserve_transaction": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_tax_deducted_at_source": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_topup": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_transfer": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_transfer_reversal": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "status": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "type": {
+                            "required": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "available_on",
+                          "balance_type",
+                          "created",
+                          "currency",
+                          "fee",
+                          "fee_details",
+                          "id",
+                          "net",
+                          "object",
+                          "reporting_category",
+                          "status",
+                          "type"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "charge": {
+                    "properties": {
+                      "_COMPOSITION": {
+                        "required": false,
+                        "type": "ANY_OF"
+                      },
+                      "variant_0": {
+                        "required": false,
+                        "type": "string"
+                      },
+                      "variant_charge": {
+                        "properties": {
+                          "amount": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "amount_captured": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "amount_refunded": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "application": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_application": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "application_fee": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_application_fee": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "application_fee_amount": {
+                            "required": false,
+                            "type": "integer"
+                          },
+                          "balance_transaction": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_balance_transaction": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "billing_details": {
+                            "properties": {
+                              "address": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "email": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "name": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "phone": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "tax_id": {
+                                "required": false,
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "calculated_statement_descriptor": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "captured": {
+                            "required": true,
+                            "type": "boolean"
+                          },
+                          "created": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "currency": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "customer": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_customer": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_deleted_customer": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "description": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "disputed": {
+                            "required": true,
+                            "type": "boolean"
+                          },
+                          "failure_balance_transaction": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_balance_transaction": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "failure_code": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "failure_message": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "fraud_details": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_charge_fraud_details": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "id": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "livemode": {
+                            "required": true,
+                            "type": "boolean"
+                          },
+                          "metadata": {
+                            "required": true,
+                            "type": "map[STRING]STRING"
+                          },
+                          "object": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "on_behalf_of": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_account": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "outcome": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_charge_outcome": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "paid": {
+                            "required": true,
+                            "type": "boolean"
+                          },
+                          "payment_intent": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_payment_intent": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "payment_method": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "payment_method_details": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_payment_method_details": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "presentment_details": {
+                            "properties": {
+                              "presentment_amount": {
+                                "required": true,
+                                "type": "integer"
+                              },
+                              "presentment_currency": {
+                                "required": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "presentment_amount",
+                              "presentment_currency"
+                            ],
+                            "type": "object"
+                          },
+                          "radar_options": {
+                            "properties": {
+                              "session": {
+                                "required": false,
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "receipt_email": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "receipt_number": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "receipt_url": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "refunded": {
+                            "required": true,
+                            "type": "boolean"
+                          },
+                          "refunds": {
+                            "properties": {
+                              "data": {
+                                "items": {
+                                  "properties": {},
+                                  "type": "object"
+                                },
+                                "required": true,
+                                "type": "array"
+                              },
+                              "has_more": {
+                                "required": true,
+                                "type": "boolean"
+                              },
+                              "object": {
+                                "required": true,
+                                "type": "string"
+                              },
+                              "url": {
+                                "required": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "data",
+                              "has_more",
+                              "object",
+                              "url"
+                            ],
+                            "type": "object"
+                          },
+                          "review": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_review": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "shipping": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_shipping": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "source_transfer": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_transfer": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "statement_descriptor": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "statement_descriptor_suffix": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "status": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "transfer": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_transfer": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "transfer_data": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_charge_transfer_data": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "transfer_group": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "amount_captured",
+                          "amount_refunded",
+                          "billing_details",
+                          "captured",
+                          "created",
+                          "currency",
+                          "disputed",
+                          "id",
+                          "livemode",
+                          "metadata",
+                          "object",
+                          "paid",
+                          "refunded",
+                          "status"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "created": {
+                    "required": true,
+                    "type": "integer"
+                  },
+                  "currency": {
+                    "required": true,
+                    "type": "string"
+                  },
+                  "description": {
+                    "required": false,
+                    "type": "string"
+                  },
+                  "destination_details": {
+                    "properties": {
+                      "affirm": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "afterpay_clearpay": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "alipay": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "alma": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "amazon_pay": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "au_bank_transfer": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "blik": {
+                        "properties": {
+                          "network_decline_code": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "br_bank_transfer": {
+                        "properties": {
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "card": {
+                        "properties": {
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_type": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "type": {
+                            "required": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ],
+                        "type": "object"
+                      },
+                      "cashapp": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "crypto": {
+                        "properties": {
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "customer_cash_balance": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "eps": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "eu_bank_transfer": {
+                        "properties": {
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "gb_bank_transfer": {
+                        "properties": {
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "giropay": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "grabpay": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "jp_bank_transfer": {
+                        "properties": {
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "klarna": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "mb_way": {
+                        "properties": {
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "multibanco": {
+                        "properties": {
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "mx_bank_transfer": {
+                        "properties": {
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "nz_bank_transfer": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "p24": {
+                        "properties": {
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "paynow": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "paypal": {
+                        "properties": {
+                          "network_decline_code": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "pix": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "revolut": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "scalapay": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "sofort": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "swish": {
+                        "properties": {
+                          "network_decline_code": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "th_bank_transfer": {
+                        "properties": {
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "twint": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": {
+                        "required": true,
+                        "type": "string"
+                      },
+                      "us_bank_transfer": {
+                        "properties": {
+                          "reference": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "reference_status": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "wechat_pay": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "zip": {
+                        "properties": {
+                          "value": {
+                            "required": false,
+                            "type": "any"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "type": "object"
+                  },
+                  "failure_balance_transaction": {
+                    "properties": {
+                      "_COMPOSITION": {
+                        "required": false,
+                        "type": "ANY_OF"
+                      },
+                      "variant_0": {
+                        "required": false,
+                        "type": "string"
+                      },
+                      "variant_balance_transaction": {
+                        "properties": {
+                          "amount": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "available_on": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "balance_type": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "created": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "currency": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "description": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "exchange_rate": {
+                            "required": false,
+                            "type": "FLOAT"
+                          },
+                          "fee": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "fee_details": {
+                            "items": {
+                              "properties": {
+                                "amount": {
+                                  "required": true,
+                                  "type": "integer"
+                                },
+                                "application": {
+                                  "required": false,
+                                  "type": "string"
+                                },
+                                "currency": {
+                                  "required": true,
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "required": false,
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "required": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "amount",
+                                "currency",
+                                "type"
+                              ],
+                              "type": "object"
+                            },
+                            "required": true,
+                            "type": "array"
+                          },
+                          "id": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "net": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "object": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "reporting_category": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "source": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_application_fee": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_charge": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_connect_collection_transfer": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_customer_cash_balance_transaction": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_dispute": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_fee_refund": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_issuing_authorization_59426766": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_issuing_dispute_6ba4ab3": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_issuing_transaction_c633f97b": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_payout": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_refund": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_reserve_transaction": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_tax_deducted_at_source": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_topup": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_transfer": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_transfer_reversal": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "status": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "type": {
+                            "required": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "available_on",
+                          "balance_type",
+                          "created",
+                          "currency",
+                          "fee",
+                          "fee_details",
+                          "id",
+                          "net",
+                          "object",
+                          "reporting_category",
+                          "status",
+                          "type"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "failure_reason": {
+                    "required": false,
+                    "type": "string"
+                  },
+                  "id": {
+                    "required": true,
+                    "type": "string"
+                  },
+                  "instructions_email": {
+                    "required": false,
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "required": false,
+                    "type": "map[STRING]STRING"
+                  },
+                  "next_action": {
+                    "properties": {
+                      "display_details": {
+                        "properties": {
+                          "email_sent": {
+                            "properties": {
+                              "email_sent_at": {
+                                "required": true,
+                                "type": "integer"
+                              },
+                              "email_sent_to": {
+                                "required": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "email_sent_at",
+                              "email_sent_to"
+                            ],
+                            "type": "object"
+                          },
+                          "expires_at": {
+                            "required": true,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "email_sent",
+                          "expires_at"
+                        ],
+                        "type": "object"
+                      },
+                      "type": {
+                        "required": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "type": "object"
+                  },
+                  "object": {
+                    "required": true,
+                    "type": "string"
+                  },
+                  "payment_intent": {
+                    "properties": {
+                      "_COMPOSITION": {
+                        "required": false,
+                        "type": "ANY_OF"
+                      },
+                      "variant_0": {
+                        "required": false,
+                        "type": "string"
+                      },
+                      "variant_payment_intent": {
+                        "properties": {
+                          "amount": {
+                            "required": false,
+                            "type": "integer"
+                          },
+                          "amount_capturable": {
+                            "required": false,
+                            "type": "integer"
+                          },
+                          "amount_details": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_payment_flows_amount_details": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_payment_flows_amount_details_client": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "amount_received": {
+                            "required": false,
+                            "type": "integer"
+                          },
+                          "application": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_application": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "application_fee_amount": {
+                            "required": false,
+                            "type": "integer"
+                          },
+                          "automatic_payment_methods": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_payment_flows_automatic_payment_methods_payment_intent": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "canceled_at": {
+                            "required": false,
+                            "type": "integer"
+                          },
+                          "cancellation_reason": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "capture_method": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "client_secret": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "confirmation_method": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "created": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "currency": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "customer": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_customer": {
+                                "properties": {},
+                                "type": "object"
+                              },
+                              "variant_deleted_customer": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "customer_account": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "description": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "excluded_payment_method_types": {
+                            "required": false,
+                            "type": "[]STRING"
+                          },
+                          "hooks": {
+                            "properties": {
+                              "inputs": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "id": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "last_payment_error": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_api_errors": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "latest_charge": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_charge": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "livemode": {
+                            "required": true,
+                            "type": "boolean"
+                          },
+                          "managed_payments": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_smor_resource_managed_payments": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "metadata": {
+                            "required": false,
+                            "type": "map[STRING]STRING"
+                          },
+                          "next_action": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_payment_intent_next_action": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "object": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "on_behalf_of": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_account": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "payment_details": {
+                            "properties": {
+                              "customer_reference": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "order_reference": {
+                                "required": false,
+                                "type": "string"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "payment_method": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_payment_method": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "payment_method_configuration_details": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_payment_method_config_biz_payment_method_configuration_details": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "payment_method_options": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_payment_intent_payment_method_options": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "payment_method_types": {
+                            "required": false,
+                            "type": "[]STRING"
+                          },
+                          "presentment_details": {
+                            "properties": {
+                              "presentment_amount": {
+                                "required": true,
+                                "type": "integer"
+                              },
+                              "presentment_currency": {
+                                "required": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "presentment_amount",
+                              "presentment_currency"
+                            ],
+                            "type": "object"
+                          },
+                          "processing": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_payment_intent_processing": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "receipt_email": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "review": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_review": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "setup_future_usage": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "shipping": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_shipping": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "statement_descriptor": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "statement_descriptor_suffix": {
+                            "required": false,
+                            "type": "string"
+                          },
+                          "status": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "transfer_data": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_transfer_data": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "transfer_group": {
+                            "required": false,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "created",
+                          "id",
+                          "livemode",
+                          "object",
+                          "status"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "pending_reason": {
+                    "required": false,
+                    "type": "string"
+                  },
+                  "presentment_details": {
+                    "properties": {
+                      "presentment_amount": {
+                        "required": true,
+                        "type": "integer"
+                      },
+                      "presentment_currency": {
+                        "required": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "presentment_amount",
+                      "presentment_currency"
+                    ],
+                    "type": "object"
+                  },
+                  "reason": {
+                    "required": false,
+                    "type": "string"
+                  },
+                  "receipt_number": {
+                    "required": false,
+                    "type": "string"
+                  },
+                  "source_transfer_reversal": {
+                    "properties": {
+                      "_COMPOSITION": {
+                        "required": false,
+                        "type": "ANY_OF"
+                      },
+                      "variant_0": {
+                        "required": false,
+                        "type": "string"
+                      },
+                      "variant_transfer_reversal": {
+                        "properties": {
+                          "amount": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "balance_transaction": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_balance_transaction": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "created": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "currency": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "destination_payment_refund": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_refund": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "id": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "metadata": {
+                            "required": false,
+                            "type": "map[STRING]STRING"
+                          },
+                          "object": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "source_refund": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_refund": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "transfer": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_transfer": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "created",
+                          "currency",
+                          "id",
+                          "object",
+                          "transfer"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "status": {
+                    "required": false,
+                    "type": "string"
+                  },
+                  "transfer_reversal": {
+                    "properties": {
+                      "_COMPOSITION": {
+                        "required": false,
+                        "type": "ANY_OF"
+                      },
+                      "variant_0": {
+                        "required": false,
+                        "type": "string"
+                      },
+                      "variant_transfer_reversal": {
+                        "properties": {
+                          "amount": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "balance_transaction": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_balance_transaction": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "created": {
+                            "required": true,
+                            "type": "integer"
+                          },
+                          "currency": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "destination_payment_refund": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_refund": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "id": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "metadata": {
+                            "required": false,
+                            "type": "map[STRING]STRING"
+                          },
+                          "object": {
+                            "required": true,
+                            "type": "string"
+                          },
+                          "source_refund": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_refund": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "transfer": {
+                            "properties": {
+                              "_COMPOSITION": {
+                                "required": false,
+                                "type": "ANY_OF"
+                              },
+                              "variant_0": {
+                                "required": false,
+                                "type": "string"
+                              },
+                              "variant_transfer": {
+                                "properties": {},
+                                "type": "object"
+                              }
+                            },
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "created",
+                          "currency",
+                          "id",
+                          "object",
+                          "transfer"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "created",
+                  "currency",
+                  "id",
+                  "object"
+                ],
+                "type": "object"
+              },
+              "required": true,
+              "type": "array"
+            },
+            "has_more": {
+              "required": true,
+              "type": "boolean"
+            },
+            "object": {
+              "required": true,
+              "type": "string"
+            },
+            "url": {
+              "required": true,
+              "type": "string"
+            }
+          },
+          "required": [
+            "data",
+            "has_more",
+            "object",
+            "url"
+          ]
+        },
+        "status": 200
+      },
+      "summary": "List all refunds",
+      "type": "method"
     }
   },
   "version": "2.28.0",

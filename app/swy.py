@@ -16,8 +16,12 @@ def key_for(kind, ref):
     return "refund-desk-v2-" + hashlib.sha256(f"{kind}:{ref}".encode()).hexdigest()[:32]
 
 
-def exec_(canonical_id, body, idempotency_key=None):
-    cmd = [BIN, "exec", canonical_id, "--json", "--body", json.dumps(body)]
+def exec_(canonical_id, body, idempotency_key=None, params=None):
+    cmd = [BIN, "exec", canonical_id, "--json"]
+    if body is not None:
+        cmd += ["--body", json.dumps(body)]
+    for k, v in (params or {}).items():
+        cmd += ["--param", f"{k}={v}"]
     if idempotency_key:  # "" means: send no key at all (used only by the retry test)
         cmd += ["--header", f"Idempotency-Key={idempotency_key}"]
     t0 = time.time()
@@ -44,6 +48,8 @@ def exec_(canonical_id, body, idempotency_key=None):
         res.update(status="ok" if (j.get("status_code") or 0) < 400 else "provider_error", http=j.get("status_code"),
                    id=d.get("id"), amount=d.get("amount"), object=d.get("object"), livemode=d.get("livemode"),
                    stripe_error=(d.get("error") or {}).get("message"))
+        if d.get("object") == "list":
+            res["refunds"] = [{"id": r.get("id"), "amount": r.get("amount"), "status": r.get("status"), "metadata": r.get("metadata") or {}} for r in d.get("data") or []]
     else:
         res.update(status="error", error=(out or p.stderr)[-400:])
     return res
@@ -60,8 +66,14 @@ def charge(ref):
         key_for("charge", complaint_id))
 
 
-def refund(ref, payment_intent, amount_cents, key=None, complaint_id=None):
+def refunds_for(payment_intent):
+    """Stripe's own list of refunds on this payment, read through Swytchcode before any new refund. Stripe is the ledger,
+    so 'one refund per payment' survives a machine restart."""
+    return exec_("stripe.refund.list", None, params={"payment_intent": payment_intent, "limit": 5})
+
+
+def refund(ref, payment_intent, amount_cents, key=None, complaint_id=None, decided_by="refund-desk agent"):
     return exec_("stripe.refund.create6", {
         "payment_intent": payment_intent, "amount": amount_cents, "reason": "requested_by_customer",
-        "metadata": {"app": "refund-desk", "complaint_id": str(complaint_id or ref), "decided_by": "refund-desk agent"}},
+        "metadata": {"app": "refund-desk", "complaint_id": str(complaint_id or ref), "decided_by": decided_by}},
         key if key is not None else key_for("refund", ref))

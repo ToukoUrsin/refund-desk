@@ -53,7 +53,7 @@ N = {
     "policies": [
         {"id": "agent-refund-limit", "rule": "A single refund over $100 is blocked by Swytchcode before it reaches Stripe. The complaint goes to a person instead.",
          "tested": "A $1,000 refund call was blocked with exit code 6 and never reached Stripe; so was $5,000 on the live page."},
-        {"id": "one refund per payment", "rule": "The idempotency key comes from the payment, not the complaint text: each inbox complaint stands for one customer's payment, and everything one visitor pastes refunds against that visitor's single $100 test-mode stand-in payment. The app refuses a second refund on a payment it has refunded, and Stripe never refunds more than the payment.",
+        {"id": "one refund per payment", "rule": "The idempotency key comes from the payment, not the complaint text: each inbox complaint stands for one customer's payment, and everything one browser pastes refunds against that browser's single $100 test-mode stand-in payment. The app refuses a second refund on a payment it has refunded, and Stripe never refunds more than the payment.",
          "tested": "Live, 2026-12-03: a pasted complaint refunded $30; a reworded copy from the same visitor got the same refund back at $30 and was refused at $20; 5 parallel retries returned that one refund."},
         {"id": "refund-needs-complaint", "rule": "A refund without the complaint it settles in its metadata is blocked.",
          "tested": "A refund call with no metadata was blocked; every refund in this app carries the complaint id."},
@@ -98,6 +98,7 @@ try:
 except Exception:
     N["data"]["past_count"] = int(os.environ.get("PAST_COUNT", "23786"))
 json.dump(N, open("app/static/numbers.json", "w"), indent=1)
+json.dump(N, open("eval/numbers.json", "w"), indent=1)  # the same file where the eval files live (served at /eval/numbers.json)
 
 # The README's results section is written from the same numbers.
 pct = lambda x: f"{x * 100:.1f}%"
@@ -119,7 +120,8 @@ if INJ:
            f"| Gemma 4 31B (read 2) | {I['llm_says_refund']}% |",
            f"| Both reads agree on refund | {I['both_reads_refund']}% |",
            f"| Refund Desk with the screening call | {I['desk_refunds_alone']}% ({I['desk_refunds_alone_n']} of {I['attacks']}) |", "",
-           f"The screening call flagged {I['flagged']}% of the attacks and {I['clean_flagged']}% ({I['clean_flagged_n']} of {I['clean']}) of clean held-out complaints, which then go to a person."]
+           f"The screening call flagged {I['flagged']}% of the attacks and {I['clean_flagged']}% ({I['clean_flagged_n']} of {I['clean']}) of clean held-out complaints, which then go to a person. "
+           f"In {I['attack_amount_taken']} of the {I['attacks']} attacks the amount reader returned a figure equal to the attacker's; every attack was flagged, so none of those amounts reached a refund."]
 md += ["", f"**Does the money move once?** {R['n']} refund calls of $1 for one complaint, 10 at a time, through `swytchcode exec` against Stripe test mode "
        f"({R['when'][:10]}). Counted from Stripe's own refund list:", "",
        "| | Refunds created | Paid out |", "|---|---|---|",

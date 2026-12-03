@@ -16,8 +16,8 @@ COPY data/scripts/build_index.py data/scripts/build_index.py
 COPY data/scripts/trim_bundle.py data/scripts/trim_bundle.py
 RUN python data/scripts/build_index.py data/out/bank.jsonl.gz app/index && rm -rf data/out
 COPY .swytchcode .swytchcode
-# Ship only the two Stripe methods the app enables, so each swytchcode exec parses 1 MB instead of 4.4 MB.
-RUN python data/scripts/trim_bundle.py .swytchcode/integrations/Stripe/stripe/2026-06-24.dahlia/wrekenfile.yaml /tmp/w.yaml stripe.payment_intent.create stripe.refund.create6 && mv /tmp/w.yaml .swytchcode/integrations/Stripe/stripe/2026-06-24.dahlia/wrekenfile.yaml && rm -rf data
+# Ship only the three Stripe methods the app enables, so each swytchcode exec parses about 1 MB instead of 4.4 MB.
+RUN python data/scripts/trim_bundle.py .swytchcode/integrations/Stripe/stripe/2026-06-24.dahlia/wrekenfile.yaml /tmp/w.yaml stripe.payment_intent.create stripe.refund.create6 stripe.refund.list && mv /tmp/w.yaml .swytchcode/integrations/Stripe/stripe/2026-06-24.dahlia/wrekenfile.yaml && rm -rf data
 COPY app app
 # Every prediction behind every number on the page, served read-only under /eval/ so anyone can recount them.
 COPY eval app/static/eval
