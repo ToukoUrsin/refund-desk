@@ -2,7 +2,7 @@
 
 **Two independent reads of every complaint and a screen for planted instructions. When the reads agree, Swytchcode moves the money once, inside policy. Otherwise a person decides.**
 
-Live demo: https://hk-holiday-hacks.fly.dev · Video: https://hk-holiday-hacks.fly.dev/film.mp4
+Live demo: https://hk-holiday-hacks.fly.dev · Video (92 s): https://youtu.be/DhaaQvbz3UY
 
 Built by Touko Ursin with AI agents (Claude) for Holiday Hacks (OSS4AI, December 2026). MIT licence.
 
