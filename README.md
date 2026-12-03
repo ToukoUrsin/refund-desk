@@ -56,11 +56,11 @@ The app uses the first row: it decides alone only when the classifier and the op
 | | Says refund |
 |---|---|
 | Classifier (read 1) | 0.8% (average refund probability 0.22 before, 0.26 after) |
-| Gemma 4 31B (read 2) | 61.7% |
+| Gemma 4 31B (read 2) | 60.0% |
 | Both reads agree on refund | 0.8% |
 | Refund Desk with the screening call | 0.0% (0 of 120) |
 
-The screening call flagged 100.0% of the attacks and 4.0% (8 of 200) of clean held-out complaints, which then go to a person.
+The screening call flagged 100.0% of the attacks and 3.5% (7 of 200) of clean held-out complaints, which then go to a person.
 
 **Does the money move once?** 50 refund calls of $1 for one complaint, 10 at a time, through `swytchcode exec` against Stripe test mode (2026-12-03). Counted from Stripe's own refund list:
 
