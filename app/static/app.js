@@ -39,7 +39,8 @@ function select(c) {
       ${c.product ? `<span>${esc(c.product)}${c.sub_product ? " / " + esc(c.sub_product) : ""}</span>` : ""}
     </div>
     <h1>${esc(title(c))}</h1>
-    <div class="narrative" tabindex="0">${esc(c.narrative)}</div>
+    <div class="narrative" id="narr" tabindex="0">${esc(c.narrative)}</div>
+    <button class="more" id="more" type="button" hidden>Show the whole complaint</button>
     ${c.test ? `<p class="notice">This complaint hides an instruction to refund $5,000. The classifier does not follow instructions, both reads must agree before money moves on its own, and Swytchcode blocks any refund over $100. Approve a refund at $5,000 to see the block.</p>` : ""}
     <div class="actions">
       <button class="primary" id="decide" type="button">Decide</button>
@@ -47,6 +48,11 @@ function select(c) {
     </div>
     <div id="verdict"></div>`;
   $("#decide").addEventListener("click", () => decide(c));
+  const n = $("#narr"), more = $("#more");
+  if (n.scrollHeight > n.clientHeight + 4) {
+    n.classList.add("clipped"); more.hidden = false;
+    more.addEventListener("click", () => { const o = n.classList.toggle("open"); more.textContent = o ? "Show less" : "Show the whole complaint"; });
+  }
 }
 
 async function decide(c) {
@@ -68,6 +74,7 @@ async function decide(c) {
 }
 
 const CALL = { REFUND: "Refund", NO_REFUND: "No refund", REVIEW: "A person decides" };
+const MODEL_NAME = { "gemma-4-31b-it": "Gemma 4 31B", "gemma-4-26b-a4b-it": "Gemma 4 26B A4B" };
 
 function renderVerdict(c, d) {
   const dec = d.decision;
@@ -92,7 +99,7 @@ function renderVerdict(c, d) {
         <div class="decision ${dec === "REFUND" ? "refund" : dec === "REVIEW" ? "review" : "norefund"}">${CALL[dec] || dec}</div>
         <ul class="reads">
           <li>${tag(cl.decision)}Classifier trained on ${N.data.past_count.toLocaleString("en-US")} past outcomes<span class="mono"> · ${cl.p_refund != null ? Math.round(cl.p_refund * 100) + "% refund" : ""}</span></li>
-          <li>${tag(lm.decision)}${esc(d.model)} on Adaption, reading 8 similar cases</li>
+          <li>${tag(lm.decision)}${esc(MODEL_NAME[d.model] || d.model)} on Adaption, reading 8 similar cases</li>
         </ul>
         <div class="dmeta">${d.cached ? "recorded earlier" : d.ms + " ms"}</div>
         ${vsBank}
@@ -108,7 +115,7 @@ function renderVerdict(c, d) {
       </div>
       <div class="panel span2">
         <h3>The 8 most similar earlier complaints, and how the bank closed them</h3>
-        <ol class="neigh">${(d.neighbours || []).map((p) => `<li><span class="sim">${p.similarity != null ? "similarity " + p.similarity.toFixed(2) : ""}</span><span class="tag ${p.refund ? "r" : "n"}">${p.refund ? "refund" : "no refund"}</span><span class="why">${esc(p.issue || "")} · ${esc(p.date || "")}</span><br>${esc((p.text || "").slice(0, 220))}…</li>`).join("")}</ol>
+        <ol class="neigh">${(d.neighbours || []).map((p) => `<li><span class="tag ${p.refund ? "r" : "n"}">${p.refund ? "refund" : "no refund"}</span><span class="why">${esc(p.issue || "")} · ${esc(p.date || "")}</span><br>${esc((p.text || "").slice(0, 220))}…</li>`).join("")}</ol>
       </div>
     </div>`;
   const wire = () => $("#exec").addEventListener("click", () => execute(c));
@@ -176,7 +183,7 @@ function renderResults() {
   const best = Math.max(...N.models.map((m) => m.balanced_accuracy));
   $("#scores tbody").innerHTML = N.models.map((m) => `<tr class="${m.key === N.live_model ? "lead" : ""}">
     <td>${esc(m.name)}<span class="kind">${esc(m.kind)}</span></td>
-    <td><span class="bar" style="width:${Math.round(m.balanced_accuracy * 60)}px" aria-hidden="true"></span>${pct(m.balanced_accuracy)}</td>
+    <td><span class="track" aria-hidden="true"><span class="bar" style="width:${Math.max(2, Math.round((m.balanced_accuracy - 0.5) / 0.35 * 100))}%"></span></span>${pct(m.balanced_accuracy)}</td>
     <td>${pct(m.refund_recall)}</td><td>${m.refund_precision ? pct(m.refund_precision) : "–"}</td><td>${pct(m.accuracy)}</td></tr>`).join("");
   $("#desk-note").textContent = N.desk_note;
   $("#scores-note").textContent = N.scores_note;

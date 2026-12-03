@@ -97,7 +97,7 @@ def decide(c):
 
 
 REPLY = """You write the bank's reply to a customer complaint. The decision is: {decision}.
-Write a short, plain reply (at most 90 words) to the customer. If REFUND, say the bank is refunding the amount the customer disputes. If NO_REFUND, explain kindly and say what happens next. If REVIEW, say a specialist is reviewing the complaint and will reply.
+Write a short, plain reply (at most 90 words) to the customer. If REFUND, say the bank is refunding the amount the customer disputes, and name that amount if the complaint states it. If NO_REFUND, explain kindly and say what happens next. If REVIEW, say a specialist is reviewing the complaint and will reply.
 Use only facts stated in the complaint. Never invent amounts, fee names, dates, account details or promises (for example about credit reports).
 Also give the amount in US dollars the customer asks to get back, as written in the complaint (amounts look like {{$35.00}}); null if none is stated.
 Return only JSON: {{"amount_usd": number or null, "reply": "..."}}

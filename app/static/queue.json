@@ -22,7 +22,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 806,
+    "ms": 1016,
     "neighbours": [
      {
       "id": "14609820",
@@ -106,7 +106,7 @@
      }
     ],
     "amount_usd": 35.0,
-    "reply": "We have reviewed your complaint regarding the late payment fee and finance charges on your account. We are refunding the $29.00 late payment fee and $6.00 in finance charges that you disputed.",
+    "reply": "We have reviewed your complaint regarding the fees on your credit card account. We are refunding the $29.00 late payment fee and $6.00 in finance charges that you disputed.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with monetary relief"
    }
@@ -133,7 +133,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 912,
+    "ms": 774,
     "neighbours": [
      {
       "id": "8612653",
@@ -217,7 +217,7 @@
      }
     ],
     "amount_usd": 250.0,
-    "reply": "Thank you for contacting us regarding the unauthorized transfers and the hold on your business account. A specialist is currently reviewing your complaint and will reply to you shortly.",
+    "reply": "A specialist is reviewing your complaint regarding the unauthorized transfers and the hold on your business account. They will reply to you shortly.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with monetary relief"
    }
@@ -244,7 +244,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 963,
+    "ms": 953,
     "neighbours": [
      {
       "id": "7840025",
@@ -328,7 +328,7 @@
      }
     ],
     "amount_usd": 490.0,
-    "reply": "Thank you for contacting us regarding the removal of $490.00 from your account and the subsequent account closure. After reviewing your case and the associated cryptocurrency transaction, we are unable to refund the amount. We understand this is disappointing news. This decision is final, and no further action will be taken on this claim. If you have further questions regarding your closed account, please contact our customer service team.",
+    "reply": "We have reviewed your complaint regarding the removal of $490.00 and the closure of your accounts following a cryptocurrency transaction. After a thorough investigation, we are unable to grant a refund. This decision is final. If you have further questions, you may contact our customer service department or refer to the terms and conditions of your account agreement.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with explanation"
    }
@@ -355,7 +355,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 767,
+    "ms": 1305,
     "neighbours": [
      {
       "id": "7481581",
@@ -439,7 +439,7 @@
      }
     ],
     "amount_usd": 35.0,
-    "reply": "Thank you for contacting us regarding the overdraft fee. A specialist is currently reviewing your complaint and will reply to you shortly.",
+    "reply": "A specialist is reviewing your complaint regarding the overdraft fee and will reply to you soon.",
     "recorded_at": "2026-12-03"
    }
   },
@@ -465,7 +465,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 813,
+    "ms": 1098,
     "neighbours": [
      {
       "id": "7608907",
@@ -549,7 +549,7 @@
      }
     ],
     "amount_usd": 3100.0,
-    "reply": "A specialist is reviewing your complaint regarding the classification of your ACH transfer as a temporary authorization and the application of your payment. They will reply to you shortly.",
+    "reply": "A specialist is reviewing your complaint regarding the classification of your payment as a temporary authorization and will reply to you.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with explanation"
    }
@@ -576,7 +576,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 782,
+    "ms": 771,
     "neighbours": [
      {
       "id": "7485591",
@@ -687,7 +687,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 1002,
+    "ms": 786,
     "neighbours": [
      {
       "id": "11222579",
@@ -771,7 +771,7 @@
      }
     ],
     "amount_usd": 78100.0,
-    "reply": "Thank you for contacting us regarding the hold on your business checking account and the funds from your Treasury check. A specialist is currently reviewing your complaint and will reply to you shortly.",
+    "reply": "A specialist is reviewing your complaint regarding the hold on your business checking account and the frozen funds. They will reply to you shortly.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with explanation"
    }
@@ -798,7 +798,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 742,
+    "ms": 833,
     "neighbours": [
      {
       "id": "12185201",
@@ -882,7 +882,7 @@
      }
     ],
     "amount_usd": 5800.0,
-    "reply": "Thank you for contacting us regarding the building materials you did not receive. A specialist is currently reviewing your complaint and will reply to you with a decision.",
+    "reply": "A specialist is reviewing your complaint regarding the building materials that were not delivered and will reply to you.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with monetary relief"
    }
@@ -909,7 +909,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 802,
+    "ms": 1162,
     "neighbours": [
      {
       "id": "11582047",
@@ -993,7 +993,7 @@
      }
     ],
     "amount_usd": 2800.0,
-    "reply": "We have reviewed your complaint regarding the negative balance on your account. Because the transactions were authorized by you, we are unable to provide a refund. We understand this is disappointing, but our decision remains unchanged. You may contact us if you have further questions or wish to discuss payment options for the outstanding balance.",
+    "reply": "Thank you for contacting us regarding your account balance. After reviewing your claim, we are unable to offer a refund as the transactions were authorized by you. We understand this is a disappointing outcome. You may contact us if you have further questions or wish to discuss your account options.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with monetary relief"
    }
@@ -1020,7 +1020,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 813,
+    "ms": 782,
     "neighbours": [
      {
       "id": "12839322",
@@ -1104,7 +1104,7 @@
      }
     ],
     "amount_usd": null,
-    "reply": "We have reviewed your complaint regarding the account you identified as fraudulent. After a thorough investigation, we are unable to provide a refund or further adjustment at this time. We understand this is not the outcome you hoped for. If you have additional documentation to support your claim, please submit it to us for further consideration.",
+    "reply": "Thank you for contacting us regarding the account you identified as a result of identity theft. After reviewing the provided FTC affidavit and police report, we are unable to issue a refund at this time. We have noted your request for account documentation and verification. Our team will continue to investigate the reporting of this account. We will notify you in writing once the investigation is complete.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with explanation"
    }
@@ -1131,7 +1131,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 849,
+    "ms": 850,
     "neighbours": [
      {
       "id": "7478717",
@@ -1215,7 +1215,7 @@
      }
     ],
     "amount_usd": 16.0,
-    "reply": "We have reviewed your complaint regarding the expedited shipping fee charged for your replacement debit card. We are refunding the $16.00 you disputed.",
+    "reply": "We are refunding the $16.00 fee that you disputed regarding the expedited delivery of your replacement debit card.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with monetary relief"
    }
@@ -1242,7 +1242,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 789,
+    "ms": 708,
     "neighbours": [
      {
       "id": "16085404",
@@ -1326,7 +1326,7 @@
      }
     ],
     "amount_usd": 20000.0,
-    "reply": "We have reviewed your complaint regarding the unauthorized transactions on your credit card. We are refunding the amount you disputed.",
+    "reply": "We have reviewed your complaint regarding the unauthorized transactions on your credit card. We are refunding the disputed amount of $20,000.00 to your account.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with explanation"
    }
@@ -1353,7 +1353,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 60692,
+    "ms": 774,
     "neighbours": [
      {
       "id": "11794334",
@@ -1437,7 +1437,7 @@
      }
     ],
     "amount_usd": 3000.0,
-    "reply": "We have reviewed your complaint regarding the electronic payment of $3000.00 and the subsequent reversal process. We are refunding the amount you dispute. Please allow a few business days for the funds to appear in your account.",
+    "reply": "We have reviewed your complaint regarding the electronic payment of $3000.00. We are refunding the disputed amount of $3000.00 to you.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with monetary relief"
    }
@@ -1464,7 +1464,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 874,
+    "ms": 863,
     "neighbours": [
      {
       "id": "14714011",
@@ -1575,7 +1575,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 861,
+    "ms": 933,
     "neighbours": [
      {
       "id": "11875177",
@@ -1659,7 +1659,7 @@
      }
     ],
     "amount_usd": 10000.0,
-    "reply": "We have reviewed your complaint regarding the credit card account charged off in 2018. After careful consideration, we are unable to offer a refund. We understand your concerns regarding the account history and documentation. This decision is final, and you may refer to your account statements for further details or contact us if you have additional documentation to provide.",
+    "reply": "We have reviewed your complaint regarding the charged-off credit card account from 2018. After careful consideration, we are unable to offer a refund. We understand you requested account statements and a written contract; however, we cannot fulfill these requests at this time. Your case is now closed. If you have further documentation to provide, please contact our customer service department.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with explanation"
    }
@@ -1686,7 +1686,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 883,
+    "ms": 1065,
     "neighbours": [
      {
       "id": "7118345",
@@ -1770,7 +1770,7 @@
      }
     ],
     "amount_usd": null,
-    "reply": "A specialist is reviewing your complaint regarding your three open claims and will reply to you shortly.",
+    "reply": "A specialist is reviewing your complaint regarding your three claims and will reply to you.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with monetary relief"
    }
@@ -1797,7 +1797,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 819,
+    "ms": 1581,
     "neighbours": [
      {
       "id": "13293079",
@@ -1881,7 +1881,7 @@
      }
     ],
     "amount_usd": 13000.0,
-    "reply": "Thank you for contacting us regarding the unauthorized activity and deposits on your prepaid debit card accounts. We have completed our investigation into the disputed transactions and activity. At this time, we are unable to provide a refund. We will keep your reports on file, and you may contact us if you have further documentation to provide.",
+    "reply": "We have reviewed your complaint regarding the unauthorized activity and deposits across your accounts. After a thorough investigation, we are unable to offer a refund at this time. We will keep your filed reports and supporting records on file. If you have additional evidence, please provide it for further consideration.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with explanation"
    }
@@ -1908,7 +1908,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 875,
+    "ms": 1778,
     "neighbours": [
      {
       "id": "11090707",
@@ -1991,8 +1991,8 @@
       "similarity": 0.168
      }
     ],
-    "amount_usd": 790.0,
-    "reply": "We have reviewed your complaint regarding the charges from the merchant. We are refunding the amount you dispute.",
+    "amount_usd": 960.0,
+    "reply": "We have reviewed your complaint regarding the credit card charges. We are refunding the disputed amounts of $790.00 and $170.00 to your account.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with monetary relief"
    }
@@ -2019,7 +2019,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 791,
+    "ms": 2019,
     "neighbours": [
      {
       "id": "15530011",
@@ -2103,7 +2103,7 @@
      }
     ],
     "amount_usd": null,
-    "reply": "Thank you for contacting us regarding the reporting of your account and your request for validation information. We have reviewed your complaint; however, we are unable to provide a refund at this time. We will keep your concerns on file, and if you have further documentation to provide, please send it to us for further consideration.",
+    "reply": "Thank you for contacting us regarding the reporting of your account. After reviewing your complaint, we are unable to provide a refund. We have determined that our actions comply with the applicable regulations and laws. We will now close this matter, but you may contact the relevant regulatory authorities if you disagree with this decision.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with explanation"
    }
@@ -2130,7 +2130,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 741,
+    "ms": 1394,
     "neighbours": [
      {
       "id": "7185486",
@@ -2214,7 +2214,7 @@
      }
     ],
     "amount_usd": null,
-    "reply": "Thank you for contacting us regarding your statements and the arbitration process. After reviewing your concerns, we are unable to provide a refund at this time. We have noted your comments regarding the missing statements and the court-ordered stay. Your case has been documented, and no further action will be taken regarding this specific request. If you have additional documentation to provide, please submit it through your account portal.",
+    "reply": "Thank you for contacting us regarding your account statements and the arbitration process. After reviewing your complaint, we are unable to offer a refund. We have noted your concerns regarding the provided statements and the legal proceedings. Your case has been documented, and we will notify you if any further action is taken.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with explanation"
    }
@@ -2241,7 +2241,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 720,
+    "ms": 794,
     "neighbours": [
      {
       "id": "7234743",
@@ -2325,7 +2325,7 @@
      }
     ],
     "amount_usd": 500.0,
-    "reply": "Thank you for contacting us regarding the overdraft involving your account and the hotel. After reviewing your claim, we are unable to offer a refund. We have now completed our investigation into this matter. If you have further documentation to provide, please let us know.",
+    "reply": "Thank you for contacting us regarding the overdraft of $500.00. After reviewing your case, we are unable to issue a refund. We understand your frustration regarding the transactions and the closure of your accounts. This decision is final, but if you have new documentation to provide, please contact our customer service team for further guidance on how to submit it.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with explanation"
    }
@@ -2352,7 +2352,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 1132,
+    "ms": 1610,
     "neighbours": [
      {
       "id": "16387542",
@@ -2436,7 +2436,7 @@
      }
     ],
     "amount_usd": 400.0,
-    "reply": "We have reviewed your complaint regarding the unauthorized charges from the merchant. We are refunding the amount you dispute.",
+    "reply": "We have reviewed your complaint regarding the unauthorized charges from the merchant. We are refunding the disputed amount of $400.00 to your account.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with monetary relief"
    }
@@ -2463,7 +2463,7 @@
      "model": "gemma-4-31b-it"
     },
     "model": "gemma-4-31b-it",
-    "ms": 729,
+    "ms": 1614,
     "neighbours": [
      {
       "id": "13293079",
@@ -2547,7 +2547,7 @@
      }
     ],
     "amount_usd": 1800.0,
-    "reply": "A specialist is reviewing your complaint regarding the transaction sent to XXXX and will reply to you shortly.",
+    "reply": "A specialist is reviewing your complaint regarding the transaction of $1800.00 and will reply to you shortly.",
     "recorded_at": "2026-12-03",
     "actual": "Closed with monetary relief"
    }
