@@ -68,8 +68,11 @@ MAX_WAIT = float(os.environ.get("ADAPTION_MAX_WAIT", "8"))  # seconds one reques
 def _call(prompt, max_tokens=16):
     key = os.environ["ADAPTION_API_KEY"]
     for attempt in range(4 if MAX_WAIT <= 8 else 12):
-        r = httpx.post(BASE + "/responses", headers={"Authorization": f"Bearer {key}"}, timeout=45,
-                       json={"model": MODEL, "input": prompt, "max_output_tokens": max_tokens})
+        try:
+            r = httpx.post(BASE + "/responses", headers={"Authorization": f"Bearer {key}"}, timeout=45,
+                           json={"model": MODEL, "input": prompt, "max_output_tokens": max_tokens})
+        except (httpx.ConnectError, httpx.ConnectTimeout, httpx.RemoteProtocolError):
+            time.sleep(1 + attempt); continue  # first call after a cold start sometimes fails to connect
         if r.status_code == 429:
             reset = r.headers.get("x-ratelimit-reset")  # epoch seconds when the per-minute window resets
             m = re.search(r"(\d+) second", r.text)
@@ -79,7 +82,7 @@ def _call(prompt, max_tokens=16):
         d = r.json()
         out = d.get("output_text") or "".join(x.get("text", "") for o in d.get("output", []) if o.get("type") == "message" for x in o.get("content", []))
         return out.strip(), d.get("usage", {})
-    raise RuntimeError("Adaption rate limit")
+    raise RuntimeError("Adaption unavailable or rate-limited")
 
 
 def decide(c):
