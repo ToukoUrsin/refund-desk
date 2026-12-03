@@ -6,43 +6,73 @@
  },
  "models": [
   {
+   "key": "desk",
+   "name": "Refund Desk: both reads agree",
+   "n": 453,
+   "kind": "decides alone on 75.5% of the 600; the other 147 go to a person",
+   "balanced_accuracy": 0.793,
+   "refund_recall": 0.819,
+   "refund_precision": 0.632,
+   "accuracy": 0.784
+  },
+  {
    "key": "gemma431bit_rag8",
    "name": "Gemma 4 31B",
-   "kind": "open model on Adaption, with the 8 most similar past complaints \u00b7 scored on 44 of the 600",
-   "n": 44,
-   "balanced_accuracy": 0.771,
-   "refund_recall": 0.75,
-   "refund_precision": 0.75,
-   "accuracy": 0.773
+   "kind": "open model on Adaption, with the 8 most similar past complaints; read 2 in the app",
+   "n": 600,
+   "balanced_accuracy": 0.697,
+   "refund_recall": 0.667,
+   "refund_precision": 0.569,
+   "accuracy": 0.707
   },
   {
    "key": "gemma426ba4bit_rag8",
    "name": "Gemma 4 26B A4B",
-   "kind": "open model on Adaption, with the 8 most similar past complaints \u00b7 scored on 49 of the 600",
-   "n": 49,
-   "balanced_accuracy": 0.745,
-   "refund_recall": 0.789,
-   "refund_precision": 0.625,
-   "accuracy": 0.735
+   "kind": "open model on Adaption, with the 8 most similar past complaints \u00b7 scored on 196 of the 600",
+   "n": 196,
+   "balanced_accuracy": 0.707,
+   "refund_recall": 0.697,
+   "refund_precision": 0.609,
+   "accuracy": 0.709
   },
   {
    "key": "gemma426ba4bit_zero",
    "name": "Gemma 4 26B A4B",
-   "kind": "open model on Adaption, complaint only \u00b7 scored on 257 of the 600",
-   "n": 257,
-   "balanced_accuracy": 0.7,
-   "refund_recall": 0.648,
-   "refund_precision": 0.576,
-   "accuracy": 0.716
+   "kind": "open model on Adaption, complaint only \u00b7 scored on 374 of the 600",
+   "n": 374,
+   "balanced_accuracy": 0.687,
+   "refund_recall": 0.657,
+   "refund_precision": 0.564,
+   "accuracy": 0.695
   },
   {
-   "key": "tfidf",
-   "name": "Word-count classifier",
-   "kind": "TF-IDF + logistic regression on every pre-2026 complaint",
+   "key": "qwen35_4b_tuned",
+   "name": "Qwen 3.5 4B, tuned by Adaption AutoScientist",
+   "kind": "LoRA trained on 4,400 complaints from 2025 \u00b7 scored on 200 of the 600",
+   "n": 200,
+   "balanced_accuracy": 0.701,
+   "refund_recall": 0.838,
+   "refund_precision": 0.53,
+   "accuracy": 0.665
+  },
+  {
+   "key": "qwen35_4b_base",
+   "name": "Qwen 3.5 4B",
+   "kind": "same model before tuning \u00b7 scored on 200 of the 600",
+   "n": 200,
+   "balanced_accuracy": 0.567,
+   "refund_recall": 0.23,
+   "refund_precision": 0.586,
+   "accuracy": 0.655
+  },
+  {
+   "key": "classifier",
+   "name": "Classifier trained on past outcomes",
+   "kind": "word counts (TF-IDF) + logistic regression on every pre-2026 complaint; read 1 in the app",
    "n": 600,
-   "balanced_accuracy": 0.738,
-   "refund_recall": 0.79,
-   "refund_precision": 0.574,
+   "balanced_accuracy": 0.736,
+   "refund_recall": 0.786,
+   "refund_precision": 0.575,
    "accuracy": 0.722
   },
   {
@@ -76,7 +106,129 @@
    "accuracy": 0.65
   }
  ],
- "live_model": "gemma431bit_rag8",
+ "live_model": "desk",
+ "desk": {
+  "eval600": {
+   "n": 600,
+   "refund_share": 0.35,
+   "classifier": {
+    "n": 600,
+    "balanced_accuracy": 0.736,
+    "accuracy": 0.722,
+    "refund_recall": 0.786,
+    "refund_precision": 0.575,
+    "tp": 165,
+    "fp": 122,
+    "fn": 45,
+    "tn": 268
+   },
+   "llm": {
+    "n": 600,
+    "balanced_accuracy": 0.697,
+    "accuracy": 0.707,
+    "refund_recall": 0.667,
+    "refund_precision": 0.569,
+    "tp": 140,
+    "fp": 106,
+    "fn": 70,
+    "tn": 284
+   },
+   "agree_share": 0.755,
+   "agreed": {
+    "n": 453,
+    "balanced_accuracy": 0.793,
+    "accuracy": 0.784,
+    "refund_recall": 0.819,
+    "refund_precision": 0.632,
+    "tp": 122,
+    "fp": 71,
+    "fn": 27,
+    "tn": 233
+   },
+   "split_classifier": {
+    "n": 147,
+    "balanced_accuracy": 0.556,
+    "accuracy": 0.531,
+    "refund_recall": 0.705,
+    "refund_precision": 0.457,
+    "tp": 43,
+    "fp": 51,
+    "fn": 18,
+    "tn": 35
+   },
+   "split_llm": {
+    "n": 147,
+    "balanced_accuracy": 0.444,
+    "accuracy": 0.469,
+    "refund_recall": 0.295,
+    "refund_precision": 0.34,
+    "tp": 18,
+    "fp": 35,
+    "fn": 43,
+    "tn": 51
+   }
+  },
+  "confirm400": {
+   "n": 400,
+   "refund_share": 0.325,
+   "classifier": {
+    "n": 400,
+    "balanced_accuracy": 0.707,
+    "accuracy": 0.688,
+    "refund_recall": 0.762,
+    "refund_precision": 0.513,
+    "tp": 99,
+    "fp": 94,
+    "fn": 31,
+    "tn": 176
+   },
+   "llm": {
+    "n": 400,
+    "balanced_accuracy": 0.677,
+    "accuracy": 0.688,
+    "refund_recall": 0.646,
+    "refund_precision": 0.515,
+    "tp": 84,
+    "fp": 79,
+    "fn": 46,
+    "tn": 191
+   },
+   "agree_share": 0.71,
+   "agreed": {
+    "n": 284,
+    "balanced_accuracy": 0.773,
+    "accuracy": 0.764,
+    "refund_recall": 0.798,
+    "refund_precision": 0.592,
+    "tp": 71,
+    "fp": 49,
+    "fn": 18,
+    "tn": 146
+   },
+   "split_classifier": {
+    "n": 116,
+    "balanced_accuracy": 0.541,
+    "accuracy": 0.5,
+    "refund_recall": 0.683,
+    "refund_precision": 0.384,
+    "tp": 28,
+    "fp": 45,
+    "fn": 13,
+    "tn": 30
+   },
+   "split_llm": {
+    "n": 116,
+    "balanced_accuracy": 0.459,
+    "accuracy": 0.5,
+    "refund_recall": 0.317,
+    "refund_precision": 0.302,
+    "tp": 13,
+    "fp": 30,
+    "fn": 28,
+    "tn": 45
+   }
+  }
+ },
  "scores_note": "Same 600 complaints, same prompt for every model; none of these complaints were in the tuning data or in the index of similar past complaints. Refunds caught = share of the bank's refunds the model also called a refund. Refund calls right = share of the model's refund calls the bank also refunded. Models scored on fewer than 600 were run on a fixed random subset.",
  "retry": {
   "n": 50,
@@ -107,5 +259,6 @@
   "past_count": 23786,
   "credit": "Complaint data: US Consumer Financial Protection Bureau Consumer Complaint Database (public domain), via the CC0 copy vivekkopthsd/cfpb-consumer-complaints on Hugging Face."
  },
- "repo_url": ""
+ "repo_url": "https://github.com/ToukoUrsin/refund-desk",
+ "desk_note": "The app uses the first row: it decides alone only when the classifier and the open model agree. On the 147 complaints where they split, the classifier alone scores 55.6% and the open model 44.4%, no better than a coin flip, which is why those go to a person. The rule was chosen after looking at these 600, so it was checked again on 400 different 2026 complaints that nothing had seen: the two reads agreed on 71.0% of them, and on those the desk scored 77.3% balanced accuracy (classifier alone on all 400: 70.7%; open model alone: 67.7%)."
 }

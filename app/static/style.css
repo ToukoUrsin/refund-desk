@@ -4,7 +4,7 @@
 
 :root {
   --paper: #F4F1EA; --panel: #FBFAF6; --rule: #DDD7CA; --rule-strong: #C9C1B0;
-  --ink: #17150F; --ink-2: #5E584C; --ink-3: #7A7365;
+  --ink: #17150F; --ink-2: #5E584C; --ink-3: #6A6356;
   --green: #1F6B45; --green-bg: #E3EEE6; --red: #A1322A; --red-bg: #F5E3DF;
   --sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
   --mono: "Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -69,6 +69,10 @@ button:disabled { opacity: .45; cursor: progress; }
 .decision { font-size: 34px; font-weight: 650; letter-spacing: -0.03em; }
 .decision.refund { color: var(--green); }
 .decision.norefund { color: var(--ink); }
+.decision.review { color: #7A5A12; }
+.reads { list-style: none; margin: 12px 0 0; padding: 0; font-size: 14px; color: var(--ink-2); }
+.reads li { padding: 5px 0; }
+.reads .mono { color: var(--ink-3); font-size: 12.5px; }
 .dmeta { font: 400 12.5px/1.5 var(--mono); color: var(--ink-3); margin-top: 4px; }
 .actual { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 14.5px; }
 .actual b { font-weight: 600; }
@@ -103,6 +107,7 @@ button:disabled { opacity: .45; cursor: progress; }
 .how h3 { font-size: 18px; font-weight: 600; margin: 40px 0 10px; }
 .lede { color: var(--ink-2); max-width: 70ch; margin: 0 0 22px; }
 .fine { color: var(--ink-3); font-size: 13.5px; max-width: 80ch; }
+.desk-note { margin: 18px 0 8px; }
 table.scores { width: 100%; border-collapse: collapse; font-size: 15px; }
 .scores th { text-align: left; font-weight: 500; font-size: 13px; color: var(--ink-2); padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule-strong); }
 .scores td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
@@ -134,17 +139,17 @@ dialog .row { display: flex; gap: 10px; margin-top: 18px; }
   .top { grid-template-columns: 1fr auto; padding: 14px 18px; gap: 10px 16px; }
   .claim { grid-column: 1 / -1; grid-row: 2; font-size: 14px; }
   .top nav { gap: 14px; font-size: 14px; }
-  .desk { grid-template-columns: 1fr; }
-  .inbox { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--rule); padding-top: 16px; }
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  .inbox { min-width: 0; position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--rule); padding-top: 16px; }
   .inbox-head { padding: 0 18px; }
   .inbox-note { margin: 6px 18px 12px; }
-  .queue { display: flex; overflow-x: auto; border-top: 0; scroll-snap-type: x mandatory; padding: 0 18px 14px; gap: 10px; }
+  .queue { display: flex; overflow-x: auto; border-top: 0; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; padding: 0 18px 14px; gap: 10px; }
   .queue li { flex: 0 0 78%; scroll-snap-align: start; }
   .queue li button { border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; height: 100%; background: var(--panel); }
   .queue li button[aria-current="true"] { box-shadow: inset 0 0 0 1.5px var(--ink); }
   .case { padding: 22px 18px 48px; }
   .case h1 { font-size: 22px; }
-  .narrative { max-height: 240px; padding: 14px 16px; font-size: 15px; }
+  .narrative { max-height: 170px; padding: 14px 16px; font-size: 15px; }
   .verdict { grid-template-columns: 1fr; }
   .calls li { grid-template-columns: 1fr; gap: 2px; }
   .results, .how { padding: 44px 0; }

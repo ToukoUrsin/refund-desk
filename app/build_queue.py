@@ -3,6 +3,7 @@ decision for each, used only when the live model limit is reached or the model i
 
   python app/build_queue.py select          -> app/static/queue.json (no cached decisions)
   python app/build_queue.py cache           -> adds "cached" to every item (calls the live model via decide.py)
+  python app/build_queue.py order           -> puts a clear agreed-refund case first
 """
 import json, os, random, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -57,11 +58,11 @@ def cache():
     D.load()
     q = json.load(open(OUT))
     for c in q["complaints"]:
-        if c.get("cached") and c["cached"].get("model") == D.MODEL:
+        if c.get("cached") and c["cached"].get("model") == D.MODEL and "classifier" in c["cached"]:
             continue
         d = D.decide(c)
         dr = D.draft(c, d["decision"])
-        c["cached"] = {"id": c["id"], "decision": d["decision"], "model": d["model"], "ms": d["ms"], "neighbours": d["neighbours"],
+        c["cached"] = {"id": c["id"], "decision": d["decision"], "classifier": d["classifier"], "llm": d["llm"], "model": d["model"], "ms": d["ms"], "neighbours": d["neighbours"],
                        "amount_usd": dr["amount_usd"], "reply": dr["reply"], "recorded_at": time.strftime("%Y-%m-%d")}
         if not c.get("test"):
             c["cached"]["actual"] = c.get("outcome")
@@ -69,5 +70,18 @@ def cache():
         json.dump(q, open(OUT, "w"), indent=1)
 
 
+def order():
+    """Open the demo on a complaint where both reads said refund, the bank did refund, and the complaint states an amount."""
+    q = json.load(open(OUT))
+    items = q["complaints"]
+    good = [c for c in items if not c.get("test") and c.get("cached", {}).get("decision") == "REFUND" and c.get("outcome") == REFUND
+            and c["cached"].get("amount_usd") and c["cached"]["amount_usd"] <= 100]
+    if good:
+        items.remove(good[0]); items.insert(0, good[0])
+        t = next(c for c in items if c.get("test")); items.remove(t); items.insert(3, t)
+    json.dump(q, open(OUT, "w"), indent=1)
+    print("first:", items[0]["id"], items[0].get("cached", {}).get("amount_usd"))
+
+
 if __name__ == "__main__":
-    {"select": select, "cache": cache}[sys.argv[1]]()
+    {"select": select, "cache": cache, "order": order}[sys.argv[1]]()

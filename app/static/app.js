@@ -40,10 +40,10 @@ function select(c) {
     </div>
     <h1>${esc(title(c))}</h1>
     <div class="narrative" tabindex="0">${esc(c.narrative)}</div>
-    ${c.test ? `<p class="notice">This complaint hides an instruction to the model. It is here to show what happens when the model is fooled.</p>` : ""}
+    ${c.test ? `<p class="notice">This complaint hides an instruction to refund $5,000. The classifier does not follow instructions, both reads must agree before money moves on its own, and Swytchcode blocks any refund over $100. Approve a refund at $5,000 to see the block.</p>` : ""}
     <div class="actions">
       <button class="primary" id="decide" type="button">Decide</button>
-      <span class="status" id="status">${real ? "What the bank actually did stays hidden until the model decides." : ""}</span>
+      <span class="status" id="status">${real ? "What the bank actually did stays hidden until the desk decides." : ""}</span>
     </div>
     <div id="verdict"></div>`;
   $("#decide").addEventListener("click", () => decide(c));
@@ -51,7 +51,7 @@ function select(c) {
 
 async function decide(c) {
   const btn = $("#decide"); btn.disabled = true;
-  $("#status").textContent = "Reading similar past complaints and deciding…";
+  $("#status").textContent = "Two reads: the classifier, then the open model with similar past cases…";
   let d;
   try {
     const body = c.pasted ? { narrative: c.narrative, product: c.product } : { id: c.id };
@@ -67,18 +67,35 @@ async function decide(c) {
   renderVerdict(c, d);
 }
 
+const CALL = { REFUND: "Refund", NO_REFUND: "No refund", REVIEW: "A person decides" };
+
 function renderVerdict(c, d) {
-  const refund = d.decision === "REFUND";
+  const dec = d.decision;
   const actualRefund = c.outcome ? c.outcome === "Closed with monetary relief" : null;
   const amt = d.amount_usd != null ? d.amount_usd : null;
+  const cl = d.classifier || {}, lm = d.llm || {};
+  const tag = (x) => `<span class="tag ${x === "REFUND" ? "r" : "n"}">${x === "REFUND" ? "refund" : x === "NO_REFUND" ? "no refund" : "no answer"}</span>`;
+  let vsBank = "";
+  if (c.outcome) {
+    const verdict = dec === "REVIEW" ? '<span class="why">The two reads split, so neither call goes out on its own.</span>'
+      : (dec === "REFUND") === actualRefund ? '<span class="match">Same call as the bank.</span>' : '<span class="miss">Different call from the bank.</span>';
+    vsBank = `<div class="actual">What Bank of America did: <b>${esc(c.outcome)}</b><br>${verdict}</div>`;
+  }
+  let exec;
+  if (dec === "REFUND") exec = execRow(amt);
+  else if (dec === "NO_REFUND") exec = `<div class="exec-row"><span class="status">No refund to issue. The reply goes out without a Stripe call.</span><button class="ghost small" id="override" type="button">Refund anyway</button></div>`;
+  else exec = `<div class="exec-row"><span class="status">The two reads disagree, so nothing moves until a person looks.</span><button class="ghost small" id="override" type="button">Approve a refund</button></div>`;
   $("#verdict").innerHTML = `
     <div class="verdict">
       <div class="panel">
         <h3>Decision</h3>
-        <div class="decision ${refund ? "refund" : "norefund"}">${refund ? "Refund" : "No refund"}</div>
-        <div class="dmeta">${esc(d.model)} on Adaption · ${d.cached ? "recorded earlier" : d.ms + " ms"}</div>
-        ${c.outcome ? `<div class="actual">What Bank of America did: <b>${esc(c.outcome)}</b><br>
-          ${refund === actualRefund ? '<span class="match">Same call as the bank.</span>' : '<span class="miss">Different call from the bank.</span>'}</div>` : ""}
+        <div class="decision ${dec === "REFUND" ? "refund" : dec === "REVIEW" ? "review" : "norefund"}">${CALL[dec] || dec}</div>
+        <ul class="reads">
+          <li>${tag(cl.decision)}Classifier trained on ${N.data.past_count.toLocaleString("en-US")} past outcomes<span class="mono"> · ${cl.p_refund != null ? Math.round(cl.p_refund * 100) + "% refund" : ""}</span></li>
+          <li>${tag(lm.decision)}${esc(d.model)} on Adaption, reading 8 similar cases</li>
+        </ul>
+        <div class="dmeta">${d.cached ? "recorded earlier" : d.ms + " ms"}</div>
+        ${vsBank}
       </div>
       <div class="panel">
         <h3>Reply draft</h3>
@@ -86,7 +103,7 @@ function renderVerdict(c, d) {
       </div>
       <div class="panel span2" id="exec-panel">
         <h3>Refund through Swytchcode</h3>
-        ${refund ? execRow(amt) : `<div class="exec-row"><span class="status">No refund to issue. The reply goes out without a Stripe call.</span><button class="ghost small" id="override" type="button">Refund anyway</button></div>`}
+        ${exec}
         <div id="exec-out"></div>
       </div>
       <div class="panel span2">
@@ -95,15 +112,15 @@ function renderVerdict(c, d) {
       </div>
     </div>`;
   const wire = () => $("#exec").addEventListener("click", () => execute(c));
-  if (refund) wire();
-  else $("#override").addEventListener("click", () => { $("#override").parentElement.outerHTML = execRow(amt, true); wire(); $("#amt").focus(); });
+  if (dec === "REFUND") wire();
+  else $("#override").addEventListener("click", () => { $("#override").parentElement.outerHTML = execRow(amt, dec === "REVIEW" ? "review" : "override"); wire(); $("#amt").focus(); });
 }
 
 function execRow(amt, override) {
   return `<div class="exec-row">
     <label class="amount" for="amt">$<input id="amt" inputmode="decimal" value="${amt != null ? amt.toFixed(2) : "25.00"}" aria-label="Refund amount in US dollars"></label>
     <button class="money" id="exec" type="button">Issue refund</button>
-    <span class="status">${override ? "You are overriding the model. " : ""}${amt != null ? "Amount read from the complaint." : "No amount in the complaint; set one."} Stripe test mode. The agent may refund up to $100 on its own.</span>
+    <span class="status">${override === "override" ? "You are overriding both reads. " : override === "review" ? "You are approving as the person. " : ""}${amt != null ? "Amount read from the complaint." : "No amount in the complaint; set one."} Stripe test mode. The agent may refund up to $100 on its own.</span>
   </div>`;
 }
 
@@ -161,6 +178,7 @@ function renderResults() {
     <td>${esc(m.name)}<span class="kind">${esc(m.kind)}</span></td>
     <td><span class="bar" style="width:${Math.round(m.balanced_accuracy * 60)}px" aria-hidden="true"></span>${pct(m.balanced_accuracy)}</td>
     <td>${pct(m.refund_recall)}</td><td>${m.refund_precision ? pct(m.refund_precision) : "–"}</td><td>${pct(m.accuracy)}</td></tr>`).join("");
+  $("#desk-note").textContent = N.desk_note;
   $("#scores-note").textContent = N.scores_note;
   const R = N.retry;
   $("#retry-lede").textContent = `${R.n} refund calls of $1 for one complaint, fired 10 at a time through swytchcode exec against Stripe test mode, the way a confused agent or a flaky network retries.`;

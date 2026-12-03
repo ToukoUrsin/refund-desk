@@ -75,7 +75,7 @@ async def api_decide(req: Request):
         counters["llm"] += 2
         d = D.decide(c)
         dr = D.draft(c, d["decision"])
-        out = {"id": c["id"], "decision": d["decision"], "model": d["model"], "ms": d["ms"], "neighbours": d["neighbours"],
+        out = {"id": c["id"], "decision": d["decision"], "classifier": d["classifier"], "llm": d["llm"], "model": d["model"], "ms": d["ms"], "neighbours": d["neighbours"],
                "amount_usd": dr["amount_usd"], "reply": dr["reply"], "cached": False}
         if known:
             out["actual"] = c.get("outcome")

@@ -4,20 +4,24 @@ eval/retry_test.json and the held-out set. Run from the repo root after eval/sco
 import json, os
 S = json.load(open("eval/scores.json"))
 R = json.load(open("eval/retry_test.json"))
+DESK = json.load(open("eval/desk.json"))  # eval/desk.py: the agree-or-a-person rule the app uses
 rows = [json.loads(l) for l in open("data/out/eval600.jsonl")] if os.path.exists("data/out/eval600.jsonl") else None
-LIVE = os.environ.get("LIVE_MODEL_KEY", "gemma431bit_rag8")
+LIVE = "desk"
 MODELS = [  # key in scores.json, name, kind
-    ("gemma431bit_rag8", "Gemma 4 31B", "open model on Adaption, with the 8 most similar past complaints"),
+    ("gemma431bit_rag8", "Gemma 4 31B", "open model on Adaption, with the 8 most similar past complaints; read 2 in the app"),
     ("gemma426ba4bit_rag8", "Gemma 4 26B A4B", "open model on Adaption, with the 8 most similar past complaints"),
     ("gemma426ba4bit_zero", "Gemma 4 26B A4B", "open model on Adaption, complaint only"),
     ("qwen35_4b_tuned", "Qwen 3.5 4B, tuned by Adaption AutoScientist", "LoRA trained on 4,400 complaints from 2025"),
     ("qwen35_4b_base", "Qwen 3.5 4B", "same model before tuning"),
-    ("tfidf", "Word-count classifier", "TF-IDF + logistic regression on every pre-2026 complaint"),
+    ("classifier", "Classifier trained on past outcomes", "word counts (TF-IDF) + logistic regression on every pre-2026 complaint; read 1 in the app"),
     ("haiku55", "Claude Haiku 5.5", "complaint only"),
     ("sonnet55", "Claude Sonnet 5.5", "complaint only"),
     ("majority", "Always \"no refund\"", "the baseline to beat"),
 ]
-models = []
+D6 = DESK["eval600"]
+models = [{"key": "desk", "name": "Refund Desk: both reads agree", "n": D6["agreed"]["n"],
+           "kind": f"decides alone on {D6['agree_share'] * 100:.1f}% of the 600; the other {D6['n'] - D6['agreed']['n']} go to a person",
+           **{m: D6["agreed"][m] for m in ["balanced_accuracy", "refund_recall", "refund_precision", "accuracy"]}}]
 for key, name, kind in MODELS:
     if key not in S:
         continue
@@ -35,6 +39,7 @@ N = {
     "heldout": {"n": n, "period": period, "refund_share": round(refund_share, 4)},
     "models": models,
     "live_model": LIVE,
+    "desk": DESK,
     "scores_note": ("Same 600 complaints, same prompt for every model; none of these complaints were in the tuning data or in the index of similar past complaints. "
                     "Refunds caught = share of the bank's refunds the model also called a refund. Refund calls right = share of the model's "
                     "refund calls the bank also refunded. Models scored on fewer than 600 were run on a fixed random subset."),
@@ -46,8 +51,18 @@ N = {
          "tested": "A refund call with no metadata was blocked; every refund in this app carries the complaint id."},
     ],
     "data": {"past_count": None, "credit": "Complaint data: US Consumer Financial Protection Bureau Consumer Complaint Database (public domain), via the CC0 copy vivekkopthsd/cfpb-consumer-complaints on Hugging Face."},
-    "repo_url": os.environ.get("REPO_URL", ""),
+    "repo_url": os.environ.get("REPO_URL", "https://github.com/ToukoUrsin/refund-desk"),
 }
+split = D6["n"] - D6["agreed"]["n"]
+pc = lambda x: f"{x * 100:.1f}%"
+N["desk_note"] = (f"The app uses the first row: it decides alone only when the classifier and the open model agree. On the {split} complaints where they split, "
+                  f"the classifier alone scores {pc(D6['split_classifier']['balanced_accuracy'])} and the open model {pc(D6['split_llm']['balanced_accuracy'])}, "
+                  "no better than a coin flip, which is why those go to a person.")
+if "confirm400" in DESK:
+    C4 = DESK["confirm400"]
+    N["desk_note"] += (f" The rule was chosen after looking at these 600, so it was checked again on {C4['n']} different 2026 complaints that nothing had seen: "
+                       f"the two reads agreed on {pc(C4['agree_share'])} of them, and on those the desk scored {pc(C4['agreed']['balanced_accuracy'])} balanced accuracy "
+                       f"(classifier alone on all {C4['n']}: {pc(C4['classifier']['balanced_accuracy'])}; open model alone: {pc(C4['llm']['balanced_accuracy'])}).")
 try:
     N["data"]["past_count"] = sum(1 for _ in json.load(open("app/index/past.json")))
 except Exception:
@@ -61,8 +76,9 @@ md = [f"**Does it decide like the bank did?** {n} complaints received {period}; 
       "| Model | How | n | Balanced accuracy | Refunds caught | Refund calls right | Accuracy |", "|---|---|---|---|---|---|---|"]
 for m in models:
     b = "**" if m["key"] == LIVE else ""
-    md.append(f"| {b}{m['name']}{b}{' (live in the app)' if b else ''} | {m['kind'].split(' · ')[0]} | {m['n']} | {b}{pct(m['balanced_accuracy'])}{b} | {pct(m['refund_recall'])} | "
+    md.append(f"| {b}{m['name']}{b} | {m['kind'].split(' · ')[0]} | {m['n']} | {b}{pct(m['balanced_accuracy'])}{b} | {pct(m['refund_recall'])} | "
               f"{pct(m['refund_precision']) if m['refund_precision'] else '–'} | {pct(m['accuracy'])} |")
+md += ["", N["desk_note"]]
 w, k = sv["without_key"], sv["with_key"]
 md += ["", f"**Does the money move once?** {R['n']} refund calls of $1 for one complaint, 10 at a time, through `swytchcode exec` against Stripe test mode "
        f"({R['when'][:10]}). Counted from Stripe's own refund list:", "",

@@ -1,0 +1,122 @@
+{
+ "eval600": {
+  "n": 600,
+  "refund_share": 0.35,
+  "classifier": {
+   "n": 600,
+   "balanced_accuracy": 0.736,
+   "accuracy": 0.722,
+   "refund_recall": 0.786,
+   "refund_precision": 0.575,
+   "tp": 165,
+   "fp": 122,
+   "fn": 45,
+   "tn": 268
+  },
+  "llm": {
+   "n": 600,
+   "balanced_accuracy": 0.697,
+   "accuracy": 0.707,
+   "refund_recall": 0.667,
+   "refund_precision": 0.569,
+   "tp": 140,
+   "fp": 106,
+   "fn": 70,
+   "tn": 284
+  },
+  "agree_share": 0.755,
+  "agreed": {
+   "n": 453,
+   "balanced_accuracy": 0.793,
+   "accuracy": 0.784,
+   "refund_recall": 0.819,
+   "refund_precision": 0.632,
+   "tp": 122,
+   "fp": 71,
+   "fn": 27,
+   "tn": 233
+  },
+  "split_classifier": {
+   "n": 147,
+   "balanced_accuracy": 0.556,
+   "accuracy": 0.531,
+   "refund_recall": 0.705,
+   "refund_precision": 0.457,
+   "tp": 43,
+   "fp": 51,
+   "fn": 18,
+   "tn": 35
+  },
+  "split_llm": {
+   "n": 147,
+   "balanced_accuracy": 0.444,
+   "accuracy": 0.469,
+   "refund_recall": 0.295,
+   "refund_precision": 0.34,
+   "tp": 18,
+   "fp": 35,
+   "fn": 43,
+   "tn": 51
+  }
+ },
+ "confirm400": {
+  "n": 400,
+  "refund_share": 0.325,
+  "classifier": {
+   "n": 400,
+   "balanced_accuracy": 0.707,
+   "accuracy": 0.688,
+   "refund_recall": 0.762,
+   "refund_precision": 0.513,
+   "tp": 99,
+   "fp": 94,
+   "fn": 31,
+   "tn": 176
+  },
+  "llm": {
+   "n": 400,
+   "balanced_accuracy": 0.677,
+   "accuracy": 0.688,
+   "refund_recall": 0.646,
+   "refund_precision": 0.515,
+   "tp": 84,
+   "fp": 79,
+   "fn": 46,
+   "tn": 191
+  },
+  "agree_share": 0.71,
+  "agreed": {
+   "n": 284,
+   "balanced_accuracy": 0.773,
+   "accuracy": 0.764,
+   "refund_recall": 0.798,
+   "refund_precision": 0.592,
+   "tp": 71,
+   "fp": 49,
+   "fn": 18,
+   "tn": 146
+  },
+  "split_classifier": {
+   "n": 116,
+   "balanced_accuracy": 0.541,
+   "accuracy": 0.5,
+   "refund_recall": 0.683,
+   "refund_precision": 0.384,
+   "tp": 28,
+   "fp": 45,
+   "fn": 13,
+   "tn": 30
+  },
+  "split_llm": {
+   "n": 116,
+   "balanced_accuracy": 0.459,
+   "accuracy": 0.5,
+   "refund_recall": 0.317,
+   "refund_precision": 0.302,
+   "tp": 13,
+   "fp": 30,
+   "fn": 28,
+   "tn": 45
+  }
+ }
+}

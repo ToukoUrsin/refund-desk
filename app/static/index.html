@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>refund desk. Complaint decisions a bank can check, refunds that happen once</title>
-<meta name="description" content="An open-source complaint desk: an open model decides refund or not on real CFPB complaints, Swytchcode executes the Stripe refund exactly once and inside policy.">
+<meta name="description" content="An open-source complaint desk: a classifier trained on the bank's past outcomes and an open model each read real CFPB complaints; when they agree, Swytchcode executes the Stripe refund once and inside policy. When they split, a person decides.">
 <link rel="preload" href="/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header class="top">
   <a class="mark" href="/">refund desk<span>.</span></a>
-  <p class="claim">A complaint comes in. An open model decides refund or not. Swytchcode moves the money once, inside policy.</p>
+  <p class="claim">Two independent reads of every complaint. When they agree, Swytchcode moves the money once, inside policy. When they split, a person decides.</p>
   <nav><a href="#results">Results</a><a href="#how">How it works</a><a id="repo-link" href="#">Code</a></nav>
 </header>
 
@@ -38,6 +38,7 @@
       <thead><tr><th scope="col">Model</th><th scope="col">Balanced accuracy</th><th scope="col">Refunds caught</th><th scope="col">Refund calls right</th><th scope="col">Accuracy</th></tr></thead>
       <tbody></tbody>
     </table>
+    <p class="lede desk-note" id="desk-note"></p>
     <p class="fine" id="scores-note"></p>
 
     <h2>Does the money move once?</h2>
@@ -55,7 +56,7 @@
     <h2>How it works</h2>
     <ol class="steps">
       <li><strong>Find similar cases.</strong> The new complaint is matched against <span id="n-past"></span> earlier complaints about the same bank and how each was closed.</li>
-      <li><strong>Decide.</strong> An open model hosted by Adaption Labs reads the complaint and those cases and answers REFUND or NO_REFUND. A second call drafts the reply and reads the disputed amount.</li>
+      <li><strong>Two reads.</strong> A classifier trained on how the bank closed those complaints gives a refund probability. Separately, an open model hosted by Adaption Labs reads the complaint and the 8 most similar cases and answers REFUND or NO_REFUND. If they agree, that is the decision; if they split, the complaint waits for a person. A second model call drafts the reply and reads the disputed amount.</li>
       <li><strong>Execute through Swytchcode.</strong> The agent never holds the Stripe key. Every call goes through <code>swytchcode exec</code>, which checks policies.json first and logs the call. The idempotency key is derived from the complaint, so a retry returns the same refund.</li>
     </ol>
     <h3>What this is not</h3>
