@@ -1,0 +1,41 @@
+{
+ "n": 50,
+ "when": "2026-12-03T16:04:28Z",
+ "without_key": {
+  "payment_intent": "pi_3UicUjEUKdsvUjOM1X7luDj7",
+  "calls": 50,
+  "ok": 40,
+  "distinct_refunds": 40,
+  "refunded_usd": 40,
+  "statuses": {
+   "ok": 40,
+   "provider_error": 10
+  },
+  "median_ms": 5540
+ },
+ "with_key": {
+  "payment_intent": "pi_3UicVcEUKdsvUjOM12sC7ZIu",
+  "calls": 50,
+  "ok": 34,
+  "distinct_refunds": 1,
+  "refunded_usd": 1,
+  "statuses": {
+   "ok": 34,
+   "provider_error": 16
+  },
+  "median_ms": 914
+ },
+ "stripe_verified": {
+  "checked_at": "2026-12-03T16:05:51.410Z",
+  "method": "GET /v1/refunds?payment_intent=... with the Stripe test key, outside Swytchcode",
+  "without_key": {
+   "refunds": 40,
+   "refunded_cents": 4000
+  },
+  "with_key": {
+   "refunds": 1,
+   "refunded_cents": 100
+  }
+ },
+ "note": "Calls that did not return a refund came back from Stripe as errors under 10-way concurrency (no refund created); Stripe's own refund list above is the count that matters."
+}

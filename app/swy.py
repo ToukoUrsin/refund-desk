@@ -1,0 +1,55 @@
+"""Every Stripe call goes through the Swytchcode CLI: the agent never holds the Stripe key, policies.json is checked
+before each call, and every call lands in Swytchcode's audit log."""
+import hashlib, json, os, subprocess, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BIN = os.environ.get("SWYTCHCODE_BIN", "swytchcode")
+
+
+def key_for(kind, complaint_id, amount_cents):
+    return "refund-desk-" + hashlib.sha256(f"{kind}:{complaint_id}:{amount_cents}".encode()).hexdigest()[:32]
+
+
+def exec_(canonical_id, body, idempotency_key=None):
+    cmd = [BIN, "exec", canonical_id, "--json", "--body", json.dumps(body)]
+    if idempotency_key:  # "" means: send no key at all (used only by the retry test)
+        cmd += ["--header", f"Idempotency-Key={idempotency_key}"]
+    t0 = time.time()
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=60)
+    ms = int((time.time() - t0) * 1000)
+    out = p.stdout.strip()
+    j = None
+    for start in [out.find("{")]:
+        if start >= 0:
+            try:
+                j = json.loads(out[start:])
+            except Exception:
+                j = None
+    res = {"canonical_id": canonical_id, "exit_code": p.returncode, "ms": ms, "idempotency_key": idempotency_key}
+    if j and "error" in j and j.get("category") == "policy_denied":
+        res.update(status="blocked_by_policy", error=j.get("error"), hint=j.get("hint"))
+    elif j and "data" in j:
+        d = j["data"] or {}
+        res.update(status="ok" if (j.get("status_code") or 0) < 400 else "provider_error", http=j.get("status_code"),
+                   id=d.get("id"), amount=d.get("amount"), object=d.get("object"), livemode=d.get("livemode"),
+                   stripe_error=(d.get("error") or {}).get("message"))
+    else:
+        res.update(status="error", error=(out or p.stderr)[-400:])
+    return res
+
+
+def charge(complaint_id, amount_cents):
+    """Test-mode stand-in for the customer's original payment, so there is something real to refund."""
+    return exec_("stripe.payment_intent.create", {
+        "amount": amount_cents, "currency": "usd", "payment_method": "pm_card_visa", "confirm": True,
+        "automatic_payment_methods": {"enabled": True, "allow_redirects": "never"},
+        "description": f"Test-mode stand-in for the payment in complaint {complaint_id}",
+        "metadata": {"app": "refund-desk", "complaint_id": str(complaint_id)}},
+        key_for("charge", complaint_id, amount_cents))
+
+
+def refund(complaint_id, payment_intent, amount_cents, key=None):
+    return exec_("stripe.refund.create6", {
+        "payment_intent": payment_intent, "amount": amount_cents, "reason": "requested_by_customer",
+        "metadata": {"app": "refund-desk", "complaint_id": str(complaint_id), "decided_by": "refund-desk agent"}},
+        key if key is not None else key_for("refund", complaint_id, amount_cents))

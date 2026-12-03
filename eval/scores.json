@@ -1,4 +1,40 @@
 {
+ "gemma426ba4bit_rag8": {
+  "n": 49,
+  "accuracy": 0.735,
+  "balanced_accuracy": 0.745,
+  "refund_recall": 0.789,
+  "refund_precision": 0.625,
+  "macro_f1": 0.731,
+  "tp": 15,
+  "fp": 9,
+  "fn": 4,
+  "tn": 21
+ },
+ "gemma426ba4bit_zero": {
+  "n": 107,
+  "accuracy": 0.72,
+  "balanced_accuracy": 0.709,
+  "refund_recall": 0.676,
+  "refund_precision": 0.581,
+  "macro_f1": 0.701,
+  "tp": 25,
+  "fp": 18,
+  "fn": 12,
+  "tn": 52
+ },
+ "gemma431bit_rag8": {
+  "n": 44,
+  "accuracy": 0.773,
+  "balanced_accuracy": 0.771,
+  "refund_recall": 0.75,
+  "refund_precision": 0.75,
+  "macro_f1": 0.771,
+  "tp": 15,
+  "fp": 5,
+  "fn": 5,
+  "tn": 19
+ },
  "haiku55": {
   "n": 599,
   "accuracy": 0.674,
