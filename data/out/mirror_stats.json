@@ -1,0 +1,1227 @@
+{
+ "cols": [
+  "date_received",
+  "product",
+  "sub_product",
+  "issue",
+  "sub_issue",
+  "narrative",
+  "company_public_response",
+  "company",
+  "state",
+  "zip_code",
+  "tags",
+  "submitted_via",
+  "date_sent_to_company",
+  "company_response",
+  "timely_response",
+  "complaint_id"
+ ],
+ "range": [
+  [
+   "2011-12-01 00:00:00",
+   "2026-08-11 00:00:00",
+   17021062
+  ]
+ ],
+ "narr_by_month": [
+  [
+   "2026-07",
+   2322
+  ],
+  [
+   "2026-06",
+   9060
+  ],
+  [
+   "2026-05",
+   17025
+  ],
+  [
+   "2026-04",
+   21009
+  ],
+  [
+   "2026-03",
+   21601
+  ],
+  [
+   "2026-02",
+   12099
+  ],
+  [
+   "2026-01",
+   22211
+  ],
+  [
+   "2025-12",
+   56509
+  ],
+  [
+   "2025-11",
+   78131
+  ],
+  [
+   "2025-10",
+   76162
+  ],
+  [
+   "2025-09",
+   81659
+  ],
+  [
+   "2025-08",
+   108868
+  ],
+  [
+   "2025-07",
+   125542
+  ],
+  [
+   "2025-06",
+   112685
+  ],
+  [
+   "2025-05",
+   106947
+  ],
+  [
+   "2025-04",
+   104983
+  ],
+  [
+   "2025-03",
+   105164
+  ],
+  [
+   "2025-02",
+   92468
+  ],
+  [
+   "2025-01",
+   172937
+  ],
+  [
+   "2024-12",
+   81325
+  ],
+  [
+   "2024-11",
+   73591
+  ],
+  [
+   "2024-10",
+   79684
+  ],
+  [
+   "2024-09",
+   74366
+  ],
+  [
+   "2024-08",
+   75893
+  ],
+  [
+   "2024-07",
+   72849
+  ],
+  [
+   "2024-06",
+   68200
+  ],
+  [
+   "2024-05",
+   71313
+  ],
+  [
+   "2024-04",
+   63970
+  ],
+  [
+   "2024-03",
+   61162
+  ],
+  [
+   "2024-02",
+   48111
+  ]
+ ],
+ "resp_mix": [
+  [
+   "Closed with explanation",
+   1292938
+  ],
+  [
+   "Closed with non-monetary relief",
+   805764
+  ],
+  [
+   "Closed with monetary relief",
+   36022
+  ],
+  [
+   "Untimely response",
+   6909
+  ],
+  [
+   "In progress",
+   126
+  ],
+  [
+   null,
+   7
+  ]
+ ],
+ "companies": [
+  [
+   "EQUIFAX, INC.",
+   519394,
+   2,
+   315254,
+   204138
+  ],
+  [
+   "TRANSUNION INTERMEDIATE HOLDINGS, INC.",
+   501210,
+   3,
+   385276,
+   115931
+  ],
+  [
+   "Experian Information Solutions Inc.",
+   474934,
+   119,
+   37273,
+   437530
+  ],
+  [
+   "Block, Inc.",
+   43748,
+   46,
+   0,
+   43702
+  ],
+  [
+   "CAPITAL ONE FINANCIAL CORPORATION",
+   30990,
+   1740,
+   3589,
+   25661
+  ],
+  [
+   "JPMORGAN CHASE & CO.",
+   25376,
+   1961,
+   1896,
+   21519
+  ],
+  [
+   "WELLS FARGO & COMPANY",
+   20663,
+   2087,
+   2050,
+   16526
+  ],
+  [
+   "CITIBANK, N.A.",
+   20454,
+   4618,
+   5607,
+   10229
+  ],
+  [
+   "BANK OF AMERICA, NATIONAL ASSOCIATION",
+   19762,
+   5865,
+   1230,
+   12662
+  ],
+  [
+   "Early Warning Services, LLC",
+   19043,
+   0,
+   0,
+   19043
+  ],
+  [
+   "NAVY FEDERAL CREDIT UNION",
+   15348,
+   994,
+   1487,
+   12867
+  ],
+  [
+   "Resurgent Capital Services L.P.",
+   15102,
+   0,
+   3898,
+   11204
+  ],
+  [
+   "SYNCHRONY FINANCIAL",
+   13767,
+   1856,
+   1372,
+   10536
+  ],
+  [
+   "ENCORE CAPITAL GROUP INC.",
+   11193,
+   4,
+   4908,
+   6281
+  ],
+  [
+   "CL Holdings LLC",
+   10945,
+   0,
+   579,
+   10366
+  ],
+  [
+   "Chime Financial Inc",
+   10877,
+   764,
+   345,
+   9762
+  ],
+  [
+   "AMERICAN EXPRESS COMPANY",
+   10662,
+   2081,
+   1062,
+   7519
+  ],
+  [
+   "Paypal Holdings, Inc",
+   10235,
+   1501,
+   1795,
+   6939
+  ],
+  [
+   "MOHELA",
+   10231,
+   87,
+   69,
+   8047
+  ],
+  [
+   "Portfolio Recovery Associates, LLC",
+   9652,
+   0,
+   4096,
+   5556
+  ],
+  [
+   "Bread Financial Holdings, Inc.",
+   7352,
+   1698,
+   1957,
+   3697
+  ],
+  [
+   "DISCOVER BANK",
+   7064,
+   379,
+   1641,
+   5044
+  ],
+  [
+   "LEXISNEXIS",
+   6689,
+   0,
+   1790,
+   4899
+  ],
+  [
+   "U.S. BANCORP",
+   6633,
+   638,
+   1568,
+   4427
+  ],
+  [
+   "Nelnet, Inc.",
+   5928,
+   0,
+   1,
+   5927
+  ],
+  [
+   "GOLDMAN SACHS BANK USA",
+   5650,
+   974,
+   740,
+   3936
+  ],
+  [
+   "TRUIST FINANCIAL CORPORATION",
+   5437,
+   253,
+   348,
+   4836
+  ],
+  [
+   "CBC Companies, Inc.",
+   5285,
+   0,
+   3233,
+   2052
+  ],
+  [
+   "TD BANK US HOLDING COMPANY",
+   5121,
+   816,
+   901,
+   3403
+  ],
+  [
+   "ALLY FINANCIAL INC.",
+   5077,
+   206,
+   459,
+   4412
+  ],
+  [
+   "CCS Financial Services, Inc.",
+   4825,
+   0,
+   1009,
+   3816
+  ],
+  [
+   "SANTANDER HOLDINGS USA, INC.",
+   4792,
+   63,
+   1336,
+   3393
+  ],
+  [
+   "Shellpoint Partners, LLC",
+   4763,
+   13,
+   9,
+   4703
+  ],
+  [
+   "BARCLAYS BANK DELAWARE",
+   4318,
+   272,
+   35,
+   4011
+  ],
+  [
+   "National Credit Systems,Inc.",
+   4275,
+   0,
+   0,
+   4275
+  ],
+  [
+   "Affirm Holdings, Inc",
+   4100,
+   0,
+   0,
+   4100
+  ],
+  [
+   "TRANSWORLD SYSTEMS INC",
+   3756,
+   0,
+   1,
+   3755
+  ],
+  [
+   "Kriya Capital, LLC",
+   3621,
+   0,
+   3621,
+   0
+  ],
+  [
+   "I.C. System, Inc.",
+   3609,
+   0,
+   322,
+   3287
+  ],
+  [
+   "SOFI TECHNOLOGIES, INC.",
+   3541,
+   274,
+   41,
+   3226
+  ],
+  [
+   "PNC Bank N.A.",
+   3507,
+   350,
+   21,
+   3136
+  ],
+  [
+   "Maximus Federal Services, Inc.",
+   3459,
+   0,
+   5,
+   3454
+  ],
+  [
+   "CREDIT ACCEPTANCE CORPORATION",
+   3283,
+   243,
+   19,
+   3021
+  ],
+  [
+   "Westlake Services, LLC",
+   3129,
+   0,
+   0,
+   3129
+  ],
+  [
+   "UNITED SERVICES AUTOMOBILE ASSOCIATION",
+   3113,
+   294,
+   251,
+   2568
+  ],
+  [
+   "Mr. Cooper Group Inc.",
+   3060,
+   9,
+   0,
+   3051
+  ],
+  [
+   "OneMain Finance Corporation",
+   2987,
+   50,
+   177,
+   2760
+  ],
+  [
+   "Rowland Avenue Management, Inc. A/KA Columbia Debt Recovery, LLC d/b/a Genesis",
+   2649,
+   9,
+   294,
+   2346
+  ],
+  [
+   "CLGF Holdco 1, LLC",
+   2495,
+   219,
+   642,
+   1634
+  ],
+  [
+   "Self Financial Inc.",
+   2456,
+   0,
+   2,
+   2454
+  ],
+  [
+   "Fidelity National Information Services, Inc. (FNIS)",
+   2420,
+   0,
+   0,
+   2420
+  ],
+  [
+   "EdFinancial Services",
+   2413,
+   0,
+   0,
+   2413
+  ],
+  [
+   "CAINE & WEINER COMPANY, INC.",
+   2344,
+   0,
+   168,
+   2176
+  ],
+  [
+   "ROBINHOOD MARKETS INC.",
+   2303,
+   0,
+   0,
+   2303
+  ],
+  [
+   "Spring Oaks Capital, LLC",
+   2265,
+   1,
+   1133,
+   1131
+  ],
+  [
+   "CITIZENS FINANCIAL GROUP, INC.",
+   2258,
+   432,
+   0,
+   1826
+  ],
+  [
+   "Navient Solutions, LLC.",
+   2227,
+   3,
+   11,
+   2213
+  ],
+  [
+   "T.S. Holdings",
+   1927,
+   1,
+   320,
+   1606
+  ],
+  [
+   "FIFTH THIRD FINANCIAL CORPORATION",
+   1912,
+   91,
+   86,
+   1735
+  ],
+  [
+   "Freedom Mortgage Company",
+   1900,
+   0,
+   0,
+   1900
+  ],
+  [
+   "Exeter Finance, LLC.",
+   1863,
+   0,
+   0,
+   1863
+  ],
+  [
+   "Coinbase, Inc.",
+   1830,
+   488,
+   1,
+   1341
+  ],
+  [
+   "Bridgecrest Acceptance Corporation",
+   1819,
+   0,
+   0,
+   1819
+  ],
+  [
+   "Servicer under contract with Federal Student Aid",
+   1703,
+   0,
+   0,
+   0
+  ],
+  [
+   "Radius Global Solutions LLC",
+   1688,
+   0,
+   913,
+   774
+  ],
+  [
+   "BMO BANK NATIONAL ASSOCIATION",
+   1674,
+   263,
+   276,
+   1135
+  ],
+  [
+   "Rocket Mortgage, LLC",
+   1587,
+   14,
+   1,
+   1572
+  ],
+  [
+   "National Credit Adjusters, LLC",
+   1556,
+   0,
+   0,
+   1556
+  ],
+  [
+   "TOYOTA MOTOR CREDIT CORPORATION",
+   1527,
+   76,
+   14,
+   1437
+  ],
+  [
+   "SUNRISE CREDIT SERVICES, INC",
+   1506,
+   1,
+   0,
+   1505
+  ],
+  [
+   "Ocwen Financial Corporation",
+   1501,
+   4,
+   9,
+   1488
+  ],
+  [
+   "HW Holding, Inc",
+   1497,
+   0,
+   534,
+   963
+  ],
+  [
+   "Kikoff Inc.",
+   1492,
+   3,
+   43,
+   1446
+  ],
+  [
+   "Atlanticus Services Corporation",
+   1463,
+   440,
+   266,
+   757
+  ],
+  [
+   "HUNTINGTON NATIONAL BANK, THE",
+   1416,
+   328,
+   239,
+   849
+  ],
+  [
+   "Credit Karma, LLC",
+   1402,
+   289,
+   256,
+   857
+  ],
+  [
+   "General Motors Financial Company, Inc.",
+   1333,
+   7,
+   164,
+   1162
+  ],
+  [
+   "HYUNDAI CAPITAL AMERICA",
+   1330,
+   1,
+   0,
+   1329
+  ],
+  [
+   "FAIR COLLECTIONS & OUTSOURCING, INC.",
+   1314,
+   0,
+   2,
+   1312
+  ],
+  [
+   "SELECT PORTFOLIO SERVICING, INC.",
+   1282,
+   0,
+   0,
+   1282
+  ],
+  [
+   "Aldous & Associates, PLLC",
+   1279,
+   0,
+   0,
+   1279
+  ],
+  [
+   "REGIONS FINANCIAL CORPORATION",
+   1268,
+   184,
+   114,
+   970
+  ],
+  [
+   "ProCollect, Inc.",
+   1246,
+   0,
+   0,
+   1246
+  ],
+  [
+   "TrueAccord Corp.",
+   1244,
+   0,
+   0,
+   1244
+  ],
+  [
+   "M&T BANK CORPORATION",
+   1243,
+   127,
+   105,
+   1011
+  ],
+  [
+   "NCB Management Services Inc.",
+   1213,
+   0,
+   0,
+   1213
+  ],
+  [
+   "Harris & Harris, Ltd.",
+   1158,
+   0,
+   508,
+   650
+  ],
+  [
+   "Incomm Holdings Inc.",
+   1149,
+   0,
+   0,
+   1149
+  ],
+  [
+   "UPGRADE, INC.",
+   1146,
+   24,
+   14,
+   1108
+  ],
+  [
+   "PENNYMAC LOAN SERVICES, LLC.",
+   1144,
+   34,
+   105,
+   1005
+  ],
+  [
+   "W&A Intermediate Co., LLC",
+   1137,
+   0,
+   441,
+   696
+  ],
+  [
+   "Comerica",
+   1131,
+   371,
+   332,
+   428
+  ],
+  [
+   "Netspend Corporation",
+   1096,
+   0,
+   0,
+   1096
+  ],
+  [
+   "ID Analytics, Inc.",
+   1093,
+   0,
+   362,
+   731
+  ],
+  [
+   "ENOVA INTERNATIONAL, INC.",
+   1077,
+   0,
+   8,
+   1069
+  ],
+  [
+   "Global Lending Services LLC",
+   1077,
+   0,
+   31,
+   1046
+  ],
+  [
+   "Southwest Credit Systems, L.P.",
+   1069,
+   0,
+   968,
+   101
+  ],
+  [
+   "CCF Intermediate Holdings LLC",
+   1032,
+   0,
+   0,
+   1032
+  ],
+  [
+   "Credit Control, LLC",
+   1016,
+   0,
+   0,
+   1016
+  ],
+  [
+   "Amsher Collection Services, Inc.",
+   981,
+   0,
+   0,
+   981
+  ],
+  [
+   "FISERV FINXACT CORE",
+   967,
+   11,
+   4,
+   952
+  ],
+  [
+   "Synovus Bank",
+   955,
+   69,
+   80,
+   806
+  ],
+  [
+   "ACIMA CREDIT, LLC",
+   949,
+   30,
+   74,
+   845
+  ],
+  [
+   "SLM CORPORATION",
+   923,
+   19,
+   120,
+   784
+  ],
+  [
+   "Selene Holdings LLC",
+   903,
+   0,
+   0,
+   903
+  ],
+  [
+   "Klarna AB",
+   884,
+   60,
+   1,
+   823
+  ],
+  [
+   "CAVALRY INVESTMENTS, LLC",
+   882,
+   0,
+   135,
+   747
+  ],
+  [
+   "Continental Finance Company, LLC",
+   878,
+   0,
+   0,
+   878
+  ],
+  [
+   "Sequium Asset Solutions, LLC",
+   877,
+   0,
+   827,
+   50
+  ],
+  [
+   "MoneyLion Inc.",
+   872,
+   70,
+   107,
+   695
+  ],
+  [
+   "PENTAGON FEDERAL CREDIT UNION",
+   866,
+   92,
+   79,
+   695
+  ],
+  [
+   "American Credit Acceptance, LLC",
+   851,
+   0,
+   0,
+   851
+  ],
+  [
+   "FinCo Services Inc DBA Current",
+   836,
+   52,
+   21,
+   762
+  ],
+  [
+   "CARRINGTON MORTGAGE SERVICES, LLC",
+   832,
+   0,
+   0,
+   832
+  ],
+  [
+   "Source Receivables Management LLC",
+   832,
+   0,
+   0,
+   832
+  ],
+  [
+   "John C. Heath, Attorney at Law, PLLC",
+   831,
+   1,
+   0,
+   830
+  ],
+  [
+   "Eastern Account Systems of Connecticut, Inc.",
+   813,
+   0,
+   0,
+   813
+  ],
+  [
+   "KEYCORP",
+   811,
+   196,
+   69,
+   546
+  ],
+  [
+   "NISSAN MOTOR ACCEPTANCE COMPANY LLC",
+   810,
+   1,
+   0,
+   808
+  ],
+  [
+   "Velocity Portfolio Group",
+   783,
+   0,
+   0,
+   783
+  ],
+  [
+   "LoanCare, LLC",
+   772,
+   0,
+   0,
+   772
+  ],
+  [
+   "Avant Holding Company, Inc.",
+   771,
+   3,
+   0,
+   768
+  ],
+  [
+   "Upstart Holdings, Inc.",
+   768,
+   7,
+   1,
+   760
+  ],
+  [
+   "CarMax, Inc.",
+   759,
+   3,
+   16,
+   740
+  ],
+  [
+   "NRA Group, LLC",
+   755,
+   1,
+   28,
+   726
+  ],
+  [
+   "FC HoldCo LLC",
+   750,
+   0,
+   0,
+   750
+  ],
+  [
+   "AMERICAN HONDA FINANCE CORP",
+   750,
+   0,
+   2,
+   748
+  ],
+  [
+   "Collection Management Holdings, LLC",
+   745,
+   0,
+   0,
+   745
+  ],
+  [
+   "Paramount GR Holdings, LLC",
+   742,
+   3,
+   0,
+   739
+  ],
+  [
+   "TransferWise Ltd",
+   709,
+   65,
+   1,
+   643
+  ],
+  [
+   "World Acceptance Corporation",
+   693,
+   2,
+   115,
+   576
+  ],
+  [
+   "V and H Portfolio",
+   687,
+   0,
+   0,
+   687
+  ],
+  [
+   "Security Credit Services, LLC",
+   681,
+   0,
+   0,
+   681
+  ],
+  [
+   "Advanced Resolution Services Inc.",
+   670,
+   0,
+   0,
+   670
+  ],
+  [
+   "CORELOGIC INC",
+   664,
+   0,
+   0,
+   664
+  ],
+  [
+   "Central Portfolio Control Inc.",
+   661,
+   0,
+   0,
+   661
+  ],
+  [
+   "The CBE Group, Inc.",
+   648,
+   0,
+   557,
+   91
+  ],
+  [
+   "Credit Corp Solutions Inc.",
+   645,
+   0,
+   0,
+   645
+  ],
+  [
+   "Ability Recovery Services, LLC",
+   637,
+   1,
+   0,
+   636
+  ],
+  [
+   "FIRST NATIONAL BANK OF OMAHA",
+   634,
+   47,
+   99,
+   488
+  ],
+  [
+   "TekCollect Inc.",
+   632,
+   0,
+   0,
+   632
+  ],
+  [
+   "Absolute Resolutions Corp.",
+   618,
+   0,
+   0,
+   618
+  ],
+  [
+   "NEW YORK COMMUNITY BANCORP INC",
+   617,
+   17,
+   2,
+   598
+  ],
+  [
+   "Consumer Portfolio Services, Inc.",
+   616,
+   0,
+   0,
+   616
+  ],
+  [
+   "Halsted Financial Services, LLC.",
+   615,
+   0,
+   0,
+   615
+  ],
+  [
+   "Fay Servicing, LLC",
+   614,
+   0,
+   0,
+   614
+  ],
+  [
+   "Rent Recovery Solutions",
+   588,
+   0,
+   0,
+   424
+  ],
+  [
+   "Mercedes Benz Financial Services",
+   587,
+   0,
+   0,
+   587
+  ],
+  [
+   "Lockhart, Morris & Montgomery Inc.",
+   585,
+   0,
+   0,
+   585
+  ],
+  [
+   "Diversified Adjustment Service, Inc.",
+   561,
+   0,
+   0,
+   561
+  ]
+ ]
+}
