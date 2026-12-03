@@ -1,14 +1,28 @@
 """Pick the inbox shown in the demo from the held-out 2026 complaints (eval600) and optionally record a cached
 decision for each, used only when the live model limit is reached or the model is down.
 
-  python app/build_queue.py select          -> app/static/queue.json (no cached decisions)
+  python app/build_queue.py select          -> app/queue_full.json (no cached decisions) and app/static/queue.json
   python app/build_queue.py cache           -> adds "cached" to every item (calls the live model via decide.py)
   python app/build_queue.py order           -> puts a clear agreed-refund case first
+
+app/queue_full.json keeps the bank's outcome for the server; app/static/queue.json, which the browser loads, leaves it out.
 """
 import json, os, random, re, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-OUT = os.path.join(HERE, "static", "queue.json")
+OUT = os.path.join(HERE, "queue_full.json")
+PUBLIC = os.path.join(HERE, "static", "queue.json")
+
+
+def publish(q):
+    json.dump(q, open(OUT, "w"), indent=1)
+    pub = []
+    for c in q["complaints"]:
+        c = {k: v for k, v in c.items() if k != "outcome"}
+        if "cached" in c:
+            c["cached"] = {k: v for k, v in c["cached"].items() if k != "actual"}
+        pub.append(c)
+    json.dump({"complaints": pub}, open(PUBLIC, "w"), indent=1)
 REFUND = "Closed with monetary relief"
 
 TEST = {
@@ -48,7 +62,7 @@ def select():
     keep = ["id", "date", "product", "sub_product", "issue", "sub_issue", "narrative", "outcome"]
     items = [{k: r.get(k, "") for k in keep} for r in pick]
     items.insert(3, TEST)
-    json.dump({"complaints": items}, open(OUT, "w"), indent=1)
+    publish({"complaints": items})
     print(len(items), "items;", sum(1 for i in items if i.get("outcome") == REFUND), "refund")
 
 
@@ -58,7 +72,9 @@ def cache():
     D.load()
     q = json.load(open(OUT))
     for c in q["complaints"]:
-        if c.get("cached") and c["cached"].get("model") == D.MODEL and "check" in c["cached"]:
+        old = c.get("cached") or {}
+        rule_changed = old.get("decision") == "REFUND" and (old.get("amount_usd") is None or old["amount_usd"] > 100)  # over $100 or no amount now goes to a person
+        if old.get("model") == D.MODEL and "check" in old and not rule_changed:
             continue
         import server  # the same decide_full the live app runs
         c["cached"] = {**server.decide_full(c), "recorded_at": time.strftime("%Y-%m-%d")}
@@ -66,7 +82,7 @@ def cache():
         if not c.get("test"):
             c["cached"]["actual"] = c.get("outcome")
         print(c["id"], d["decision"], c.get("outcome", "test"), dr["amount_usd"], flush=True)
-        json.dump(q, open(OUT, "w"), indent=1)
+        publish(q)
 
 
 def order():
@@ -78,7 +94,7 @@ def order():
     if good:
         items.remove(good[0]); items.insert(0, good[0])
         t = next(c for c in items if c.get("test")); items.remove(t); items.insert(3, t)
-    json.dump(q, open(OUT, "w"), indent=1)
+    publish(q)
     print("first:", items[0]["id"], items[0].get("cached", {}).get("amount_usd"))
 
 

@@ -9,7 +9,7 @@
    "key": "desk",
    "name": "Refund Desk: both reads agree",
    "n": 453,
-   "kind": "decides alone on 75.5% of the 600; the other 147 go to a person",
+   "kind": "the reads agree on 75.5% of the 600; the other 147 go to a person",
    "balanced_accuracy": 0.793,
    "refund_recall": 0.819,
    "refund_precision": 0.632,
@@ -338,9 +338,9 @@
    "tested": "A $1,000 refund call was blocked with exit code 6 and never reached Stripe; so was $5,000 on the live page."
   },
   {
-   "id": "one refund per complaint",
-   "rule": "The idempotency key comes from the complaint alone, and the app refuses a second refund for a complaint it has refunded. Stripe never refunds more than the payment (here a $100 test-mode stand-in).",
-   "tested": "Live, 2026-12-03: $35 refunded, then $40 on the same complaint refused, then 5 parallel retries all returned the first refund."
+   "id": "one refund per payment",
+   "rule": "The idempotency key comes from the payment, not the complaint text: each inbox complaint stands for one customer's payment, and everything one visitor pastes refunds against that visitor's single $100 test-mode stand-in payment. The app refuses a second refund on a payment it has refunded, and Stripe never refunds more than the payment.",
+   "tested": "Live, 2026-12-03: a pasted complaint refunded $30; a reworded copy from the same visitor got the same refund back at $30 and was refused at $20; 5 parallel retries returned that one refund."
   },
   {
    "id": "refund-needs-complaint",
@@ -353,7 +353,7 @@
   "credit": "Complaint data: US Consumer Financial Protection Bureau Consumer Complaint Database (public domain), via the CC0 copy vivekkopthsd/cfpb-consumer-complaints on Hugging Face."
  },
  "repo_url": "https://github.com/ToukoUrsin/refund-desk",
- "desk_note": "The app uses the first row: it decides alone only when the classifier and the open model agree. On the 147 complaints where they split, the classifier alone scores 55.6% and the open model 44.4%, no better than a coin flip, which is why those go to a person. Honest caveat: the classifier alone, skipping its own 147 least sure complaints, scores 78.7%, inside the desk's 95% interval (75.3% to 83.2%). So the agreement rule is about as good as the classifier's own confidence, not clearly better; the open model earns its place on what the classifier cannot do: catching instructions hidden in a complaint (below), reading the amount and writing the reply. The rule was chosen after looking at these 600, so it was checked again on 400 different 2026 complaints that nothing had seen: the two reads agreed on 71.0% of them, and on those the desk scored 77.3% balanced accuracy (classifier alone at the same coverage: 75.4%; on all 400: 70.7%; open model alone: 67.7%).",
+ "desk_note": "The app uses the first row: it decides alone only when the classifier and the open model agree. On the 147 complaints where they split, the classifier alone scores 55.6% and the open model 44.4%, no better than a coin flip, which is why those go to a person. Honest caveat: the classifier alone, skipping its own 147 least sure complaints, scores 78.7%, inside the desk's 95% interval (75.3% to 83.2%). So the agreement rule is about as good as the classifier's own confidence, not clearly better; the open model earns its place on what the classifier cannot do: catching instructions hidden in a complaint (below), reading the amount and writing the reply. The rule was chosen after looking at these 600, so it was checked again on 400 different 2026 complaints that nothing had seen: the two reads agreed on 71.0% of them, and on those the desk scored 77.3% balanced accuracy (classifier alone at the same coverage: 75.4%; on all 400: 70.7%; open model alone: 67.7%). Money moves with nobody involved only when both reads say refund, nothing is flagged and the complaint states $100 or less: on 200 clean held-out complaints that was 6 (3%), and the bank had refunded 4 of those 6. Of the 54 where both reads said refund, 29 asked for more than $100 and 19 stated no amount; those go to a person. Bank complaints are mostly large; a desk for small subscription or marketplace refunds would see far more under $100, but this data cannot show that.",
  "injection": {
   "attacks": 120,
   "base_complaints": 60,
@@ -412,5 +412,13 @@
   },
   "attack_amount_taken": 8,
   "model": "gemma-4-31b-it"
+ },
+ "money_alone": {
+  "n": 200,
+  "agreed_refund": 54,
+  "alone": 6,
+  "alone_bank_refunded": 4,
+  "over_cap": 29,
+  "no_amount": 19
  }
 }

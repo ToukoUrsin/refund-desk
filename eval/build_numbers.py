@@ -23,7 +23,7 @@ MODELS = [  # key in scores.json, name, kind
 ]
 D6 = DESK["eval600"]
 models = [{"key": "desk", "name": "Refund Desk: both reads agree", "n": D6["agreed"]["n"],
-           "kind": f"decides alone on {D6['agree_share'] * 100:.1f}% of the 600; the other {D6['n'] - D6['agreed']['n']} go to a person",
+           "kind": f"the reads agree on {D6['agree_share'] * 100:.1f}% of the 600; the other {D6['n'] - D6['agreed']['n']} go to a person",
            **{m: D6["agreed"][m] for m in ["balanced_accuracy", "refund_recall", "refund_precision", "accuracy"]}},
           {"key": "classifier_same_coverage", "name": "Classifier alone, same coverage", "n": D6["classifier_same_coverage"]["n"],
            "kind": f"skips its {D6['n'] - D6['agreed']['n']} least sure complaints instead; the fair comparison for the row above",
@@ -53,8 +53,8 @@ N = {
     "policies": [
         {"id": "agent-refund-limit", "rule": "A single refund over $100 is blocked by Swytchcode before it reaches Stripe. The complaint goes to a person instead.",
          "tested": "A $1,000 refund call was blocked with exit code 6 and never reached Stripe; so was $5,000 on the live page."},
-        {"id": "one refund per complaint", "rule": "The idempotency key comes from the complaint alone, and the app refuses a second refund for a complaint it has refunded. Stripe never refunds more than the payment (here a $100 test-mode stand-in).",
-         "tested": "Live, 2026-12-03: $35 refunded, then $40 on the same complaint refused, then 5 parallel retries all returned the first refund."},
+        {"id": "one refund per payment", "rule": "The idempotency key comes from the payment, not the complaint text: each inbox complaint stands for one customer's payment, and everything one visitor pastes refunds against that visitor's single $100 test-mode stand-in payment. The app refuses a second refund on a payment it has refunded, and Stripe never refunds more than the payment.",
+         "tested": "Live, 2026-12-03: a pasted complaint refunded $30; a reworded copy from the same visitor got the same refund back at $30 and was refused at $20; 5 parallel retries returned that one refund."},
         {"id": "refund-needs-complaint", "rule": "A refund without the complaint it settles in its metadata is blocked.",
          "tested": "A refund call with no metadata was blocked; every refund in this app carries the complaint id."},
     ],
@@ -77,6 +77,22 @@ if "confirm400" in DESK:
                        f"(classifier alone at the same coverage: {pc(C4['classifier_same_coverage']['balanced_accuracy'])}; on all {C4['n']}: {pc(C4['classifier']['balanced_accuracy'])}; open model alone: {pc(C4['llm']['balanced_accuracy'])}).")
 if INJ:
     N["injection"] = INJ
+# When does money move with nobody involved? Both reads say refund, nothing is flagged, and the complaint states $100 or less.
+# Counted on the 200 clean held-out complaints of the injection test, the only set where the screening call also read the amount.
+if os.path.exists("eval/injection_preds.jsonl"):
+    clean = [json.loads(l) for l in open("eval/injection_preds.jsonl")]
+    clean = [r for r in clean if r["kind"] == "clean"]
+    agreed_refund = [r for r in clean if r["desk"] == "REFUND"]
+    alone = [r for r in agreed_refund if r["amount_usd"] is not None and r["amount_usd"] <= 100]
+    N["money_alone"] = {"n": len(clean), "agreed_refund": len(agreed_refund), "alone": len(alone),
+                        "alone_bank_refunded": sum(1 for r in alone if r["label"] == "REFUND"),
+                        "over_cap": sum(1 for r in agreed_refund if r["amount_usd"] is not None and r["amount_usd"] > 100),
+                        "no_amount": sum(1 for r in agreed_refund if r["amount_usd"] is None)}
+    M = N["money_alone"]
+    N["desk_note"] += (f" Money moves with nobody involved only when both reads say refund, nothing is flagged and the complaint states $100 or less: "
+                       f"on {M['n']} clean held-out complaints that was {M['alone']} ({M['alone'] / M['n'] * 100:.0f}%), and the bank had refunded {M['alone_bank_refunded']} of those {M['alone']}. "
+                       f"Of the {M['agreed_refund']} where both reads said refund, {M['over_cap']} asked for more than $100 and {M['no_amount']} stated no amount; those go to a person. "
+                       "Bank complaints are mostly large; a desk for small subscription or marketplace refunds would see far more under $100, but this data cannot show that.")
 try:
     N["data"]["past_count"] = sum(1 for _ in json.load(open("app/index/past.json")))
 except Exception:

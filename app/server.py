@@ -1,5 +1,5 @@
 """Refund Desk web app: static UI + three API calls (decide, execute, retry)."""
-import hashlib, json, os, threading, time, collections
+import glob, hashlib, json, os, threading, time, collections
 from concurrent.futures import ThreadPoolExecutor
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse
@@ -13,15 +13,16 @@ STATIC = os.path.join(HERE, "static")
 app = FastAPI(docs_url=None, redoc_url=None)
 threading.Thread(target=D.load, daemon=True).start()
 
-QUEUE = {str(c["id"]): c for c in json.load(open(os.path.join(STATIC, "queue.json")))["complaints"]}
+# queue_full.json keeps the bank's outcome; static/queue.json (what the browser loads) does not, so the outcome stays hidden until the desk decides
+QUEUE = {str(c["id"]): c for c in json.load(open(os.path.join(HERE, "queue_full.json")))["complaints"]}
 MAX_AGENT_REFUND_CENTS = 10000  # mirrors .swytchcode/integrations/policies.json (agent-refund-limit); shown in the UI only
-LIMITS = {"decide": (30, 3600), "execute": (12, 3600), "retry": (4, 3600)}
+LIMITS = {"decide": (60, 3600), "execute": (20, 3600), "retry": (6, 3600)}
 GLOBAL_SWY_CAP = int(os.environ.get("SWY_CAP", "400"))  # live Swytchcode commands per machine start
 GLOBAL_LLM_CAP = int(os.environ.get("LLM_CAP", "1500"))
 hits = collections.defaultdict(list)
 counters = {"swy": 0, "llm": 0}
 audit = collections.deque(maxlen=60)
-executed = {}  # complaint id -> {"pi", "cents", "refund"} of the refund this machine executed
+executed = {}  # payment ref -> {"pi", "cents", "refund"} of the refund this machine executed
 DECIDE_SLOTS = threading.BoundedSemaphore(2)  # at most two decisions at once on the 512 MB machine; others wait
 MIN_TEXT_SHARE = 0.75  # looks_like_text: every one of the 1,000 held-out complaints scores 0.88 or more; gibberish scores near 0
 lock = threading.Lock()
@@ -82,6 +83,12 @@ def _decide_full(c):
         reasons.append("instructions")
     if share < MIN_TEXT_SHARE:
         reasons.append("not_a_complaint")
+    amt = chk["amount_usd"]
+    if d["decision"] == "REFUND" and not reasons:  # money moves alone only for a stated amount within the cap
+        if amt is None:
+            reasons.append("no_amount")
+        elif amt * 100 > MAX_AGENT_REFUND_CENTS:
+            reasons.append("over_cap")
     decision = "REVIEW" if reasons else d["decision"]
     dr = D.draft(c, decision, chk["amount_usd"])
     return {"id": c["id"], "decision": decision, "reasons": reasons, "classifier": d["classifier"], "llm": d["llm"], "model": d["model"],
@@ -98,8 +105,8 @@ async def api_decide(req: Request):
     cached = QUEUE.get(str(c["id"]), {}).get("cached")
     if not allow(req, "decide") or counters["llm"] >= GLOBAL_LLM_CAP:
         if cached:
-            return {**cached, "cached": True, "note": "Live limit reached; showing the decision recorded earlier for this complaint."}
-        return JSONResponse({"error": "The live model limit for this demo is reached. Pick a complaint from the queue to see recorded results."}, 429)
+            return {**cached, "cached": True, "actual": c.get("outcome"), "note": "Live limit reached; showing the decision recorded earlier for this complaint."}
+        return JSONResponse({"error": "This demo allows 60 live decisions an hour per visitor. Pick a complaint from the inbox to see its recorded decision."}, 429)
     try:
         counters["llm"] += 3
         out = await run_in_threadpool(decide_full, c)
@@ -108,7 +115,7 @@ async def api_decide(req: Request):
         return out
     except Exception as e:
         if cached:
-            return {**cached, "cached": True, "note": f"Live model unavailable ({type(e).__name__}); showing the decision recorded earlier."}
+            return {**cached, "cached": True, "actual": c.get("outcome"), "note": f"Live model unavailable ({type(e).__name__}); showing the decision recorded earlier."}
         return JSONResponse({"error": f"Live model unavailable: {type(e).__name__}"}, 503)
 
 
@@ -126,28 +133,43 @@ async def api_execute(req: Request):
         return JSONResponse({"error": "That amount is not a refund anyone should type."}, 400)
     if not (cid in QUEUE or cid.startswith("pasted-")):
         return JSONResponse({"error": "Pick a complaint from the inbox, or paste one and let the desk decide first."}, 400)
-    prev = executed.get(cid)
+    ref = payment_ref(req, cid)
+    prev = executed.get(ref)
     if prev and prev.get("refund") and prev["cents"] != cents:  # the same amount again goes through: same key, Stripe returns the same refund
-        return {"already": True, "refund": prev["refund"], "cents": prev["cents"],
-                "error": f"This complaint already has a refund ({prev['refund']}, ${prev['cents']/100:,.2f}). One complaint gets one refund."}
+        return already(ref, prev)
     if not allow(req, "execute") or counters["swy"] + 2 > GLOBAL_SWY_CAP:
         return JSONResponse({"error": "Live refund limit for this demo reached; the recorded run is in the results table."}, 429)
     counters["swy"] += 2
-    return await run_in_threadpool(execute_once, cid, cents)
+    return await run_in_threadpool(execute_once, cid, ref, cents)
 
 
-def execute_once(cid, cents):
-    with exec_lock(cid):
-        prev = executed.get(cid)
+def payment_ref(req, cid):
+    """The refund is keyed on the payment, not on the complaint text. Each inbox complaint stands for one customer's payment.
+    Every complaint one visitor pastes refunds against that visitor's single stand-in payment, so rewording a complaint
+    does not open a second refund."""
+    if cid.startswith("pasted-"):
+        return "visitor-" + hashlib.sha256(("refund-desk:v3:" + ip(req)).encode()).hexdigest()[:12]
+    return cid
+
+
+def already(ref, prev):
+    who = "Your pasted complaints all refund against one $100 test payment, the way one customer's charge would." if ref.startswith("visitor-") else "One payment gets one refund."
+    return {"already": True, "refund": prev["refund"], "cents": prev["cents"],
+            "error": f"This payment already has a refund ({prev['refund']}, ${prev['cents']/100:,.2f}). {who}"}
+
+
+def execute_once(cid, ref, cents):
+    with exec_lock(ref):
+        prev = executed.get(ref)
         if prev and prev.get("refund") and prev["cents"] != cents:
-            return {"already": True, "refund": prev["refund"], "cents": prev["cents"],
-                    "error": f"This complaint already has a refund ({prev['refund']}, ${prev['cents']/100:,.2f}). One complaint gets one refund."}
-        ch = swy.charge(cid); note(ch, "stand-in payment")
+            return already(ref, prev)
+        ch = swy.charge(ref); note(ch, "stand-in payment")
         if ch.get("status") != "ok":
             return {"charge": ch}
-        rf = swy.refund(cid, ch["id"], cents); note(rf, "refund")
+        first_cid = (prev or {}).get("cid") or cid  # same metadata as the first call, so Stripe's idempotency returns the same refund
+        rf = swy.refund(ref, ch["id"], cents, complaint_id=first_cid); note(rf, "refund")
         if rf.get("status") == "ok" and rf.get("id"):
-            executed[cid] = {"pi": ch["id"], "cents": cents, "refund": rf["id"]}
+            executed[ref] = {"pi": ch["id"], "cents": cents, "refund": rf["id"], "cid": first_cid}
         return {"charge": ch, "refund": rf}
 
 
@@ -163,16 +185,17 @@ def exec_lock(cid):
 async def api_retry(req: Request):
     body = await req.json()
     cid = str(body.get("id") or "")[:40]
-    if cid not in executed:
+    ref = payment_ref(req, cid)
+    if ref not in executed:
         return JSONResponse({"error": "Execute the refund first."}, 400)
-    pi, cents = executed[cid]["pi"], executed[cid]["cents"]
+    pi, cents = executed[ref]["pi"], executed[ref]["cents"]
     n = 5
     if not allow(req, "retry") or counters["swy"] + n > GLOBAL_SWY_CAP:
         return JSONResponse({"error": "Retry limit for this demo reached; the recorded 50-retry run is in the results table."}, 429)
     counters["swy"] += n
     def burst():
         with ThreadPoolExecutor(n) as ex:
-            return list(ex.map(lambda _: swy.refund(cid, pi, cents), range(n)))
+            return list(ex.map(lambda _: swy.refund(ref, pi, cents, complaint_id=executed[ref].get("cid") or cid), range(n)))
     res = await run_in_threadpool(burst)
     for r in res:
         note(r, "agent retry")
@@ -182,6 +205,31 @@ async def api_retry(req: Request):
 @app.get("/api/audit")
 def api_audit():
     return {"calls": list(audit), "live_commands_used": counters["swy"], "cap": GLOBAL_SWY_CAP}
+
+
+SWY_AUDIT_FIELDS = ["timestamp", "execution_id", "tool", "outcome", "duration_ms", "policy_decision", "policy_id", "policy_field", "policy_operator", "policy_value", "seq"]
+
+
+@app.get("/api/swytchcode-audit")
+def api_swy_audit():
+    """The last 40 entries of Swytchcode's own audit log on this machine (~/.swytchcode/audit/*.jsonl), with account ids left out.
+    The Stripe key never appears there: Swytchcode writes Authorization as [REDACTED]."""
+    rows = []
+    for f in sorted(glob.glob(os.path.expanduser("~/.swytchcode/audit/*.jsonl")))[-2:]:
+        with open(f) as fh:
+            for line in fh:
+                try:
+                    j = json.loads(line)
+                except Exception:
+                    continue
+                r = {k: j[k] for k in SWY_AUDIT_FIELDS if k in j}
+                a = j.get("args") or {}
+                if a:
+                    b = a.get("body") or {}
+                    r["args"] = {"Authorization": a.get("Authorization"), "amount": b.get("amount"), "payment_intent": b.get("payment_intent"),
+                                 "metadata": b.get("metadata"), "Idempotency-Key": (a.get("headers") or {}).get("Idempotency-Key")}
+                rows.append(r)
+    return {"source": "~/.swytchcode/audit on this machine (a machine restart starts a new log)", "entries": rows[-40:][::-1]}
 
 
 @app.get("/favicon.ico")

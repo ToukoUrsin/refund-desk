@@ -6,4 +6,5 @@ cd /srv
 if [ -n "$STRIPE_SECRET_KEY" ]; then
   (printf '%s' "$STRIPE_SECRET_KEY" | swytchcode auth connect stripe >/dev/null 2>&1 && echo "swytchcode: stripe connected" || echo "swytchcode: stripe connect failed") &
 fi
-cd /srv/app && exec uvicorn server:app --host 0.0.0.0 --port 8080 --proxy-headers --forwarded-allow-ips='*'
+# The web app starts without the Stripe key in its environment: only Swytchcode's store holds it.
+cd /srv/app && exec env -u STRIPE_SECRET_KEY uvicorn server:app --host 0.0.0.0 --port 8080 --proxy-headers --forwarded-allow-ips='*'

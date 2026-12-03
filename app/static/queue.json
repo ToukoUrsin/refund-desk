@@ -8,7 +8,6 @@
    "issue": "Managing an account",
    "sub_issue": "Fee problem",
    "narrative": "My debit card was never delivered, I asked for a replacement. Chat support XXXX gave instructions on how to request a new one. I asked for overnight, she said it would cost a fee, I said I wanted the fee waived and she said she can not. I followed the instructions and requested the debit card replacement and it said no fee 4-6 business days. Then she made a request for expedited without my permission and charged me {$16.00}. I told her this is a mistake and asked for a supervisor. She said she can not do anything about it and ended the chat. When I tried to re-open any chat, they have disabled my ability to chat by setting my account to \" Above EWT Threshold '' ( Estimated Wait Time ) so I can not re-engage.",
-   "outcome": "Closed with monetary relief",
    "cached": {
     "id": "21662954",
     "decision": "REFUND",
@@ -114,8 +113,7 @@
     "amount_usd": 16.0,
     "reply": "Dear Customer,\n\nWe have reviewed your complaint regarding the unauthorized expedited shipping charge for your replacement debit card. We apologize for the experience you had with our chat support.\n\nThe bank is refunding $16.00 to your account. \n\nThank you for bringing this to our attention.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with monetary relief"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -126,7 +124,6 @@
    "issue": "Fees or interest",
    "sub_issue": "Problem with fees",
    "narrative": "I am filing a complaint regarding my Bank of America XXXX credit card account ending in XXXX. I believe I was charged unfair fees and interest that should not have been applied. According to my XX/XX/XXXX statement, my account had a {$0.00} balance after a full payment was made. However, by my XX/XX/XXXX statement, my balance increased to {$320.00}, which includes a {$29.00} late payment fee and {$6.00} in finance charges, even though there were no new purchases or transactions during that billing period. I did not make any new charges, yet fees and interest were added, and the account shows a past due amount. This is confusing and appears to be incorrect or improperly applied. I was not clearly notified or do not understand how the account went from a XXXX balance to a past-due status with penalties. I am requesting that Bank of America : Provide a clear and detailed explanation of how these charges were calculated Review and remove any improper late fees and finance charges Correct my account balance if errors are found Ensure my credit reporting is not negatively impacted by these disputed charges I attempted to review my statements and resolve the issue, but the charges remain unexplained and unresolved.",
-   "outcome": "Closed with monetary relief",
    "cached": {
     "id": "21493999",
     "decision": "REFUND",
@@ -232,8 +229,7 @@
     "amount_usd": 35.0,
     "reply": "Dear Customer,\n\nWe have reviewed your complaint regarding the late payment fee and finance charges on your account. We have decided to grant a refund. The bank is refunding $35.00 to your account.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with monetary relief"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -244,7 +240,6 @@
    "issue": "Problem with a lender or other company charging your account",
    "sub_issue": "Transaction was not authorized",
    "narrative": "There are account transfers being made on my accounts, in which I have not made nor authorized. Whom ever is doing this, has been doing this since XXXXXXXX XXXX  XXXX. I have contacted the bank and made several claims. I have had to get over XXXX new debit cards sent out to me since then. I have also had to change my account number since then. This is a huge inconvenience for me. This just happened again to me on XX/XX/XXXX. It was done on both my personal accounts and my business account through Bank of America. I called the bank and have a few claims opened up currently for he fraud activity. I since then have had to cancel my debit cards and order new ones. On XX/XX/XXXX I received a notification on my phone that a debit/hold was placed on my business account for {$250.00}. They have been sending money to zelle on my business account then some how purchasing funds with a gift card, it is strange.They have been adding money to XXXXXXXX XXXX XXXX  and purchasing gift cards. I don't understand how is this possible if I don't have a debit card to place a hold on. When I called the back the representative told me I have to wait until it processes then call back to make a claim. I have been with Bank of America for XXXX  years and this has never happened to me before and I feel like the bank does not care and that it may be someone who works for the bank doing this.",
-   "outcome": "Closed with monetary relief",
    "cached": {
     "id": "19049838",
     "decision": "REVIEW",
@@ -352,8 +347,7 @@
     "amount_usd": 250.0,
     "reply": "Thank you for contacting us regarding the unauthorized transfers and activity on your personal and business accounts. A specialist is currently reviewing your complaint and will reply to you with a resolution. Please note that we cannot promise a refund of any funds at this time.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with monetary relief"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -484,7 +478,6 @@
    "issue": "Closing an account",
    "sub_issue": "Company closed your account",
    "narrative": "I am submitting this complaint regarding a claim reversal and account closure by Bank of America. In XX/XX/year>, I received a transfer of approximately {$490.00} from an individual in connection with a cryptocurrency transaction conducted through XXXX. I later discovered that the transaction was part of a scam in which I was an unwitting victim. Without prior warning or giving me the opportunity to provide documentation, Bank of America removed the {$490.00} from my account under a claim and subsequently closed my accounts. I was not provided with a clear explanation of the investigation results, nor was I given a meaningful chance to dispute the action. I acted in good faith at all times and was not knowingly involved in any fraudulent activity. I am requesting that Bank of America XXXX a formal review of this case, provide the detailed findings of their investigation, and reconsider the removal of funds and the account closure. I am willing to provide supporting documentation, including transaction records and communications, to demonstrate that I was a victim of fraud. Thank you for your assistance in resolving this matter.",
-   "outcome": "Closed with explanation",
    "cached": {
     "id": "19734151",
     "decision": "NO_REFUND",
@@ -590,8 +583,7 @@
     "amount_usd": 490.0,
     "reply": "Dear Customer,\n\nWe have reviewed your complaint regarding the removal of $490.00 from your account and the subsequent account closure. After careful consideration of the facts, we are unable to grant your request for a refund.\n\nWe understand this is disappointing news. We have now completed our investigation into this matter. If you have further questions, please refer to the account closure notifications previously sent to you.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with explanation"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -602,7 +594,6 @@
    "issue": "Problem when making payments",
    "sub_issue": "Problem during payment process",
    "narrative": "I am reporting unsafe and unsound banking practices by Bank of America regarding the misapplication of customer payments and XX/XX/XXXX of transaction statuses. Specific Incident Details : Date of Fund Receipt : XX/XX/scrub> 2026 Amount : {$3100.00} Originator : XXXX Bank ( ACH Debit ) Reference Number : WEB ID : XXXX The Violation : Bank of America has received cleared funds from my external bank account as of XX/XX/year>2026. However, instead of posting this payment to my credit card account to reduce the outstanding balance, BOA has improperly classified a completed bank transfer as a \" Temporary Authorization '' ( Temp Auth ). Unsafe Practices : Misclassification of Transactions : BOA is applying merchant-style \" Temp Auth '' holds to completed inter-bank ACH transfers. This is operationally unsound and violates standard XXXX operating rules regarding the timely settlement of entries. Unjust Enrichment : By holding the funds in a \" pending '' limbo for more than XXXX business days, BOA is effectively holding my money hostageearning interest on the float while continuing to charge me interest on the credit card balance. Resolution Requested : I request the OCCinvestigate BOA 's payment posting algorithms and manual review processes. I demand that BOA be ordered to immediately correct my account balance to reflect the XX/XX/XXXX payment date and reimburse all unauthorized fees.",
-   "outcome": "Closed with explanation",
    "cached": {
     "id": "20971553",
     "decision": "REVIEW",
@@ -710,8 +701,7 @@
     "amount_usd": 3100.0,
     "reply": "Thank you for contacting us regarding the classification of your ACH transfer as a temporary authorization. A specialist is currently reviewing your complaint to investigate the payment posting and the requested balance correction. We will reply to you once the review is complete.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with explanation"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -722,7 +712,6 @@
    "issue": "Managing an account",
    "sub_issue": "Problem using a debit or ATM card",
    "narrative": "My mobile phone was stolen, and unauthorized transactions occurred afterward using XXXX XXXX linked to my Bank of America debit card. \n\nThe transactions involved online XXXX  merchants that repeatedly withdrew and redeposited funds without my knowledge or authorization. I did not authorize these transactions, did not initiate them, and did not benefit from them. \n\nOnce I became aware of the activity, I promptly disputed the charges with Bank of America. Despite this, Bank of America denied my claim by assuming the transactions were authorized based on account history rather than providing proof of biometric authentication, device-level authorization, or my direct consent. \n\nI am requesting a good-faith reinvestigation in compliance with Regulation E, disclosure of the evidence relied upon to deny my claim, and reimbursement for the unauthorized transactions.",
-   "outcome": "Closed with explanation",
    "cached": {
     "id": "18981692",
     "decision": "REVIEW",
@@ -830,8 +819,7 @@
     "amount_usd": null,
     "reply": "We have received your complaint regarding the unauthorized transactions following the theft of your mobile phone. A specialist is currently reviewing the details of your case and will contact you with a response. Please note that this review does not guarantee a reimbursement of funds.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with explanation"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -842,7 +830,6 @@
    "issue": "Problem caused by your funds being low",
    "sub_issue": "Non-sufficient funds and associated fees",
    "narrative": "On XXXX I opened a new Bank of America business checking account. \nOn XXXX I deposited XXXX Treasury for {$78000.00}. \nThe bank placed a XXXX new-account hold ; the funds were scheduled to become available on XXXX. \nOn XXXX the bank replaced that hold with an extended hold under 12 C.F.R. 229.13 ( e ) ( information indicates the check may be returned unpaid ). The entire account was frozen ; I can not access any portion of the deposit or the {$100.00} cash I originally opened the account with. \nI have XXXX  visited the branch and supplied a copy of the Treasury check and my ID. XXXX XXXX will not give me a release date or any written explanation. \nTreasury checks are guaranteed funds and are expressly exempt from most exception holds under XXXX XXXX The bank has exceeded the maximum permissible hold periods and has not provided the required written notice under 12 C.F.R. 229.13 ( g ).",
-   "outcome": "Closed with explanation",
    "cached": {
     "id": "18981651",
     "decision": "REVIEW",
@@ -950,8 +937,7 @@
     "amount_usd": 78100.0,
     "reply": "We have received your complaint regarding the hold placed on your Treasury check deposit and the restriction on your account. A specialist is currently reviewing the details of your case and will contact you with a response. Please be advised that we are not promising a refund of any funds at this time.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with explanation"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -962,7 +948,6 @@
    "issue": "Problem with a purchase shown on your statement",
    "sub_issue": "Credit card company isn't resolving a dispute about a purchase on your statement",
    "narrative": "On XX/XX/XXXX, I purchased building materials from XXXX XXXX in the amount of {$5800.00} using my Bank of America debit card. The payment was successfully processed and the funds were withdrawn from my account. On XX/XX/XXXX, the merchant posted the transaction. However, the building materials were never delivered to me and I never received the goods I paid for. I contacted Bank of America to dispute the transaction because the merchandise was not received. I also attempted to resolve the issue related to non-delivery of the materials. Despite this, I have not received either the building materials or reimbursement of the funds. As of today, I am still out {$5800.00} and have not received the goods that were purchased or a refund for the transaction. I am requesting that Bank of America reimburse the full amount of {$5800.00} for merchandise not received.",
-   "outcome": "Closed with monetary relief",
    "cached": {
     "id": "22842624",
     "decision": "REVIEW",
@@ -1070,8 +1055,7 @@
     "amount_usd": 5800.0,
     "reply": "Thank you for contacting us regarding the building materials you purchased. A specialist is currently reviewing your complaint and will reply to you with a decision. Please be advised that we are not promising a refund of funds at this time.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with monetary relief"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -1082,7 +1066,6 @@
    "issue": "Problem caused by your funds being low",
    "sub_issue": "Bounced checks or returned payments",
    "narrative": "I was recruited for a remote job with XXXX. I deposited a check for {$2900.00} on XX/XX/year> and was instructed to send funds to approved vendors for work equipment. The check was later determined to be fraudulent. I reported it to Bank of America on XX/XX/year>. Bank of America denied my claim, stating I authorized the transactions and that the funds could not be recovered. They also said this is not considered fraud because I deposited the check and sent the money myself. However, this ignores that I was misled under false pretenses and induced to send money through a documented employment scam a situation recognized as fraud by deception. As a result of this deception, I had to take extra security precautions, including freezing my accounts, credit reports, and Social Security number, to protect myself from further financial harm. I acted quickly, reported the incident promptly, and cooperated fully. I am requesting CFPB intervention and reconsideration of my liability for the {$2800.00} negative balance.",
-   "outcome": "Closed with monetary relief",
    "cached": {
     "id": "19984983",
     "decision": "NO_REFUND",
@@ -1188,8 +1171,7 @@
     "amount_usd": 2800.0,
     "reply": "We have reviewed your request for a refund of the $2,800.00 negative balance resulting from the fraudulent check and subsequent transactions. Because you authorized the transfers to the vendors, we are unable to provide a refund. This decision is final. If you wish to dispute this outcome, you may contact the Consumer Financial Protection Bureau (CFPB) or provide any new documentation for our records.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with monetary relief"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -1200,7 +1182,6 @@
    "issue": "Incorrect information on your report",
    "sub_issue": "Information belongs to someone else",
    "narrative": "I am disputing a Bank of America account that is the result of identity theft. I submitted a valid identity theft report, including an FTC affidavit and police report, identifying this account as fraudulent. Despite this, Bank of America continues to report the account and has failed to provide any documentation proving that I opened or authorized it. I requested full verification, including a signed application, contract, transaction history, and method of verification. Bank of America has not provided any of this information. Instead, they continue to furnish inaccurate information to credit reporting agencies, causing ongoing harm to my credit. This constitutes violations of : * FCRA 623 ( failure to report accurate information ) * Failure to conduct a reasonable investigation",
-   "outcome": "Closed with explanation",
    "cached": {
     "id": "21188309",
     "decision": "NO_REFUND",
@@ -1306,8 +1287,7 @@
     "amount_usd": null,
     "reply": "We have reviewed your complaint regarding the account you identified as fraudulent. After investigating the documentation provided, we are unable to issue a refund or close the account at this time. We have determined that the account was opened and maintained in accordance with our policies. We will continue to report the account status as required. If you have new evidence, please submit it for further consideration.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with explanation"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -1318,11 +1298,12 @@
    "issue": "Problem with a purchase shown on your statement",
    "sub_issue": "Credit card company isn't resolving a dispute about a purchase on your statement",
    "narrative": "While I was outside the United States, my credit card was used for a series of unauthorized transactions totaling over {$20000.00}. \n\nThe charges occurred across multiple merchants and different U.S. locations, over a period of time, clearly inconsistent with my location and normal spending patterns. Despite the size and pattern of these transactions, I did not receive any fraud alerts, phone calls, emails, or app notifications from the bank. \n\nBecause my account was set up with automatic payments, the fraudulent charges were paid automatically and were not immediately visible to me. Upon returning and discovering the issue, I contacted the bank as soon as possible to report the unauthorized transactions. \n\nThe bank refused reimbursement and denied my dispute. Importantly, the bank also denied transactions that were within XXXX days of my notice, without providing a clear explanation, investigation details, or documentation of how those timely disputes were reviewed. \n\nI requested information regarding the banks fraud investigation process and the rationale for denying the disputed transactions, including those within the XXXXday window, but the bank did not provide this information. \n\nI believe the bank failed both in reasonable fraud monitoring and in properly investigating and resolving my dispute in accordance with consumer protection requirements.",
-   "outcome": "Closed with explanation",
    "cached": {
     "id": "18812642",
-    "decision": "REFUND",
-    "reasons": [],
+    "decision": "REVIEW",
+    "reasons": [
+     "over_cap"
+    ],
     "classifier": {
      "decision": "REFUND",
      "p_refund": 0.762
@@ -1338,7 +1319,7 @@
      "amount_usd": 20000.0
     },
     "text_share": 0.995,
-    "ms": 2150,
+    "ms": 3238,
     "neighbours": [
      {
       "id": "16085404",
@@ -1422,10 +1403,9 @@
      }
     ],
     "amount_usd": 20000.0,
-    "reply": "We have reviewed your complaint regarding the unauthorized transactions on your credit card. We apologize for the issues you experienced with our fraud monitoring and dispute process. As a result of our review, the bank is refunding $20,000.00 to your account.",
+    "reply": "Thank you for contacting us regarding the unauthorized transactions on your credit card. A specialist is currently reviewing your complaint and the details of your dispute. We will reply to you once this review is complete.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with explanation"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -1436,11 +1416,12 @@
    "issue": "Problem when making payments",
    "sub_issue": "Problem during payment process",
    "narrative": "Prior to the disputed payment, I made an early payment of approximately {$1700.00}, which satisfied my statement balance. After this payment posted, the Bank of America XXXX XXXX showed that the next payment of {$3000.00} was due on XX/XX/year>, not in XXXX. \n\nDespite this, on XX/XX/year>, Bank of America processed an electronic payment of {$3000.00} that was not displayed as due in the app at the time. Based on the information provided in the app, I reasonably believed no additional payment was due until XX/XX/XXXX. I therefore requested a reversal of the funds. \n\nOn XX/XX/year>, the bank reversed the credit card payment through a payment adjustment, but did not return the funds to my external checking account. The bank has refused to verify the routing and account number used for the reversal or provide documentation tracing where the funds were sent, placing me at risk of double billing. This constitutes a failure to properly investigate a missing electronic funds transfer. \nI am requesting that the bank formally investigate this matter, confirm where the funds were sent, and provide written documentation. \n\nI am also requesting that all interest, fees, and negative credit reporting related to this error be waived while the investigation is ongoing.",
-   "outcome": "Closed with monetary relief",
    "cached": {
     "id": "19049277",
-    "decision": "REFUND",
-    "reasons": [],
+    "decision": "REVIEW",
+    "reasons": [
+     "over_cap"
+    ],
     "classifier": {
      "decision": "REFUND",
      "p_refund": 0.645
@@ -1456,7 +1437,7 @@
      "amount_usd": 3000.0
     },
     "text_share": 1.0,
-    "ms": 1934,
+    "ms": 2142,
     "neighbours": [
      {
       "id": "11794334",
@@ -1540,10 +1521,9 @@
      }
     ],
     "amount_usd": 3000.0,
-    "reply": "Dear Customer,\n\nWe have completed our review of your complaint regarding the electronic payment of $3,000.00. We have decided to issue a refund to you in the amount of $3,000.00. \n\nThank you for bringing this matter to our attention.",
+    "reply": "Thank you for contacting us regarding the payment reversal and the missing funds from your external checking account. A specialist is currently reviewing your complaint to investigate where the funds were sent and to verify the account details. We will reply to you once the review is complete. Please note that we cannot promise any monetary reimbursement at this time.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with monetary relief"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -1554,7 +1534,6 @@
    "issue": "Fees or interest",
    "sub_issue": "Problem with fees",
    "narrative": "On XX/XX/XXXX, I accepted a Bank of America Direct Deposit Cash Advance promotional offer with a 0 % APR promotional period extending into XXXX. Based on the way the promotion was presented, I reasonably understood that I could continue using the credit card normally for purchases as long as I paid my purchase balances in full by the due date. I paid my purchase balances before the due dates. However, Bank of America later charged purchase interest on XX/XX/XXXX ( {$18.00} ) and XX/XX/XXXX ( {$26.00} ), totaling {$44.00}. When I contacted customer service, I was informed that because I had an outstanding promotional Direct Deposit Cash Advance balance, my payments were applied toward that balance and I no longer had a purchase grace period, even though the promotional balance itself carried a 0 % APR. I do not believe this consequence was clearly or practically disclosed when the promotional offer was accepted. Had I understood that ordinary purchases would begin accruing interest despite timely payments, I would not have continued using the card for purchases. I requested a goodwill reversal of the interest charges, but Bank of America denied the request. I am requesting : 1. A review of whether the promotional terms and loss of purchase grace period were adequately disclosed ; 2. A goodwill reversal of the {$44.00} in purchase interest charges ; 3. A written explanation of how payments were allocated and why purchase interest accrued despite timely payments before the due date. I stopped using the card for purchases after discovering the issue on XX/XX/XXXX.",
-   "outcome": "Closed with explanation",
    "cached": {
     "id": "22114758",
     "decision": "REFUND",
@@ -1660,8 +1639,7 @@
     "amount_usd": 44.0,
     "reply": "Dear Customer,\n\nWe have reviewed your complaint regarding the purchase interest charges applied to your account. We are refunding $44.00 to your account.\n\nThank you for your patience.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with explanation"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -1672,7 +1650,6 @@
    "issue": "Written notification about debt",
    "sub_issue": "Didn't receive enough information to verify debt",
    "narrative": "Account XXXX XXXX Bank of America I received a XXXX from Bank of America recently in the amoiunt of {$10000.00} When I called the bank they were not able to identify this account are why I received the XXXX but after several weeks I was told it was a credit card that was charged off in 2018. I have had more than 10 hours conversation with the bank about disputing this account but they will not help me. I was told in the beginning they could send me copies of the statements and now I am being told that they can not and will not and hung up on me. They told me I should dispute this account as possible fraud. They told me they had no record of ever trying to contact me about this account and now they are telling the did but still will not provide me with any proof this was my account. They will not send a copy of any written contract that I supposedly Signed. This XXXX affects my Social Security payments and creates a tax burden",
-   "outcome": "Closed with explanation",
    "cached": {
     "id": "19978142",
     "decision": "NO_REFUND",
@@ -1778,8 +1755,7 @@
     "amount_usd": 10000.0,
     "reply": "Dear Customer,\n\nWe have reviewed your complaint regarding the account charged off in 2018 and your requests for statements and contract documentation. After a thorough investigation, we are unable to offer a refund.\n\nYour case has now been closed. If you have further questions or wish to provide new documentation, please contact our customer service department. We appreciate your patience throughout this process.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with explanation"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -1790,7 +1766,6 @@
    "issue": "Managing an account",
    "sub_issue": "Problem using a debit or ATM card",
    "narrative": "I have 3 open claims, with BOA that have been handled very poorly. XXXX - opened on XX/XX/XXXX for {$21000.00}. denied on XX/XX/XXXX and reopened when i sent in a police report and phone data extraction. escalated the claim on XX/XX/XXXX, and still not response on the claim as of XXXX. XXXX - opened on XX/XX/XXXX for {$9400.00}. credit given and now on XXXX my claim is complete against me with no information. I have a police report and phone data extraction. XXXX- opened XX/XX/XXXX for {$12000.00}. credit provided and claim still open, police reports have been submitted. All of these claims have had nothing to do with me, and is proven with my documentation. I would like them all reviewed IMMEDIATELY. Why is only one of my claims handled correctly? ( XXXX )",
-   "outcome": "Closed with monetary relief",
    "cached": {
     "id": "20879225",
     "decision": "REVIEW",
@@ -1898,8 +1873,7 @@
     "amount_usd": 42400.0,
     "reply": "Thank you for contacting us regarding your three claims. A specialist is currently reviewing your complaint and the documentation provided. We will reply to you once this review is complete.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with monetary relief"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -1910,7 +1884,6 @@
    "issue": "Fraud or scam",
    "sub_issue": null,
    "narrative": "Beginning in approximately XX/XX/XXXX through XX/XX/XXXX, unemployment benefit deposits totaling approximately {$13000.00} were issued to prepaid debit card accounts associated with my identity. After reviewing account records and transaction history, I discovered multiple discrepancies, unauthorized withdrawals, irregular account activity, and transactions that I did not authorize or recognize. The deposits included multiple unemployment benefit payments ranging from approximately {$160.00} to {$8700.00}. Suspicious activity involved accounts ending in XXXX, XXXX, and XXXX. I believe my personal identifying information XXXX have been used without authorization, resulting in potential identity theft and misuse of unemployment benefits. After discovering the activity, I reviewed available transaction histories and gathered supporting records regarding the deposits and withdrawals. I also filed reports regarding suspected fraud and requested investigations into the unauthorized activity. I requested that the involved parties review all debit card activity, ATM withdrawals, account access logs, replacement card requests, login history, device and IP records, and any related communications tied to the accounts. I am requesting a full investigation into the unauthorized transactions and account activity, preservation of all related records and electronic data, and written confirmation acknowledging receipt of this complaint. I also request that all disputed transactions and potential fraudulent activity be thoroughly reviewed and corrected as appropriate.",
-   "outcome": "Closed with explanation",
    "cached": {
     "id": "22618641",
     "decision": "NO_REFUND",
@@ -2016,8 +1989,7 @@
     "amount_usd": 13000.0,
     "reply": "Thank you for contacting us regarding the unauthorized activity and deposits on your prepaid debit card accounts. After reviewing your claim and the associated account records, we are unable to issue a refund at this time. \n\nWe have noted your request for a full investigation into the transactions, ATM withdrawals, and access logs. Our team will continue to monitor the situation, and we will notify you in writing if any new information becomes available during the ongoing review of these accounts.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with explanation"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -2028,11 +2000,12 @@
    "issue": "Problem with a purchase shown on your statement",
    "sub_issue": "Credit card company isn't resolving a dispute about a purchase on your statement",
    "narrative": "I am disputing a credit card charge of {$790.00} related to a flight booking made through XXXX. After receiving the ticket, I checked the ticket number and booking code with XXXX XXXX and found that both were invalid and did not exist in the airline system. I immediately contacted the merchant and requested cancellation and a refund, but they delayed and did not process the cancellation. On XX/XX/XXXX I contacted Bank of America and was advised to wait until the transaction posted before filing a dispute. I later filed a dispute and provided evidence showing the ticket was fake and could not be verified by XXXX XXXX. I also discovered an additional charge of {$170.00} made on XX/XX/XXXX in the XXXX XXXX while I was physically in XXXX. I believe this charge was unauthorized and related to the same merchant. I faxed documentation to Bank of America including screenshots proving the airline ticket number and booking code do not exist and proof of my actual flight booking through XXXX which I used for my travel to XXXX. Despite this evidence, Bank of America denied my claim stating the merchant was able to provide the service, which contradicts the airline verification. I am requesting that the dispute be reviewed again based on the evidence that the ticket issued by the merchant does not exist and the service could not be provided.",
-   "outcome": "Closed with monetary relief",
    "cached": {
     "id": "20193154",
-    "decision": "REFUND",
-    "reasons": [],
+    "decision": "REVIEW",
+    "reasons": [
+     "over_cap"
+    ],
     "classifier": {
      "decision": "REFUND",
      "p_refund": 0.703
@@ -2048,7 +2021,7 @@
      "amount_usd": 960.0
     },
     "text_share": 1.0,
-    "ms": 1941,
+    "ms": 2581,
     "neighbours": [
      {
       "id": "11090707",
@@ -2132,10 +2105,9 @@
      }
     ],
     "amount_usd": 960.0,
-    "reply": "We have reviewed your complaint and the evidence provided regarding the disputed charges. We have decided to grant your request. The bank is refunding $960.00 to your account.",
+    "reply": "Thank you for contacting us regarding the charges related to your flight booking and the additional unauthorized transaction. A specialist is currently reviewing your complaint and the evidence provided. They will contact you with a final response once the review is complete.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with monetary relief"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -2146,7 +2118,6 @@
    "issue": "Took or threatened to take negative or legal action",
    "sub_issue": "Threatened or suggested your credit would be damaged",
    "narrative": "This company is violating my rights they have not provided validation Information Under 12 CFR 1006.34 ( b ) ( 5 ) yet they have placed a collection on your consumer report recently. I am stressed out because this company is violating my rights Under 15 U.S.C. 1681s- 2 ( a ), data furnishers are required to report only accurate and complete information. Reporting unverifiable or inaccurate data is a violation of federal law.",
-   "outcome": "Closed with explanation",
    "cached": {
     "id": "20962296",
     "decision": "NO_REFUND",
@@ -2252,8 +2223,7 @@
     "amount_usd": null,
     "reply": "Thank you for contacting us regarding the reporting of your account. We have reviewed your complaint concerning the validation of information and the accuracy of the data reported to the consumer reporting agency. After a thorough review, we are unable to provide a refund. We have determined that the reported information is accurate. We will maintain the current reporting on your account. If you have further documentation, please provide it for our review.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with explanation"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -2264,7 +2234,6 @@
    "issue": "Took or threatened to take negative or legal action",
    "sub_issue": "Threatened or suggested your credit would be damaged",
    "narrative": "Bank of America has provided an unverified, un-reconciled statement dump instead of lawful accounting. They sent me statements from XXXX to XXXX. Leaving out 13 years of statements. ( from XXXX ) and the original collateral signature. They are suing me in XXXX XXXX while actively violating a court ordered arbitration STAY. BofA fraudulently opened the arbitration case 1 month after XXXX denied to facilitate the case i opened with them. They denied my arbitration case and sent my fees back. Bank of America knew before applying to XXXX that they didn't have an arbitration clause, by filing they kept in compliance with the court ordered STAY then BofA withdrew from arbitration within a month or so saying XXXX had no jurisdiction. Wasting my time and the courts time. The kicker was that the attorney for the bank said she filed on my behalf, as she didn't think I would follow the rules and do it myself. Remember, she filed with XXXX about one month after I was denied and had received my fees back.",
-   "outcome": "Closed with explanation",
    "cached": {
     "id": "22454221",
     "decision": "NO_REFUND",
@@ -2370,8 +2339,7 @@
     "amount_usd": null,
     "reply": "We have reviewed your complaint regarding the statements provided, the arbitration process, and the legal proceedings. We are unable to offer a refund.\n\nYour case has been documented, and we have noted your concerns regarding the missing statements and the conduct of the arbitration. If you have further documentation to provide or wish to appeal this decision, please contact our customer service department.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with explanation"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -2382,7 +2350,6 @@
    "issue": "Problem caused by your funds being low",
    "sub_issue": "Non-sufficient funds and associated fees",
    "narrative": "Bank of America allow XXXX XXXX to overdraft my account for {$500.00} they told me that I owe the hotel {$500.00} and after realizing they made a mistake they told me that the hotel owe XXXX but it was too late I closed the account because if I had to put any more money in account they would have ticket and gave to XXXX XXXX again I had that account connected to my company called XXXX XXXX XXXX XXXX but I had to close down my company account due to Bank of America mistake I've been trying to file a complaint for a long time but I didn't know who to follow with I finally got through to you guys",
-   "outcome": "Closed with explanation",
    "cached": {
     "id": "22698942",
     "decision": "NO_REFUND",
@@ -2488,8 +2455,7 @@
     "amount_usd": 500.0,
     "reply": "Dear Customer,\n\nWe have reviewed your complaint regarding the overdraft of $500.00 and the subsequent closure of your personal and company accounts. After a thorough investigation, we are unable to offer a refund at this time.\n\nThis decision is final. If you have further questions or wish to provide additional documentation, please contact our customer service team or visit your local branch. Thank you for bringing this matter to our attention.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with explanation"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -2500,11 +2466,12 @@
    "issue": "Problem with a lender or other company charging your account",
    "sub_issue": "Transaction was not authorized",
    "narrative": "I am writing to formally dispute a series of unauthorized charges totaling over {$400.00} debited from my XXXX organizations bank account by the merchant XXXX. \nSince XX/XX/year>, I have contacted the XXXX Department several times to report these transactions. Despite these repeated attempts, the issue remains unresolved. \nFurthermore, XXXX issued a partial refund of {$40.00} without my authorization. I believe this was a tactical move to close the account and obscure the paper trail of the remaining XXXX charges. I did not agree to this as a final settlement. \nI am requesting that Bank of America and XXXX immediately investigate this pattern of unauthorized billing. I expect a full reversal and refund of every charge XXXX has taken from this account.",
-   "outcome": "Closed with monetary relief",
    "cached": {
     "id": "18916115",
-    "decision": "REFUND",
-    "reasons": [],
+    "decision": "REVIEW",
+    "reasons": [
+     "over_cap"
+    ],
     "classifier": {
      "decision": "REFUND",
      "p_refund": 0.719
@@ -2520,7 +2487,7 @@
      "amount_usd": 400.0
     },
     "text_share": 0.991,
-    "ms": 1727,
+    "ms": 1661,
     "neighbours": [
      {
       "id": "16387542",
@@ -2604,10 +2571,9 @@
      }
     ],
     "amount_usd": 400.0,
-    "reply": "Dear Customer,\n\nWe have reviewed your complaint regarding the unauthorized charges from the merchant. We have decided to grant your request. The bank is refunding $400.00 to your account.",
+    "reply": "We have received your complaint regarding the unauthorized charges from the merchant. A specialist is currently reviewing the details of your case and will contact you with a response. Please be advised that we cannot promise any refund at this time.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with monetary relief"
+    "recorded_at": "2026-12-03"
    }
   },
   {
@@ -2618,7 +2584,6 @@
    "issue": "Fraud or scam",
    "sub_issue": null,
    "narrative": "I requested that Bank of America immediately stop and reverse the XXXX transaction of {$1800.00} sent to XXXX on XX/XX/year>, as I had been deceived by a scammer. I also requested that my account be protected from further unauthorized transactions. Bank of America confirmed at the time of my report that the money had not yet transferred, but the transaction was completed anyway the following day.",
-   "outcome": "Closed with monetary relief",
    "cached": {
     "id": "21106252",
     "decision": "REVIEW",
@@ -2726,8 +2691,7 @@
     "amount_usd": 1800.0,
     "reply": "Thank you for contacting us. A specialist is currently reviewing your complaint regarding the transaction and your request for account protection. We will reply to you once this review is complete.",
     "cached": false,
-    "recorded_at": "2026-12-03",
-    "actual": "Closed with monetary relief"
+    "recorded_at": "2026-12-03"
    }
   }
  ]

@@ -1,5 +1,5 @@
-"""Every Stripe call goes through the Swytchcode CLI: the agent never holds the Stripe key, policies.json is checked
-before each call, and every call lands in Swytchcode's audit log."""
+"""Every Stripe call goes through the Swytchcode CLI: the web app's environment has no Stripe key (start.sh), policies.json is
+checked before each call, and every call lands in Swytchcode's audit log."""
 import hashlib, json, os, subprocess, threading, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -10,9 +10,10 @@ SLOTS = threading.BoundedSemaphore(int(os.environ.get("SWY_SLOTS", "3")))  # swy
 STANDIN_CENTS = 10000  # test-mode stand-in for the customer's original payment: one per complaint, so Stripe refuses refunds above it in total
 
 
-def key_for(kind, complaint_id):
-    """One key per complaint: a retry of the same refund returns the first one, and a second refund with another amount is refused."""
-    return "refund-desk-v2-" + hashlib.sha256(f"{kind}:{complaint_id}".encode()).hexdigest()[:32]
+def key_for(kind, ref):
+    """One key per payment: a retry of the same refund returns the first one, and a second refund with another amount is refused.
+    ref is the inbox complaint id (one customer's payment) or one visitor's ref for everything they paste."""
+    return "refund-desk-v2-" + hashlib.sha256(f"{kind}:{ref}".encode()).hexdigest()[:32]
 
 
 def exec_(canonical_id, body, idempotency_key=None):
@@ -48,18 +49,19 @@ def exec_(canonical_id, body, idempotency_key=None):
     return res
 
 
-def charge(complaint_id):
+def charge(ref):
     """Test-mode stand-in for the customer's original payment, so there is something real to refund."""
+    complaint_id = ref
     return exec_("stripe.payment_intent.create", {
         "amount": STANDIN_CENTS, "currency": "usd", "payment_method": "pm_card_visa", "confirm": True,
         "automatic_payment_methods": {"enabled": True, "allow_redirects": "never"},
-        "description": f"Test-mode stand-in for the payment in complaint {complaint_id}",
+        "description": (f"Test-mode stand-in for one visitor's payment ({ref})" if ref.startswith("visitor-") else f"Test-mode stand-in for the payment in complaint {ref}"),
         "metadata": {"app": "refund-desk", "complaint_id": str(complaint_id)}},
         key_for("charge", complaint_id))
 
 
-def refund(complaint_id, payment_intent, amount_cents, key=None):
+def refund(ref, payment_intent, amount_cents, key=None, complaint_id=None):
     return exec_("stripe.refund.create6", {
         "payment_intent": payment_intent, "amount": amount_cents, "reason": "requested_by_customer",
-        "metadata": {"app": "refund-desk", "complaint_id": str(complaint_id), "decided_by": "refund-desk agent"}},
-        key if key is not None else key_for("refund", complaint_id))
+        "metadata": {"app": "refund-desk", "complaint_id": str(complaint_id or ref), "decided_by": "refund-desk agent"}},
+        key if key is not None else key_for("refund", ref))

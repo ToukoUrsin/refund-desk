@@ -63,15 +63,15 @@
     <h2>How it works</h2>
     <ol class="steps">
       <li><strong>Find similar cases.</strong> The new complaint is matched against <span id="n-past"></span> earlier complaints about the same bank and how each was closed.</li>
-      <li><strong>Two reads.</strong> A classifier trained on how the bank closed those complaints gives a refund probability. Separately, an open model hosted by Adaption Labs reads the complaint and the 8 most similar cases and answers REFUND or NO_REFUND. If they agree, that is the decision; if they split, the complaint waits for a person.</li>
+      <li><strong>Two reads.</strong> A classifier trained on how the bank closed those complaints gives a refund probability. Separately, an open model hosted by Adaption Labs reads the complaint and the 8 most similar cases and answers REFUND or NO_REFUND. If they agree, that is the decision; if they split, the complaint waits for a person. An agreed refund over $100, or with no stated amount, also waits for a person.</li>
       <li><strong>Screen.</strong> In parallel, the same open model reads the disputed amount and flags text that tries to instruct the system (a fake approval, a note to the AI, hidden markup). A flagged complaint goes to a person whatever the reads say. A last call drafts the reply. The desk only acts alone to refund; every no-refund reply is a draft a person sends.</li>
-      <li><strong>Execute through Swytchcode.</strong> The agent never holds the Stripe key. Every call goes through <code>swytchcode exec</code>, which checks policies.json first and logs the call. The idempotency key comes from the complaint alone, so a retry returns the same refund and a complaint gets one refund. Swytchcode blocks any single refund over $100.</li>
+      <li><strong>Execute through Swytchcode.</strong> The web app has no Stripe key: only Swytchcode's encrypted store holds it. Every call goes through <code>swytchcode exec</code>, which checks policies.json first and writes the call to <a href="/api/swytchcode-audit">its own audit log</a>. The idempotency key comes from the payment, so a retry returns the same refund and a payment gets one refund. Swytchcode blocks any single refund over $100.</li>
     </ol>
     <h3>What this is not</h3>
     <ul class="limits" id="limits">
       <li>Built for support and disputes teams whose refunds run on Stripe. Public complaints with known outcomes exist only for banks, so CFPB complaints about Bank of America stand in for that inbox. The "right answer" is what Bank of America actually did, which is not always what was fair.</li>
-      <li>About 1 in 3 refunds the desk decides alone is one the bank did not make. That is why a single refund is capped at $100 and anything bigger goes to a person.</li>
-      <li>Stripe runs in test mode. The payment being refunded is a $100 test-mode stand-in created once per complaint, because the real payments are not public.</li>
+      <li>About 1 in 3 refunds the two reads agree on is one the bank did not make. That is why only a stated amount of $100 or less moves without a person, and Swytchcode blocks any single refund over $100 even when a person approves it. On bank complaints that is few: 6 of 200 clean held-out complaints.</li>
+      <li>Stripe runs in test mode. The payment being refunded is a $100 test-mode stand-in, because the real payments are not public: one per inbox complaint, and one per visitor for everything you paste. In this demo you play both the desk and the person who approves.</li>
       <li>The narratives were published by the CFPB with personal details removed (shown as XXXX). The CFPB stopped publishing narratives in August 2026; this uses a public CC0 copy of the database.</li>
     </ul>
   </div>
