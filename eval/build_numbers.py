@@ -53,7 +53,7 @@ N = {
     "policies": [
         {"id": "agent-refund-limit", "rule": "A single refund over $100 is blocked by Swytchcode before it reaches Stripe. The complaint goes to a person instead.",
          "tested": "A $1,000 refund call was blocked with exit code 6 and never reached Stripe; so was $5,000 on the live page."},
-        {"id": "one refund per payment", "rule": "The idempotency key comes from the payment, not the complaint text: each inbox complaint stands for one customer's payment, and everything one browser pastes refunds against that browser's single $100 test-mode stand-in payment. The app refuses a second refund on a payment it has refunded, and Stripe never refunds more than the payment.",
+        {"id": "one refund per payment", "rule": "The idempotency key comes from the payment, not the complaint text: each inbox complaint stands for one customer's payment (one stand-in per browser in the demo), and everything one browser pastes refunds against that browser's single $100 test-mode stand-in payment. The app refuses a second refund on a payment it has refunded, and Stripe never refunds more than the payment.",
          "tested": "Live, 2026-12-03: a pasted complaint refunded $30; a reworded copy from the same visitor got the same refund back at $30 and was refused at $20; 5 parallel retries returned that one refund."},
         {"id": "refund-needs-complaint", "rule": "A refund without the complaint it settles in its metadata is blocked.",
          "tested": "A refund call with no metadata was blocked; every refund in this app carries the complaint id."},

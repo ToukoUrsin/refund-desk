@@ -121,7 +121,7 @@ function renderVerdict(c, d) {
   const auto = d.executed && !d.executed.skipped;
   const sent = auto && d.executed.refund && d.executed.refund.status === "ok";
   const amtTxt = amt != null ? "$" + amt.toFixed(2) : "the amount";
-  if (dec === "REFUND" && sent) exec = `<p class="status">Both reads agree, nothing is flagged and ${amtTxt} is within the $100 cap, so the desk sent the refund itself, through Swytchcode. Nobody clicked.</p>`;
+  if (dec === "REFUND" && sent) exec = `<p class="status">Both reads agree, nothing is flagged and ${amtTxt} is within the $100 cap, so the desk sent the refund itself, through Swytchcode. Nobody clicked.${d.executed.lookup && d.executed.lookup.found ? " This payment had already been refunded, so Stripe returned that same refund." : ""}</p>`;
   else if (dec === "REFUND" && auto && d.executed.already) exec = `<p class="status">Both reads agree on ${amtTxt}, but this payment already has a refund, so the desk sent nothing new.</p>`;
   else if (dec === "REFUND" && auto) exec = `<p class="status">Both reads agree on ${amtTxt}; the desk tried to send the refund through Swytchcode and it did not go through (details below). A person takes it from here.</p>`;
   else if (dec === "REFUND") exec = execRow(amt) + (d.executed && d.executed.skipped ? `<p class="status">${esc(d.executed.skipped)}</p>` : "");
@@ -186,7 +186,7 @@ function callRow(r, label) {
     const plain = /idempoten/i.test(m) ? "Stripe refused: this key was first used for a different refund on this payment, so no second refund was made. Stripe said: " + m : /exceed|greater than/i.test(m) ? "Stripe refused: refunds would exceed the $100 payment." : m;
     return `<li>${toolCell(r.canonical_id)}<span class="bad">${esc(plain)}</span></li>`;
   }
-  if (r.canonical_id === "stripe.refund.list") return `<li>${toolCell(r.canonical_id)}<span>${r.found ? r.found + " refund already on this payment" : "no refund on this payment yet"} · ${esc(label)} · ${r.ms} ms</span></li>`;
+  if (r.canonical_id === "stripe.refund.list") return `<li>${toolCell(r.canonical_id)}<span>${r.found ? "this payment already has a refund, so the same key returns it and no new money moves" : "no refund on this payment yet"} · ${esc(label)} · ${r.ms} ms</span></li>`;
   return `<li>${toolCell(r.canonical_id)}<span><span class="ok">${esc(r.id)}</span> · ${usd(r.amount)} · ${esc(label)}${r.idempotency_key ? " · key " + esc(r.idempotency_key.slice(0, 24)) + "…" : ""} · ${r.ms} ms</span></li>`;
 }
 

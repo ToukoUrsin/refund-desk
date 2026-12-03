@@ -61,7 +61,9 @@ def charge(ref):
     return exec_("stripe.payment_intent.create", {
         "amount": STANDIN_CENTS, "currency": "usd", "payment_method": "pm_card_visa", "confirm": True,
         "automatic_payment_methods": {"enabled": True, "allow_redirects": "never"},
-        "description": (f"Test-mode stand-in for one visitor's payment ({ref})" if ref.startswith("visitor-") else f"Test-mode stand-in for the payment in complaint {ref}"),
+        "description": (f"Test-mode stand-in for one visitor's payment ({ref})" if ref.startswith("visitor-")
+                        else f"Test-mode stand-in for one visitor's payment in complaint {ref.split('-v-')[0]} ({ref})" if "-v-" in ref
+                        else f"Test-mode stand-in for the payment in complaint {ref}"),
         "metadata": {"app": "refund-desk", "complaint_id": str(complaint_id)}},
         key_for("charge", complaint_id))
 

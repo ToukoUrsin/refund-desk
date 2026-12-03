@@ -178,11 +178,13 @@ VISITOR = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 def payment_ref(req, cid):
     """The refund is keyed on the payment, not on the complaint text. Each inbox complaint stands for one customer's payment.
     Every complaint one browser pastes refunds against that browser's single stand-in payment, so rewording a complaint
-    does not open a second refund. The browser sends a random id it keeps in localStorage; without one, the IP address stands in."""
+    does not open a second refund. In the demo each browser also gets its own stand-in payment per inbox complaint. The browser sends a random id it keeps in localStorage; without one, the IP address stands in."""
+    v = req.headers.get("x-visitor") or ""
     if cid.startswith("pasted-"):
-        v = req.headers.get("x-visitor") or ""
         who = ("browser:" + v) if VISITOR.match(v) else ("ip:" + ip(req))
         return "visitor-" + hashlib.sha256(("refund-desk:v4:" + who).encode()).hexdigest()[:12]
+    if VISITOR.match(v):  # each browser gets its own stand-in payment for each inbox complaint, so every visitor sees the desk refund from scratch
+        return f"{cid}-v-" + hashlib.sha256(("refund-desk:inbox:v1:" + v).encode()).hexdigest()[:10]
     return cid
 
 
