@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse, FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 import decide as D
+import agent
 import swy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -133,7 +134,7 @@ async def act(req, out):
     amt = out.get("amount_usd")
     if out.get("decision") != "REFUND" or amt is None or not (0.5 <= amt <= MAX_AGENT_REFUND_CENTS / 100):
         return out
-    if counters["swy"] + 3 > GLOBAL_SWY_CAP:
+    if counters["swy"] + 3 > GLOBAL_SWY_CAP or counters["llm"] >= GLOBAL_LLM_CAP:
         out["executed"] = {"skipped": "Live refund limit for this demo reached on this machine."}
         return out
     counters["swy"] += 3
@@ -166,7 +167,7 @@ async def api_execute(req: Request):
     prev = executed.get(ref)
     if prev and prev.get("refund") and prev["cents"] != cents:  # the same amount again goes through: same key, Stripe returns the same refund
         return already(ref, prev)
-    if not allow(req, "execute") or counters["swy"] + 3 > GLOBAL_SWY_CAP:
+    if not allow(req, "execute") or counters["swy"] + 3 > GLOBAL_SWY_CAP or counters["llm"] >= GLOBAL_LLM_CAP:
         return JSONResponse({"error": "Live refund limit for this demo reached; the recorded run is in the results table."}, 429)
     counters["swy"] += 3
     return await run_in_threadpool(execute_once, cid, ref, cents, "a person (demo visitor)")
@@ -195,32 +196,68 @@ def already(ref, prev):
 
 
 def execute_once(cid, ref, cents, by):
+    """The refund is approved (by the desk's rule or by a person); the agent loop in agent.py moves the money with three Swytchcode
+    tool calls. Each tool below checks the model's arguments against what was approved before it calls swytchcode exec."""
     with exec_lock(ref):
         prev = executed.get(ref)
         if prev and prev.get("refund") and prev["cents"] != cents:
             return already(ref, prev)
-        ch = swy.charge(ref); note(ch, "stand-in payment")
-        if ch.get("status") != "ok":
-            return {"charge": ch}
-        out = {"charge": ch}
-        if not prev:  # nothing in this machine's memory (e.g. after a restart): ask Stripe, through Swytchcode, what this payment already has
-            ls = swy.refunds_for(ch["id"]); note(ls, "existing refunds")
+        out, st = {}, {"pi": None, "listed": False, "prev": prev}
+
+        def t_charge(args):
+            ch = swy.charge(ref); note(ch, "stand-in payment")
+            out["charge"] = ch
+            if ch.get("status") != "ok":
+                return {"status": ch.get("status"), "error": ch.get("error") or ch.get("stripe_error") or "payment lookup failed"}, True
+            st["pi"] = ch["id"]
+            return {"status": "ok", "payment_intent": ch["id"], "amount_cents": ch.get("amount")}, False
+
+        def t_list(args):
+            if not st["pi"] or args.get("payment_intent") != st["pi"]:
+                return {"error": "Call stripe_payment_intent_create first and pass the payment_intent it returned."}, False
+            ls = swy.refunds_for(st["pi"]); note(ls, "existing refunds")
             out["lookup"] = {k: ls.get(k) for k in ["canonical_id", "status", "ms", "error"]}
             done = [r for r in (ls.get("refunds") or []) if r.get("status") in ("succeeded", "pending")]
             out["lookup"]["found"] = len(done)
-            if done:
+            st["listed"] = True  # as before, a failed list does not stop the refund: the payment's idempotency key still allows one
+            if done and not st["prev"]:  # nothing in this machine's memory (e.g. after a restart): Stripe's list is the ledger
                 r0 = done[-1]  # the oldest: the refund the key belongs to
-                prev = executed[ref] = {"pi": ch["id"], "cents": r0["amount"], "refund": r0["id"],
-                                        "cid": r0["metadata"].get("complaint_id") or cid, "by": r0["metadata"].get("decided_by") or by}
-                if prev["cents"] != cents:
-                    return {**out, **already(ref, prev)}
-        first_cid = (prev or {}).get("cid") or cid  # same metadata as the first call, so Stripe's idempotency returns the same refund
-        first_by = (prev or {}).get("by") or by
-        rf = swy.refund(ref, ch["id"], cents, complaint_id=first_cid, decided_by=first_by); note(rf, "refund")
-        if rf.get("status") == "ok" and rf.get("id"):
-            executed[ref] = {"pi": ch["id"], "cents": cents, "refund": rf["id"], "cid": first_cid, "by": first_by}
-        out["refund"] = rf
-        out["decided_by"] = first_by
+                st["prev"] = executed[ref] = {"pi": st["pi"], "cents": r0["amount"], "refund": r0["id"],
+                                              "cid": r0["metadata"].get("complaint_id") or cid, "by": r0["metadata"].get("decided_by") or by}
+            p = st["prev"]
+            if p and p.get("refund") and p["cents"] != cents:
+                out.update(already(ref, p))
+                return {"status": "ok", "refunds": [{"id": r["id"], "amount_cents": r["amount"]} for r in done], "next": "This payment already has a refund. Stop."}, True
+            if p and p.get("refund"):  # the same refund again: the same key makes Stripe return it, no new money moves
+                return {"status": "ok", "refunds": [{"id": r["id"], "amount_cents": r["amount"]} for r in done],
+                        "next": f"This payment already has this refund of {cents} cents. Call stripe_refund_create once with the same amount; Stripe returns the same refund."}, False
+            return {"status": ls.get("status"), "refunds": [], "next": f"No refund found. Call stripe_refund_create with amount_cents {cents}."}, False
+
+        def t_refund(args):
+            if not st["listed"]:
+                return {"error": "Call stripe_refund_list on this payment first."}, False
+            if args.get("payment_intent") != st["pi"]:
+                return {"error": f"Use payment_intent {st['pi']}."}, False
+            if args.get("amount_cents") != cents:
+                return {"error": f"The approved amount is {cents} cents; nothing else may be refunded."}, False
+            first_cid = (st["prev"] or {}).get("cid") or cid  # same metadata as the first call, so Stripe's idempotency returns the same refund
+            first_by = (st["prev"] or {}).get("by") or by
+            rf = swy.refund(ref, st["pi"], cents, complaint_id=first_cid, decided_by=first_by); note(rf, "refund")
+            if rf.get("status") == "ok" and rf.get("id"):
+                executed[ref] = {"pi": st["pi"], "cents": cents, "refund": rf["id"], "cid": first_cid, "by": first_by}
+            out["refund"] = rf
+            out["decided_by"] = first_by
+            return {k: rf.get(k) for k in ["status", "id", "amount", "error", "stripe_error"] if rf.get(k) is not None}, True
+
+        handlers = {"stripe_payment_intent_create": t_charge, "stripe_refund_list": t_list, "stripe_refund_create": t_refund}
+        try:
+            trace = agent.run(cid, cents, by, handlers)
+        except Exception as e:
+            trace = {"error": f"agent loop failed: {type(e).__name__}", "calls": [], "llm_calls": 0}
+        counters["llm"] += trace.get("llm_calls", 0)
+        out["agent"] = trace
+        if "charge" not in out:  # the loop never reached Stripe: say so where the UI shows the first call
+            out["charge"] = {"canonical_id": "stripe.payment_intent.create", "status": "error", "error": "The agent made no Swytchcode call (" + (trace.get("error") or trace.get("stopped") or "no tool call") + ")."}
         return out
 
 

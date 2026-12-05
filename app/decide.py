@@ -4,9 +4,11 @@
      (the exact prompt scored on the held-out set).
 If they agree, that is the decision. If they split, the complaint goes to a person.
 A screening call (same open model, in parallel) reads the disputed amount and flags text that tries to instruct the system;
-a flagged complaint goes to a person whatever the reads say. A last call drafts the reply."""
+a flagged complaint goes to a person whatever the reads say. A last call drafts the reply.
+Every model call goes through the OpenAI Python SDK (client.responses.create) pointed at Adaption's OpenAI-compatible Responses API."""
 import json, os, re, time, threading
 import httpx
+import openai
 
 HERE = os.path.dirname(__file__)
 BASE = "https://api.prod.adaptionlabs.ai/api/v1"
@@ -68,24 +70,37 @@ def decision_prompt(c, nb):
 MAX_WAIT = float(os.environ.get("ADAPTION_MAX_WAIT", "8"))  # seconds one request may wait on a rate limit (batch jobs set more)
 
 
-def _call(prompt, max_tokens=16):
-    key = os.environ["ADAPTION_API_KEY"]
+_client = None
+
+
+def client():
+    """One OpenAI SDK client for the Adaption endpoint. The SDK's own retries are off: respond() keeps the desk's retry rules."""
+    global _client
+    if _client is None:
+        _client = openai.OpenAI(base_url=BASE, api_key=os.environ["ADAPTION_API_KEY"], timeout=45, max_retries=0)
+    return _client
+
+
+def respond(cli, **kw):
+    """client.responses.create with the desk's retry rules: connect errors after a cold start, and 429s up to MAX_WAIT seconds."""
     for attempt in range(4 if MAX_WAIT <= 8 else 12):
         try:
-            r = httpx.post(BASE + "/responses", headers={"Authorization": f"Bearer {key}"}, timeout=45,
-                           json={"model": MODEL, "input": prompt, "max_output_tokens": max_tokens})
-        except (httpx.ConnectError, httpx.ConnectTimeout, httpx.RemoteProtocolError):
+            return cli.responses.create(model=MODEL, **kw)
+        except openai.APIConnectionError as e:
+            if isinstance(e, openai.APITimeoutError) and not isinstance(e.__cause__, httpx.ConnectTimeout):
+                raise  # a read timeout is not retried (as before)
             time.sleep(1 + attempt); continue  # first call after a cold start sometimes fails to connect
-        if r.status_code == 429:
-            reset = r.headers.get("x-ratelimit-reset")  # epoch seconds when the per-minute window resets
-            m = re.search(r"(\d+) second", r.text)
+        except openai.RateLimitError as e:
+            reset = e.response.headers.get("x-ratelimit-reset")  # epoch seconds when the per-minute window resets
+            m = re.search(r"(\d+) second", e.response.text)
             wait = (float(reset) - time.time() + 0.5) if reset and reset.isdigit() else (int(m.group(1)) if m else 2 + attempt * 2)
             time.sleep(max(1, min(wait, MAX_WAIT))); continue
-        r.raise_for_status()
-        d = r.json()
-        out = d.get("output_text") or "".join(x.get("text", "") for o in d.get("output", []) if o.get("type") == "message" for x in o.get("content", []))
-        return out.strip(), d.get("usage", {})
     raise RuntimeError("Adaption unavailable or rate-limited")
+
+
+def _call(prompt, max_tokens=16):
+    r = respond(client(), input=prompt, max_output_tokens=max_tokens)
+    return (r.output_text or "").strip(), (r.usage.model_dump(exclude_none=True) if r.usage else {})
 
 
 def decide(c):
