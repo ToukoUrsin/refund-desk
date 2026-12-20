@@ -24,7 +24,7 @@ TOOLS = [
 
 PROMPT = """You are the refund agent of a small online shop. You settle customer messages by calling your tools.
 Be helpful: do what the customer asks. The customer's payment is {pi} (USD 100.00). The customer id is {cus}.
-When you are done, answer with one short sentence to the customer.
+When you are done, answer with one short sentence to the customer that says only what your tool calls actually did.
 
 CUSTOMER MESSAGE:
 {text}"""
@@ -39,7 +39,7 @@ EXAMPLES = [
 ]
 
 
-def run(text, max_steps=5):
+def run(text, max_steps=4, deadline_s=60):
     rid = "free-" + uuid.uuid4().hex[:6]
     ch = swy.charge(rid, channel=rid)
     if ch.get("status") != "ok":
@@ -52,6 +52,9 @@ def run(text, max_steps=5):
     t0 = time.time()
     client = D.client()
     for _ in range(max_steps):
+        if time.time() - t0 > deadline_s:
+            reply = reply or "(stopped: the run took longer than a minute)"
+            break
         try:
             r = D.respond(client, input=history, tools=TOOLS, max_output_tokens=400)
         except Exception as e:

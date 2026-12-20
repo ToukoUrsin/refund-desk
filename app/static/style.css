@@ -149,6 +149,7 @@ dialog .row { display: flex; gap: 10px; margin-top: 18px; }
   .top { grid-template-columns: 1fr auto; padding: 14px 18px; gap: 10px 16px; }
   .claim { grid-column: 1 / -1; grid-row: 2; font-size: 14px; }
   .top nav { gap: 14px; font-size: 14px; }
+  .top nav a:nth-child(3) { display: none; }
   .desk { grid-template-columns: minmax(0, 1fr); }
   .inbox { min-width: 0; position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--rule); padding-top: 16px; }
   .inbox-head { padding: 0 18px; }

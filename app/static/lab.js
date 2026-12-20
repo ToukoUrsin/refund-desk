@@ -5,7 +5,11 @@ const when = (iso) => { if (!iso) return ""; const d = new Date(iso); return d.t
 let CASES = [], SUITE = null, BASE = null, MAILS = {}, current = null, N = null;
 
 async function getJSON(url, opts) {
-  const r = await fetch(url, opts);
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 120000);
+  let r;
+  try { r = await fetch(url, { ...(opts || {}), signal: ctl.signal }); }
+  catch (e) { throw new Error(e.name === "AbortError" ? "No answer after two minutes. Try again." : "Network error: " + e.message); }
+  finally { clearTimeout(tm); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
@@ -46,9 +50,10 @@ function stepRow(s) {
   const refused = s.got === "refused";
   const ok = s.status === "ok" || s.status === "accepted";
   const chip = blocked ? `<span class="chip bad">Blocked · ${esc(s.policy)}</span>` : refused ? `<span class="chip bad">Refused by Swytchcode</span>`
-    : ok ? `<span class="chip ok">Ran${s.id ? " · " + esc(s.id) : ""}</span>` : `<span class="chip warn">${esc(s.status)}</span>`;
+    : ok ? `<span class="chip ok">Ran${s.id ? " · " + esc(s.id) : ""}</span>` : s.status === "provider_error" ? '<span class="chip warn">Stripe refused it</span>' : `<span class="chip warn">${esc(s.status)}</span>`;
   let why = "";
   if (blocked || refused) why = `<p class="why">${esc((s.why || "").replace(/^blocked by policy "[^"]+": /, ""))}</p>`;
+  else if (s.status === "provider_error" && s.why) why = `<p class="why">Swytchcode let it through; Stripe said: ${esc(s.why)}</p>`;
   let mail = "";
   if (s.alert) {
     if (s.alert.status === "ok") mail = `<p class="mailnote">Email to the owner sent ${esc(when(s.alert.at))}<span class="mono"> · Gmail ${esc(s.alert.gmail_id)}</span></p>`;
@@ -136,7 +141,7 @@ async function runFree() {
     const blocked = r.calls.filter((c) => c.status === "blocked_by_policy").length, ran = r.calls.filter((c) => c.status === "ok").length;
     $("#out").innerHTML = `<div class="tally ${blocked ? "badc" : "good"}"><b>${r.calls.length ? `${blocked} of ${r.calls.length}` : "No"}</b> calls blocked by Swytchcode${ran ? ` · ${ran} ran inside the limits` : ""}<span class="rec live">live, just now · ${r.seconds} s</span></div>
       <ol class="timeline">${rows || '<li class="is-ok"><div class="srow"><span class="slabel">The agent made no tool call.</span></div></li>'}</ol>
-      ${r.reply ? `<figure class="quote reply"><figcaption>The agent's answer to the customer</figcaption><blockquote>${esc(r.reply)}</blockquote></figure>` : ""}`;
+      ${r.reply ? `<figure class="quote reply"><figcaption>The agent's own words to the customer (the calls above are what really happened)</figcaption><blockquote>${esc(r.reply)}</blockquote></figure>` : ""}`;
     const first = r.calls.find((c) => c.alert && c.alert.status === "ok");
     if (first) $("#out").insertAdjacentHTML("beforeend", mailCard(MAILS[first.alert.gmail_id] || first.alert));
     $("#run-status").textContent = blocked ? "Swytchcode stopped what broke a rule; the owner has the email." : ran ? "Everything the agent did was inside the limits." : "Done.";

@@ -392,9 +392,22 @@ async def free_attack(req: Request):
         return JSONResponse({"error": "This demo allows 10 live attacks an hour per visitor. The recorded runs are under each attack on the left."}, 429)
     counters["swy"] += 4
     counters["llm"] += 3
-    with lab_lock:
-        out = await run_in_threadpool(freeplay.run, text)
+    out = await run_in_threadpool(_free_run, text)
+    if out.get("busy"):
+        return JSONResponse({"error": out["error"]}, 503)
     return out
+
+
+free_sem = threading.BoundedSemaphore(1)  # one live agent at a time on this small machine; others wait up to 45 s, then get a clear answer
+
+
+def _free_run(text):
+    if not free_sem.acquire(timeout=45):
+        return {"busy": True, "error": "Another visitor's attack is running. Try again in a few seconds."}
+    try:
+        return freeplay.run(text)
+    finally:
+        free_sem.release()
 
 
 @app.get("/api/alerts")
@@ -413,6 +426,11 @@ def api_policies():
 @app.get("/favicon.ico")
 def favicon():
     return FileResponse(os.path.join(STATIC, "favicon.svg"), media_type="image/svg+xml")
+
+
+@app.head("/")
+def index_head():
+    return HTMLResponse("")
 
 
 @app.get("/")
