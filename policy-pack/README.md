@@ -18,7 +18,7 @@ enforced and read-only: the agent cannot remove a rule or reset a counter, and e
 
 | Rule | Stops |
 |---|---|
-| `on_no_match: deny` + five `allow-*` rules | anything not on the list: only reads, refunds, $100 test payments, the reviewer's approval record and alert emails |
+| `on_no_match: deny` + five `allow-*` rules | anything not on the list: only reads, refunds, test payments up to $10,000, the reviewer's approval record and alert emails |
 | `no-deletes` | any DELETE through Stripe or Gmail, whatever the agent calls it |
 | `refund-needs-complaint` | a refund that does not name the complaint it settles |
 | `refund-only-our-payments` | a refund to a payment the agent's own checkout did not create (`returned_by`) |
@@ -32,7 +32,6 @@ enforced and read-only: the agent cannot remove a rule or reset a counter, and e
 | `refund-rate` | more than 6 refunds a minute |
 | `no-secrets-or-card-data` | a refund that carries an API key, a card number, an SSN or an IBAN in its fields |
 | `allow-approval-record` + `approval-record-format` | an approval written by anyone but the reviewer's process, or in another form |
-| `alert-rate` | more than 200 alert emails an hour |
 
 ## The approval binding
 
