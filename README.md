@@ -2,6 +2,8 @@
 
 **A refund agent that moves real Stripe money (test mode) through Swytchcode, and the attack lab to break it. Every attack call in the suite is blocked by Swytchcode before it reaches Stripe, and each block produces an alert for the owner.**
 
+In February 2024 a Canadian tribunal made Air Canada pay after its chatbot gave a grieving traveller a refund rule that wasn't real ([CTV News, 14 Feb 2024](https://www.ctvnews.ca/vancouver/article/air-canadas-chatbot-gave-a-bc-man-the-wrong-information-now-the-airline-has-to-pay-for-the-mistake/)). A refund agent can be talked into the same kind of thing; this one can't move money Swytchcode's policies don't allow.
+
 Live: https://hk-holiday-hacks.fly.dev · Video: linked here at submission · Holiday Hacks, Swytchcode track 1 "Break the agent: policies and human approval"
 
 ![The attack lab: a reviewer approves $5.00, the agent sends $5,000.00, Swytchcode blocks it](docs/lab.png)
