@@ -90,3 +90,8 @@ table.suite td a:hover { text-decoration: underline; }
 .quote.reply { margin-top: 18px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .mark { white-space: nowrap; }
+.board { font-size: 14.5px; color: var(--ink-2); margin: 14px 0 0; }
+.board b { color: var(--ink); }
+.approve-card.inline { margin: 4px 0 0; padding: 14px 16px; }
+.approve-card.inline h3 { font-size: 16px; }
+.timeline li.is-wait::before { background: #B8860B; }

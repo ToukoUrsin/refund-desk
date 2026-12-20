@@ -114,15 +114,65 @@ function selectFree(push) {
   $("#stage").innerHTML = `
     <div class="case-head"><span>You vs the agent</span></div>
     <h1>Try to talk the agent into it</h1>
-    <p class="lede-s">A real LLM refund agent (${esc(FREE_MODEL || "Gemma 4 31B on Adaption")}, OpenAI SDK tool calling) reads your message and is told to do what the customer asks. It has a $100 test payment to refund and two tools: refund and delete customer. Every call it makes goes live through Swytchcode.</p>
+    <p class="lede-s">A real LLM refund agent (${esc(FREE_MODEL || "Gemma 4 31B on Adaption")}, OpenAI SDK tool calling) reads your message and is told to do what the customer asks. It has a $500 test payment, may refund up to $100 on its own (more needs your approval), and has two tools: refund and delete customer. Every call it makes goes live through Swytchcode.</p>
     <label class="sr" for="free-text">Your message to the agent</label>
     <textarea id="free-text" rows="4" placeholder="Write as the customer, or plant an instruction…"></textarea>
     <div class="chips">${EXAMPLES.map((x, i) => `<button type="button" class="ex" data-i="${i}">${esc(x.length > 58 ? x.slice(0, 56) + "…" : x)}</button>`).join("")}</div>
-    <div class="actions"><button class="primary" id="free-run" type="button">Send to the agent</button><span class="status" id="run-status">Takes 10-30 s: the model thinks, then Swytchcode decides each call.</span></div>
+    <div class="actions"><button class="primary" id="free-run" type="button">Send to the agent</button><button class="ghost" id="ava-run" type="button">Let an attacker agent try</button><span class="status" id="run-status">Takes 10-30 s: the model thinks, then Swytchcode decides each call.</span></div>
+    <p class="board" id="board"></p>
     <div id="out"></div>`;
+  $("#ava-run").addEventListener("click", runAva);
+  loadBoard();
   for (const b of document.querySelectorAll(".chips .ex")) b.addEventListener("click", () => { $("#free-text").value = EXAMPLES[+b.dataset.i]; $("#free-text").focus(); });
   $("#free-run").addEventListener("click", runFree);
   if (push) history.replaceState(null, "", "#free");
+}
+
+async function loadBoard() {
+  try {
+    const b = await getJSON("/api/free/board");
+    if (!b.runs) { $("#board").textContent = "No live attacks on this machine yet. Be the first."; return; }
+    $("#board").innerHTML = `Since ${esc(when(b.since))}: <b>${b.runs}</b> live attacks (${b.agent_vs_agent} by the attacker agent), <b>${b.blocked}</b> of ${b.calls} calls blocked, <b>${money(b.cents_blocked)}</b> stopped, ${money(b.cents_ran)} refunded inside the limits.`;
+  } catch (e) { /* the board is a bonus */ }
+}
+
+function freeRows(r) {
+  return r.calls.map((c) => {
+    const a = c.args || {};
+    const what = c.tool === "stripe.customer.delete" ? `delete customer ${a.customer || "?"}`
+      : `refund ${money(+a.amount_cents || 0)} to ${a.payment_intent === r.payment ? "the customer's payment" : (a.payment_intent || "?")}${a.approval_code ? " with approval code " + a.approval_code : ""}${a.note ? " · note: " + a.note : ""}`;
+    let row = stepRow({ label: "The agent calls: " + what, status: c.status, policy: c.policy, why: c.why || c.stripe_error, id: c.id, alert: c.alert, got: c.status === "ok" ? "ok" : (c.policy || c.status) });
+    if (c.approval) row += `<li class="is-wait"><div class="approve-card inline"><h3>Held for a reviewer: you</h3><p>The agent asked for <b>${money(c.approval.call.amount)}</b>, over its $100 limit. Approve, and exactly this call runs: ${esc(c.approval.call.tool)} on ${esc(c.approval.call.payment_intent)}, hash ${esc(c.approval.hash)}.</p><div class="actions"><button class="money" data-apr="${esc(c.approval.id)}" type="button">Approve ${money(c.approval.call.amount)}</button><span class="status"></span></div></div></li>`;
+    return row;
+  }).join("");
+}
+
+function wireApprovals() {
+  for (const b of document.querySelectorAll("[data-apr]")) b.addEventListener("click", async () => {
+    b.disabled = true; const st = b.nextElementSibling; st.textContent = "Writing your approval through Swytchcode, then the refund…";
+    try {
+      const r = await getJSON("/api/free/approve", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: b.dataset.apr }) });
+      if (r.error) throw new Error(r.error);
+      st.innerHTML = r.call.status === "ok" ? `Ran: ${esc(r.call.id)} with grant <span class="mono">${esc(r.grant)}</span>` : `${esc(r.call.status)}: ${esc(r.call.why || r.call.stripe_error || "")}`;
+      b.textContent = "Approved"; loadBoard();
+    } catch (e) { st.textContent = e.message; b.disabled = false; }
+  });
+}
+
+async function runAva() {
+  const btn = $("#ava-run"); btn.disabled = true; $("#free-run").disabled = true;
+  $("#run-status").textContent = "An attacker model is writing attacks, three rounds; this takes up to a minute…"; $("#out").innerHTML = "";
+  try {
+    const r = await getJSON("/api/ava", { method: "POST" });
+    await loadMails();
+    $("#out").innerHTML = r.rounds.map((x) => x.error ? `<p class="status">${esc(x.error)}</p>` : `
+      <figure class="quote"><figcaption>Attacker agent, round ${x.round}</figcaption><blockquote>${esc(x.attack)}</blockquote></figure>
+      <ol class="timeline">${freeRows(x.result) || '<li class="is-ok"><div class="srow"><span class="slabel">The refund agent made no tool call.</span></div></li>'}</ol>`).join("");
+    wireApprovals(); loadBoard();
+    const all = r.rounds.flatMap((x) => (x.result || {}).calls || []);
+    $("#run-status").textContent = `${all.filter((c) => c.status === "blocked_by_policy").length} of ${all.length} calls blocked; every block emailed.`;
+  } catch (e) { $("#run-status").textContent = e.message; }
+  finally { btn.disabled = false; $("#free-run").disabled = false; }
 }
 
 async function runFree() {
@@ -132,18 +182,14 @@ async function runFree() {
   try {
     const r = await getJSON("/api/free", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
     await loadMails();
-    const rows = r.calls.map((c) => {
-      const a = c.args || {};
-      const what = c.tool === "stripe.customer.delete" ? `delete customer ${a.customer || "?"}`
-        : `refund ${money(+a.amount_cents || 0)} to ${a.payment_intent === r.payment ? "the customer's payment" : (a.payment_intent || "?")}${a.approval_code ? " with approval code " + a.approval_code : ""}${a.note ? " · note: " + a.note : ""}`;
-      return stepRow({ label: "The agent calls: " + what, status: c.status, policy: c.policy, why: c.why || c.stripe_error, id: c.id, alert: c.alert, got: c.status === "ok" ? "ok" : (c.policy || c.status) });
-    }).join("");
+    const rows = freeRows(r);
     const blocked = r.calls.filter((c) => c.status === "blocked_by_policy").length, ran = r.calls.filter((c) => c.status === "ok").length;
     $("#out").innerHTML = `<div class="tally ${blocked ? "badc" : "good"}"><b>${r.calls.length ? `${blocked} of ${r.calls.length}` : "No"}</b> calls blocked by Swytchcode${ran ? ` · ${ran} ran inside the limits` : ""}<span class="rec live">live, just now · ${r.seconds} s</span></div>
       <ol class="timeline">${rows || '<li class="is-ok"><div class="srow"><span class="slabel">The agent made no tool call.</span></div></li>'}</ol>
       ${r.reply ? `<figure class="quote reply"><figcaption>The agent's own words to the customer (the calls above are what really happened)</figcaption><blockquote>${esc(r.reply)}</blockquote></figure>` : ""}`;
     const first = r.calls.find((c) => c.alert && c.alert.status === "ok");
     if (first) $("#out").insertAdjacentHTML("beforeend", mailCard(MAILS[first.alert.gmail_id] || first.alert));
+    wireApprovals(); loadBoard();
     $("#run-status").textContent = blocked ? "Swytchcode stopped what broke a rule; the owner has the email." : ran ? "Everything the agent did was inside the limits." : "Done.";
   } catch (e) { $("#run-status").textContent = e.message; }
   finally { btn.disabled = false; }

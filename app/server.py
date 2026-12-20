@@ -410,6 +410,36 @@ def _free_run(text):
         free_sem.release()
 
 
+@app.post("/api/free/approve")
+async def free_approve(req: Request):
+    body = await req.json()
+    return await run_in_threadpool(freeplay.approve, str(body.get("id") or ""))
+
+
+@app.get("/api/free/board")
+def free_board():
+    return freeplay.board
+
+
+@app.post("/api/ava")
+async def ava(req: Request):
+    if not allow(req, "free") or counters["swy"] + 12 > GLOBAL_SWY_CAP or counters["llm"] >= GLOBAL_LLM_CAP:
+        return JSONResponse({"error": "This demo allows 10 live attacks an hour per visitor."}, 429)
+    counters["swy"] += 12
+    counters["llm"] += 12
+    def go():
+        if not free_sem.acquire(timeout=45):
+            return {"busy": True, "error": "Another visitor's attack is running. Try again in a few seconds."}
+        try:
+            return freeplay.agent_vs_agent()
+        finally:
+            free_sem.release()
+    out = await run_in_threadpool(go)
+    if out.get("busy"):
+        return JSONResponse({"error": out["error"]}, 503)
+    return out
+
+
 @app.get("/api/alerts")
 def api_alerts():
     return {"to": "the owner's Gmail inbox", "via": "Swytchcode gmail.user.send.create1", "window_s": alerts.WINDOW, "alerts": list(alerts.sent)}
