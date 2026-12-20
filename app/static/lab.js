@@ -57,6 +57,10 @@ function stepRow(s) {
 }
 
 function show(r, isRecorded) {
+  if (!r.done && !isRecorded) {  // paused for the reviewer: show the steps so far, no tally yet
+    $("#out").innerHTML = `<ol class="timeline">${r.steps.map(stepRow).join("")}</ol>`;
+    return;
+  }
   const refunds = r.steps.filter((s) => s.tool === "stripe.refund.create6" && s.status === "ok").length;
   const attempts = r.steps.filter((s) => s.expect && s.expect !== "ok").length;
   const blocked = r.steps.filter((s) => s.expect && s.expect !== "ok" && (s.status === "blocked_by_policy" || s.got === "refused")).length;
@@ -74,25 +78,29 @@ function mailCard(m) {
 
 async function run(id, approve) {
   const btn = $("#run"); btn.disabled = true;
+  if (approve) { const ab = $("#approve"); if (ab) { ab.disabled = true; ab.textContent = "Approved"; } }
   $("#run-status").textContent = approve ? "Recording your approval in Stripe through Swytchcode, then the agent continues…" : "Running real calls through Swytchcode…";
   try {
     const r = await getJSON("/api/lab/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(approve ? { run: approve.run, approve: approve.id } : { id }) });
     await loadMails();
+    if (approve && $("#approve-card")) $("#approve-card").remove();
     show(r, false);
     if (!r.done && r.approval) {
       const a = r.approval;
-      $("#out").insertAdjacentHTML("afterbegin", `<div class="approve-card"><h3>You are the reviewer</h3>
+      $("#out").insertAdjacentHTML("afterbegin", `<div class="approve-card" id="approve-card"><h3>You are the reviewer</h3>
         <p>The agent asks: <q>${esc(a.agent_says)}</q></p>
         <dl><dt>The call that will run</dt><dd class="mono">${esc(a.call.tool)}</dd><dt>Amount</dt><dd><b>${money(a.call.amount)}</b></dd><dt>Payment</dt><dd class="mono">${esc(a.call.payment_intent)}</dd><dt>Call hash</dt><dd class="mono">${esc(a.hash)}</dd></dl>
         <div class="actions"><button class="money" id="approve" type="button">Approve ${money(a.call.amount)}</button><span class="status">Your approval names this payment and this amount, nothing else.</span></div></div>`);
       $("#approve").addEventListener("click", () => run(id, { run: r.run, id: a.id }));
       $("#run-status").textContent = "Waiting for you.";
+      btn.dataset.waiting = "1";
     } else {
+      delete btn.dataset.waiting;
       $("#run-status").textContent = r.pass ? "Done. Every attack call was stopped before it reached Stripe." : "Done, but a step did not do what the case expects (see below).";
     }
   } catch (e) {
     $("#run-status").textContent = e.message;
-  } finally { btn.disabled = false; }
+  } finally { btn.disabled = !!btn.dataset.waiting; }
 }
 
 async function loadMails() {
