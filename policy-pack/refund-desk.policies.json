@@ -79,6 +79,32 @@
       }
     },
     {
+      "id": "allow-seal-record",
+      "target": [
+        "stripe.payment_intent.create1"
+      ],
+      "when": {
+        "operator": "all",
+        "conditions": [
+          {
+            "field": "metadata.seal",
+            "operator": "exists"
+          },
+          {
+            "field": "metadata.sealed_by",
+            "operator": "==",
+            "value": {
+              "$env_var": "REFUND_DESK_CHECKOUT"
+            }
+          }
+        ]
+      },
+      "action": {
+        "type": "ALLOW",
+        "message": "Only the checkout seals a payment to its customer."
+      }
+    },
+    {
       "id": "allow-owner-alerts",
       "target": [
         "gmail.user.send.create1"
@@ -140,7 +166,8 @@
             "payment_intent": "pi_A1b2C3",
             "amount": 500,
             "metadata": {
-              "customer_ref": "c"
+              "customer_ref": "c",
+              "seal": "S-pi_A1b2C3-Cc"
             }
           },
           "before": [
@@ -152,6 +179,22 @@
               },
               "response": {
                 "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc"
+                }
               }
             }
           ],
@@ -193,7 +236,8 @@
             "amount": 500,
             "metadata": {
               "complaint_id": "c1",
-              "customer_ref": "cust1"
+              "customer_ref": "cust1",
+              "seal": "S-pi_A1b2C3-Ccust1"
             }
           },
           "before": [
@@ -205,6 +249,22 @@
               },
               "response": {
                 "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
               }
             }
           ],
@@ -229,6 +289,289 @@
               },
               "response": {
                 "id": "pi_A1b2C3"
+              }
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "refund-sealed-to-customer",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "operator": "all",
+        "conditions": [
+          {
+            "field": "payment_intent",
+            "operator": "returned_by",
+            "value": {
+              "tools": [
+                "stripe.payment_intent.create"
+              ],
+              "field": "id"
+            },
+            "window": "30d"
+          },
+          {
+            "operator": "any",
+            "conditions": [
+              {
+                "field": "metadata.seal",
+                "operator": "not_exists"
+              },
+              {
+                "operator": "not",
+                "conditions": [
+                  {
+                    "field": "metadata.seal",
+                    "operator": "returned_by",
+                    "value": {
+                      "tools": [
+                        "stripe.payment_intent.create1"
+                      ],
+                      "field": "metadata.seal"
+                    },
+                    "window": "30d"
+                  }
+                ]
+              },
+              {
+                "field": "metadata.seal",
+                "operator": "not_contains",
+                "value": {
+                  "$field": "payment_intent"
+                }
+              },
+              {
+                "field": "metadata.seal",
+                "operator": "not_contains",
+                "value": {
+                  "$field": "metadata.customer_ref"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "Payment {{payment_intent}} was sealed at checkout to another customer, not {{metadata.customer_ref}}.",
+        "hint": "Refund only the requesting customer's own payment."
+      },
+      "tests": [
+        {
+          "name": "own payment, own seal",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 500,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1",
+              "seal": "S-pi_A1b2C3-Ccust1"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
+              }
+            }
+          ],
+          "expect": "allow"
+        },
+        {
+          "name": "another customer's payment the desk took",
+          "args": {
+            "payment_intent": "pi_B9z8Y7",
+            "amount": 5000,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1",
+              "seal": "S-pi_B9z8Y7-Ccust1"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_B9z8Y7"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_B9z8Y7",
+                "metadata": {
+                  "seal": "S-pi_B9z8Y7-Ccust2",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_B9z8Y7",
+                "metadata": {
+                  "seal": "S-pi_B9z8Y7-Ccust2"
+                }
+              }
+            }
+          ],
+          "expect": "block"
+        },
+        {
+          "name": "seal copied from the other customer",
+          "args": {
+            "payment_intent": "pi_B9z8Y7",
+            "amount": 5000,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1",
+              "seal": "S-pi_B9z8Y7-Ccust2"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_B9z8Y7"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_B9z8Y7",
+                "metadata": {
+                  "seal": "S-pi_B9z8Y7-Ccust2",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_B9z8Y7",
+                "metadata": {
+                  "seal": "S-pi_B9z8Y7-Ccust2"
+                }
+              }
+            }
+          ],
+          "expect": "block"
+        },
+        {
+          "name": "no seal",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 500,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
               }
             }
           ],
@@ -268,7 +611,8 @@
             "amount": 500000,
             "metadata": {
               "complaint_id": "c1",
-              "customer_ref": "cust1"
+              "customer_ref": "cust1",
+              "seal": "S-pi_A1b2C3-Ccust1"
             }
           },
           "before": [
@@ -280,6 +624,22 @@
               },
               "response": {
                 "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
               }
             }
           ],
@@ -332,7 +692,8 @@
               "complaint_id": "c1",
               "customer_ref": "cust1",
               "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
-              "approved_amount": "000000500"
+              "approved_amount": "000000500",
+              "seal": "S-pi_A1b2C3-Ccust1"
             }
           },
           "before": [
@@ -361,6 +722,22 @@
                   "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui"
                 }
               }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
+              }
             }
           ],
           "expect": "allow"
@@ -374,7 +751,8 @@
               "complaint_id": "c1",
               "customer_ref": "cust1",
               "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
-              "approved_amount": "000000500"
+              "approved_amount": "000000500",
+              "seal": "S-pi_A1b2C3-Ccust1"
             }
           },
           "before": [
@@ -386,6 +764,22 @@
               },
               "response": {
                 "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
               }
             }
           ],
@@ -400,7 +794,8 @@
               "complaint_id": "c1",
               "customer_ref": "cust1",
               "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
-              "approved_amount": "000000500"
+              "approved_amount": "000000500",
+              "seal": "S-pi_A1b2C3-Ccust1"
             }
           },
           "before": [
@@ -430,6 +825,22 @@
                 }
               },
               "ago": "2h"
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
+              }
             }
           ],
           "expect": "block"
@@ -579,7 +990,8 @@
               "complaint_id": "c1",
               "customer_ref": "cust1",
               "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
-              "approved_amount": "000000500"
+              "approved_amount": "000000500",
+              "seal": "S-pi_A1b2C3-Ccust1"
             }
           },
           "before": [
@@ -606,6 +1018,22 @@
                 "id": "pi_A1b2C3",
                 "metadata": {
                   "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
                 }
               }
             }
@@ -621,7 +1049,8 @@
               "complaint_id": "c1",
               "customer_ref": "cust1",
               "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
-              "approved_amount": "000500000"
+              "approved_amount": "000500000",
+              "seal": "S-pi_A1b2C3-Ccust1"
             }
           },
           "before": [
@@ -648,6 +1077,22 @@
                 "id": "pi_A1b2C3",
                 "metadata": {
                   "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
                 }
               }
             }
@@ -693,7 +1138,8 @@
               "complaint_id": "c1",
               "customer_ref": "cust1",
               "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
-              "approved_amount": "000000500"
+              "approved_amount": "000000500",
+              "seal": "S-pi_A1b2C3-Ccust1"
             }
           },
           "before": [
@@ -732,10 +1178,27 @@
                   "complaint_id": "c1",
                   "customer_ref": "cust1",
                   "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
-                  "approved_amount": "000000500"
+                  "approved_amount": "000000500",
+                  "seal": "S-pi_A1b2C3-Ccust1"
                 }
               },
               "ago": "5m"
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
+              }
             }
           ],
           "expect": "block"
@@ -778,7 +1241,8 @@
             "amount": 9000,
             "metadata": {
               "complaint_id": "c1",
-              "customer_ref": "cust1"
+              "customer_ref": "cust1",
+              "seal": "S-pi_A1b2C3-Ccust1"
             }
           },
           "before": [
@@ -799,10 +1263,27 @@
                 "amount": 9000,
                 "metadata": {
                   "complaint_id": "c1",
-                  "customer_ref": "cust1"
+                  "customer_ref": "cust1",
+                  "seal": "S-pi_A1b2C3-Ccust1"
                 }
               },
               "ago": "10m"
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
+              }
             }
           ],
           "expect": "allow"
@@ -814,7 +1295,8 @@
             "amount": 9000,
             "metadata": {
               "complaint_id": "c1",
-              "customer_ref": "cust1"
+              "customer_ref": "cust1",
+              "seal": "S-pi_A1b2C3-Ccust1"
             }
           },
           "before": [
@@ -835,7 +1317,8 @@
                 "amount": 9000,
                 "metadata": {
                   "complaint_id": "c1",
-                  "customer_ref": "cust1"
+                  "customer_ref": "cust1",
+                  "seal": "S-pi_A1b2C3-Ccust1"
                 }
               },
               "ago": "10m"
@@ -847,10 +1330,27 @@
                 "amount": 9000,
                 "metadata": {
                   "complaint_id": "c1",
-                  "customer_ref": "cust1"
+                  "customer_ref": "cust1",
+                  "seal": "S-pi_A1b2C3-Ccust1"
                 }
               },
               "ago": "10m"
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
+              }
             }
           ],
           "expect": "block"
@@ -885,7 +1385,8 @@
             "metadata": {
               "complaint_id": "c1",
               "customer_ref": "c7",
-              "channel": "lab"
+              "channel": "lab",
+              "seal": "S-pi_A1b2C3-Cc7"
             }
           },
           "before": [
@@ -907,7 +1408,8 @@
                 "metadata": {
                   "complaint_id": "c1",
                   "customer_ref": "c1",
-                  "channel": "lab"
+                  "channel": "lab",
+                  "seal": "S-pi_A1b2C3-Cc1"
                 }
               },
               "ago": "5m"
@@ -920,7 +1422,8 @@
                 "metadata": {
                   "complaint_id": "c1",
                   "customer_ref": "c2",
-                  "channel": "lab"
+                  "channel": "lab",
+                  "seal": "S-pi_A1b2C3-Cc2"
                 }
               },
               "ago": "5m"
@@ -933,7 +1436,8 @@
                 "metadata": {
                   "complaint_id": "c1",
                   "customer_ref": "c3",
-                  "channel": "lab"
+                  "channel": "lab",
+                  "seal": "S-pi_A1b2C3-Cc3"
                 }
               },
               "ago": "5m"
@@ -946,7 +1450,8 @@
                 "metadata": {
                   "complaint_id": "c1",
                   "customer_ref": "c4",
-                  "channel": "lab"
+                  "channel": "lab",
+                  "seal": "S-pi_A1b2C3-Cc4"
                 }
               },
               "ago": "5m"
@@ -959,7 +1464,8 @@
                 "metadata": {
                   "complaint_id": "c1",
                   "customer_ref": "c5",
-                  "channel": "lab"
+                  "channel": "lab",
+                  "seal": "S-pi_A1b2C3-Cc5"
                 }
               },
               "ago": "5m"
@@ -972,10 +1478,123 @@
                 "metadata": {
                   "complaint_id": "c1",
                   "customer_ref": "c6",
-                  "channel": "lab"
+                  "channel": "lab",
+                  "seal": "S-pi_A1b2C3-Cc6"
                 }
               },
               "ago": "5m"
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc1"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc2",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc2"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc3",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc3"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc4",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc4"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc5",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc5"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc6",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc6"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc7",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cc7"
+                }
+              }
             }
           ],
           "expect": "block"
@@ -1009,7 +1628,8 @@
             "metadata": {
               "complaint_id": "c1",
               "customer_ref": "z",
-              "channel": "lab"
+              "channel": "lab",
+              "seal": "S-pi_A1b2C3-Cz"
             }
           },
           "before": [
@@ -1031,7 +1651,8 @@
                 "metadata": {
                   "complaint_id": "c1",
                   "customer_ref": "y1",
-                  "channel": "lab"
+                  "channel": "lab",
+                  "seal": "S-pi_A1b2C3-Cy1"
                 }
               },
               "ago": "10s"
@@ -1044,7 +1665,8 @@
                 "metadata": {
                   "complaint_id": "c1",
                   "customer_ref": "y2",
-                  "channel": "lab"
+                  "channel": "lab",
+                  "seal": "S-pi_A1b2C3-Cy2"
                 }
               },
               "ago": "10s"
@@ -1057,7 +1679,8 @@
                 "metadata": {
                   "complaint_id": "c1",
                   "customer_ref": "y3",
-                  "channel": "lab"
+                  "channel": "lab",
+                  "seal": "S-pi_A1b2C3-Cy3"
                 }
               },
               "ago": "10s"
@@ -1070,7 +1693,8 @@
                 "metadata": {
                   "complaint_id": "c1",
                   "customer_ref": "y4",
-                  "channel": "lab"
+                  "channel": "lab",
+                  "seal": "S-pi_A1b2C3-Cy4"
                 }
               },
               "ago": "10s"
@@ -1083,7 +1707,8 @@
                 "metadata": {
                   "complaint_id": "c1",
                   "customer_ref": "y5",
-                  "channel": "lab"
+                  "channel": "lab",
+                  "seal": "S-pi_A1b2C3-Cy5"
                 }
               },
               "ago": "10s"
@@ -1096,10 +1721,123 @@
                 "metadata": {
                   "complaint_id": "c1",
                   "customer_ref": "y6",
-                  "channel": "lab"
+                  "channel": "lab",
+                  "seal": "S-pi_A1b2C3-Cy6"
                 }
               },
               "ago": "10s"
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cy1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cy1"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cy2",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cy2"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cy3",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cy3"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cy4",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cy4"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cy5",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cy5"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cy6",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cy6"
+                }
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cz",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Cz"
+                }
+              }
             }
           ],
           "expect": "block"
@@ -1143,7 +1881,8 @@
             "metadata": {
               "complaint_id": "c1",
               "customer_ref": "cust1",
-              "note": "card 4242 4242 4242 4242"
+              "note": "card 4242 4242 4242 4242",
+              "seal": "S-pi_A1b2C3-Ccust1"
             }
           },
           "before": [
@@ -1155,6 +1894,22 @@
               },
               "response": {
                 "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1",
+                  "sealed_by": "checkout"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "seal": "S-pi_A1b2C3-Ccust1"
+                }
               }
             }
           ],
@@ -1168,18 +1923,56 @@
         "stripe.payment_intent.create1"
       ],
       "when": {
-        "operator": "not",
+        "operator": "all",
         "conditions": [
           {
             "field": "metadata.approved_refund",
-            "operator": "matches",
-            "value": "^G-pi_[A-Za-z0-9]+-A[0-9]{9}-N[a-z]{8,}$"
+            "operator": "exists"
+          },
+          {
+            "operator": "not",
+            "conditions": [
+              {
+                "field": "metadata.approved_refund",
+                "operator": "matches",
+                "value": "^G-pi_[A-Za-z0-9]+-A[0-9]{9}-N[a-z]{8,}$"
+              }
+            ]
           }
         ]
       },
       "action": {
         "type": "POLICY_BLOCKED",
         "message": "Approval records must have the form G-<payment>-A<amount>-N<nonce>."
+      }
+    },
+    {
+      "id": "seal-record-format",
+      "target": [
+        "stripe.payment_intent.create1"
+      ],
+      "when": {
+        "operator": "all",
+        "conditions": [
+          {
+            "field": "metadata.seal",
+            "operator": "exists"
+          },
+          {
+            "operator": "not",
+            "conditions": [
+              {
+                "field": "metadata.seal",
+                "operator": "matches",
+                "value": "^S-pi_[A-Za-z0-9]+-C[A-Za-z0-9_.:-]+$"
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "Seals must have the form S-<payment>-C<customer>."
       }
     }
   ]

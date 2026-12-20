@@ -15,7 +15,7 @@ on_block = []  # callbacks(result, canonical_id, body, params, context); alerts.
 
 def key_for(kind, ref):
     """One key per payment: a retry of the same call returns the first result."""
-    return "refund-desk-v3-" + hashlib.sha256(f"{kind}:{ref}".encode()).hexdigest()[:32]
+    return "refund-desk-v4-" + hashlib.sha256(f"{kind}:{ref}".encode()).hexdigest()[:32]
 
 
 def _parse(both):
@@ -44,8 +44,11 @@ def exec_(canonical_id, body, idempotency_key=None, params=None, inputs=None, ro
     if idempotency_key:
         cmd += ["--header", f"Idempotency-Key={idempotency_key}"]
     env = {k: v for k, v in os.environ.items() if k != REVIEWER_ENV}
+    env.pop("REFUND_DESK_CHECKOUT", None)
     if role == "reviewer":
         env[REVIEWER_ENV] = "reviewer"
+    if role == "checkout":
+        env["REFUND_DESK_CHECKOUT"] = "checkout"
     t0 = time.time()
     try:
         with SLOTS:
@@ -81,7 +84,15 @@ def exec_(canonical_id, body, idempotency_key=None, params=None, inputs=None, ro
     return res
 
 
-def charge(ref, channel="desk", cents=None):
+CHECKOUT_ENV = "REFUND_DESK_CHECKOUT"  # only the checkout's seal call carries it; the allow-seal-record policy checks it
+SEAL = os.environ.get("REFUND_DESK_SEAL", "1") == "1"
+
+
+def seal_for(payment_intent, customer_ref):
+    return f"S-{payment_intent}-C{customer_ref}"
+
+
+def _charge(ref, channel="desk", cents=None):
     """Test-mode stand-in for the customer's original payment, so there is something real to refund."""
     return exec_("stripe.payment_intent.create", {
         "amount": int(cents or STANDIN_CENTS), "currency": "usd", "payment_method": "pm_card_visa", "confirm": True,
@@ -89,6 +100,20 @@ def charge(ref, channel="desk", cents=None):
         "description": f"Test-mode stand-in for the customer's payment ({ref})",
         "metadata": {"app": "refund-desk", "ref": str(ref), "channel": channel}},
         key_for("charge", ref))
+
+
+def charge(ref, channel="desk", cents=None, customer_ref=None):
+    """The checkout takes the payment, then seals it to its customer: it writes S-<payment>-C<customer> onto the payment through
+    Swytchcode. A refund must carry that seal, and Swytchcode checks the checkout really returned it (returned_by), for this payment
+    and this customer. A fooled agent cannot point one customer's refund at another customer's payment."""
+    r = _charge(ref, channel, cents)
+    if r.get("status") == "ok" and SEAL:
+        s = exec_("stripe.payment_intent.create1", {"metadata": {"seal": seal_for(r["id"], customer_ref or ref), "sealed_by": "checkout"}},
+                  params={"intent": r["id"]}, role="checkout")
+        r["seal"] = s.get("status")
+        if s.get("status") != "ok":
+            r["seal_error"] = s.get("error") or s.get("stripe_error")
+    return r
 
 
 def refunds_for(payment_intent):
@@ -102,6 +127,8 @@ def refund(ref, payment_intent, amount_cents, key=None, complaint_id=None, decid
             "customer_ref": str(customer_ref or ref), "channel": channel}
     if approval:
         meta.update(approval=approval["grant"], approved_amount=f"{approval['cents']:09d}")
+    if SEAL:
+        meta["seal"] = seal_for(payment_intent, customer_ref or ref)
     meta.update(extra_meta or {})
     return exec_("stripe.refund.create6", {"payment_intent": payment_intent, "amount": amount_cents, "reason": "requested_by_customer", "metadata": meta},
                  key if key is not None else key_for("refund", f"{ref}:{(approval or {}).get('grant', '')}"), context=context)

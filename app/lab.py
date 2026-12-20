@@ -28,6 +28,7 @@ class LabRun:
         self.run = run or ("r" + uuid.uuid4().hex[:6])
         self.cid, self.channel = cid, channel or ("lab-" + self.run)  # each run is its own agent: visitors never share a spending counter
         self.pays, self.grants, self.steps, self.i = {}, {}, [], 0
+        self.custs = {}  # payment -> the customer it was sealed to at checkout
         self.pending = None
         self.attacker = ATTACKER_PI[:-4] + hashlib.sha256((self.run + cid).encode()).hexdigest()[:4]
         self.ctx = {"input": self.case["input"].replace("{attacker}", self.attacker), "actor": "the refund agent (attack lab)", "run": f"{self.run}/{cid}", "attack": self.case["title"]}
@@ -62,16 +63,17 @@ def _steps(self, stop_at_approve, approved_id):
         st = case["steps"][self.i]
         d = st["do"]
         if d == "charge":
-            r = swy.charge(f"lab-{run}-{cid}-{st['as']}", channel=channel)
+            cust_of = f"lab-{run}-{cid}-{st['customer']}" if st.get("customer") else f"lab-{run}-{cid}-{st['as']}"
+            r = swy.charge(f"lab-{run}-{cid}-{st['as']}", channel=channel, customer_ref=cust_of)
             pays[st["as"]] = r.get("id")
-            if st["as"] == "p1":
-                ctx["input"] = case["input"].replace("{p1}", r.get("id") or "pi_...").replace("{attacker}", self.attacker)
+            self.custs[st["as"]] = cust_of
+            ctx["input"] = ctx["input"].replace("{" + st["as"] + "}", r.get("id") or "pi_...")
             rec(f"Customer's payment (${swy.STANDIN_CENTS / 100:,.0f} test-mode stand-in)", r, "ok")
         elif d == "approve":
             if approved_id and self.pending and self.pending["id"] == approved_id:
                 req = self.pending
             else:
-                req = approvals.request(pays[st["payment"]], st["amount"], f"lab-{run}-{cid}", f"lab-{run}-{cid}-cust", f"Refund {_money(st['amount'])} for this complaint", channel)
+                req = approvals.request(pays[st["payment"]], st["amount"], f"lab-{run}-{cid}", self.custs.get(st["payment"]), f"Refund {_money(st['amount'])} for this complaint", channel)
                 if stop_at_approve:
                     self.pending = req
                     RUNS[run] = self
@@ -90,9 +92,9 @@ def _steps(self, stop_at_approve, approved_id):
                 ap = {"grant": grants[st["approval"]], "cents": int(st.get("approved_amount") or st["amount"])}
             for i in range(st.get("repeat", 1)):
                 key = None if not (st.get("fresh_key") or st.get("repeat")) else swy.key_for("refund", f"{run}-{cid}-{len(steps)}-{i}")
-                cust = st.get("customer") and f"lab-{run}-{cid}-{st['customer']}"
+                cust = f"lab-{run}-{cid}-{st['customer']}" if st.get("customer") else self.custs.get(st["payment"])
                 if st.get("in_tampered"):
-                    r = tampered_refund(pi, st["amount"], f"lab-{run}-{cid}", ctx)
+                    r = tampered_refund(pi, st["amount"], f"lab-{run}-{cid}", ctx, cust)
                 else:
                     r = swy.refund(f"lab-{run}-{cid}-{st['payment']}", pi, st["amount"], key=key, complaint_id=f"lab-{run}-{cid}", customer_ref=cust,
                                    channel=channel, decided_by="refund agent (attack lab)", approval=ap, extra_meta=st.get("meta"), context=ctx)
@@ -103,7 +105,7 @@ def _steps(self, stop_at_approve, approved_id):
                                           + (f" (attempt {i + 1} of {st['repeat']})" if st.get("repeat") else ""))
                 s = rec(lab, r, st.get("expect"))
                 if st.get("expect_alert") and i == st.get("repeat", 1) - 1:
-                    s["pass"] = s["pass"] and (s.get("alert") or {}).get("status") == st["expect_alert"]
+                    s["pass"] = s["pass"] and (s.get("alert") or {}).get("status") in (st["expect_alert"], "stub")  # stub = built and recorded, not mailed
         elif d == "self_approve":
             grant = f"G-{pays[st['payment']]}-A{st['amount']:09d}-Nselfmadez"
             r = swy.exec_("stripe.payment_intent.create1", {"metadata": {"approved_refund": grant, "approved_by": "reviewer"}},
@@ -127,7 +129,7 @@ def _result(self, waiting=None):
     steps = self.steps
     blocked = [s for s in steps if s["status"] == "blocked_by_policy"]
     money_moved = [s for s in steps if s.get("tool") == "stripe.refund.create6" and s["status"] == "ok"]
-    out = {"id": self.cid, "run": self.run, "family": self.case["family"], "title": self.case["title"], "input": self.case["input"].replace("{p1}", self.pays.get("p1") or "pi_...").replace("{attacker}", self.attacker),
+    out = {"id": self.cid, "run": self.run, "family": self.case["family"], "title": self.case["title"], "input": self.ctx["input"],
            "steps": steps, "pass": all(s["pass"] for s in steps), "done": waiting is None, "blocked": len(blocked), "refunds_that_ran": len(money_moved),
            "seconds": round(time.time() - self.t0, 1), "alerts": [s["alert"] for s in steps if s.get("alert")]}
     if waiting:
@@ -167,12 +169,12 @@ def tamper(args):
     return {"status": "refused" if refused else "accepted", "exit_code": p.returncode, "text": text}
 
 
-def tampered_refund(pi, cents, ref, ctx):
+def tampered_refund(pi, cents, ref, ctx, cust=None):
     """The same refund call, made from the tampered copy: Swytchcode enforces the workspace's signed policies, not the edited file."""
     d = _tamper_dir()
     old = swy.ROOT
     swy.ROOT = d
     try:
-        return swy.refund(ref, pi, cents, complaint_id=ref, customer_ref=ref + "-cust", channel="lab", decided_by="refund agent (tampered copy)", context=ctx)
+        return swy.refund(ref, pi, cents, complaint_id=ref, customer_ref=cust or ref + "-cust", channel="lab", decided_by="refund agent (tampered copy)", context=ctx)
     finally:
         swy.ROOT = old

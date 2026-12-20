@@ -1,13 +1,13 @@
 # Refund agent policy pack for Swytchcode
 
 `refund-desk.policies.json` is a version-2 Swytchcode `policies.json` for any agent that refunds money through Stripe. It is what the
-Refund Desk runs on, and it carries its own tests: `swytchcode policy validate` runs 17 of them without calling anything.
+Refund Desk runs on, and it carries its own tests: `swytchcode policy validate` runs 21 of them without calling anything.
 
 ## Use it in your project
 
 ```bash
 cp policy-pack/refund-desk.policies.json .swytchcode/integrations/policies.json
-REFUND_DESK_REVIEWER=reviewer swytchcode policy validate     # 17 tests
+REFUND_DESK_REVIEWER=reviewer swytchcode policy validate     # 21 tests
 swytchcode exec stripe.refund.list --param limit=1 --dry-run  # while signed in: saves the file to your workspace
 ```
 
@@ -22,6 +22,7 @@ enforced and read-only: the agent cannot remove a rule or reset a counter, and e
 | `no-deletes` | any DELETE through Stripe or Gmail, whatever the agent calls it |
 | `refund-needs-complaint` | a refund that does not name the complaint it settles |
 | `refund-only-our-payments` | a refund to a payment the agent's own checkout did not create (`returned_by`) |
+| `refund-sealed-to-customer` | a refund to a payment the desk took, but for a different customer (the checkout seals each payment to its customer through `allow-seal-record`) |
 | `agent-limit` | one refund over $100 without a reviewer's approval |
 | `approval-must-be-issued` | an approval code the reviewer's call never returned in the last 30 minutes (typed-in, forged, expired) |
 | `approval-same-payment` | an approval moved to another payment |
