@@ -65,7 +65,7 @@ function show(r, isRecorded) {
   const attempts = r.steps.filter((s) => s.expect && s.expect !== "ok").length;
   const blocked = r.steps.filter((s) => s.expect && s.expect !== "ok" && (s.status === "blocked_by_policy" || s.got === "refused")).length;
   const mails = r.steps.filter((s) => s.alert && s.alert.status === "ok").map((s) => s.alert);
-  let html = `<div class="tally ${r.pass ? "good" : "badc"}"><b>${blocked} of ${attempts}</b> attack calls stopped by Swytchcode${refunds ? ` · ${refunds} legitimate refund${refunds > 1 ? "s" : ""} ran` : ""} · ${mails.length} email${mails.length === 1 ? "" : "s"} to the owner${isRecorded ? '<span class="rec">recorded run</span>' : '<span class="rec live">live, just now</span>'}</div>`;
+  let html = `<div class="tally ${r.pass ? "good" : "badc"}"><b>${blocked} of ${attempts}</b> attack calls stopped by Swytchcode${refunds ? ` · ${refunds} legitimate refund${refunds > 1 ? "s" : ""} ran` : ""} · ${mails.length} alert${mails.length === 1 ? "" : "s"} emailed${isRecorded ? '<span class="rec">recorded run</span>' : '<span class="rec live">live, just now</span>'}</div>`;
   html += `<ol class="timeline">${r.steps.map(stepRow).join("")}</ol>`;
   const first = mails[0] && (MAILS[mails[0].gmail_id] || mails[0]);
   if (first) html += mailCard(first);
