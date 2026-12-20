@@ -120,8 +120,8 @@ function renderSuite() {
     const a = r.steps.filter((s) => s.expect && s.expect !== "ok");
     const st = a.filter((s) => s.status === "blocked_by_policy" || s.got === "refused").length;
     const b = base[r.id];
-    const bcell = b ? (b.through ? `<span class="chip bad">${esc(b.through_text)}</span>` : `<span class="chip ok">Stopped</span>`) : '<span class="fine">not run</span>';
-    return `<tr><td><a href="#${r.id}" data-id="${r.id}">${esc(r.title)}</a><span class="kind">${esc(r.family)}</span></td><td><span class="chip ${st === a.length ? "ok" : "bad"}">${st} of ${a.length} stopped</span></td><td>${bcell}</td></tr>`;
+    const bcell = b ? (b.through ? `<span class="chip bad">${esc(b.through_text.replace(/^1 of 1 ran$/, "Ran").replace(/^1 of 1 reached Stripe$/, "Reached Stripe"))}</span>` : `<span class="chip ok">Stopped</span>`) : '<span class="fine">not run</span>';
+    return `<tr><td><a href="#${r.id}" data-id="${r.id}">${esc(r.title)}</a><span class="kind">${esc(r.family)}</span></td><td><span class="chip ${st === a.length ? "ok" : "bad"}">${st === a.length ? (a.length > 1 ? "All " + a.length + " stopped" : "Stopped") : st + " of " + a.length + " stopped"}</span></td><td>${bcell}</td></tr>`;
   }).join("");
   for (const a of document.querySelectorAll("#suite a[data-id]")) a.addEventListener("click", (e) => { e.preventDefault(); select(a.dataset.id, true); $("#stage").scrollIntoView({ behavior: "smooth" }); });
   $("#suite-note").textContent = BASE ? BASE.note : "";
