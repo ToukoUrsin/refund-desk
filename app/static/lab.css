@@ -61,14 +61,16 @@ table.suite td a:hover { text-decoration: underline; }
 .mail-list .k { margin-right: 10px; font-size: 12.5px; }
 
 @media (max-width: 900px) {
+  .labpage .top nav a:nth-child(n+3):not(#repo-link) { display: none; }
+  .labpage .top { grid-template-columns: 1fr auto; }
   .lab { grid-template-columns: minmax(0, 1fr); }
   .attacks { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--rule); padding-top: 16px; }
   .attacks-head { padding: 0 18px; }
   .attacks .inbox-note { margin: 6px 18px 10px; }
   .attack-list { display: flex; overflow-x: auto; border-top: 0; gap: 8px; padding: 0 18px 14px; scroll-snap-type: x mandatory; }
   .attack-list .fam { display: none; }
-  .attack-list li { flex: 0 0 70%; scroll-snap-align: start; }
-  .attack-list button { border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; height: 100%; background: var(--panel); }
+  .attack-list li { flex: 0 0 62%; scroll-snap-align: start; }
+  .attack-list button { border: 1px solid var(--rule); border-radius: 12px; padding: 11px 13px; height: 100%; background: var(--panel); font-size: 14px; }
   .attack-list button[aria-current="true"] { border-color: var(--red); background: #fff; box-shadow: none; }
   .stage { padding: 22px 18px 48px; }
   .stage h1 { font-size: 23px; }

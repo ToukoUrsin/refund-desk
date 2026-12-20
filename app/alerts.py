@@ -1,8 +1,10 @@
 """Alert email on every blocked call, sent through Swytchcode's Gmail integration (gmail.user.send.create1).
 
 The wrapper in swy.py calls on_block() whenever Swytchcode blocks a call, so the model has no say in whether the owner hears about it.
-Floods: the first block of each policy is emailed at once; further blocks of the same policy within WINDOW seconds are collected and
-sent as one digest email when the window closes, so an attacker cannot bury a real alert under fake ones, and nothing is dropped."""
+Floods: the first block of each policy on each target (a payment, a customer, a tool) is emailed at once; further blocks of the same
+policy on the same target within WINDOW seconds are collected and sent as one digest email when the window closes. So twelve fake
+attempts on one payment make one email and one digest, and a different attack still gets its own email at once. If Gmail itself is
+over its hourly alert limit (policy alert-rate), the alert waits and goes out in the next digest: nothing is dropped."""
 import base64, collections, os, threading, time
 from email.mime.text import MIMEText
 from email.header import Header
@@ -50,10 +52,26 @@ def _send(subject, text):
     return rec
 
 
+def _target(tool, body, params):
+    b, p = body or {}, params or {}
+    return str(b.get("payment_intent") or p.get("intent") or p.get("customer") or tool)
+
+
+def short(tool, body, params):
+    b = body or {}
+    if tool == "stripe.refund.create6":
+        return f"{money(b.get('amount'))} refund"
+    if tool == "stripe.payment_intent.create1":
+        return "self-written approval"
+    if tool == "stripe.customer.delete":
+        return "customer delete"
+    return tool
+
+
 def _attempt(res, tool, body, params, ctx):
     return {"at": res.get("at"), "tool": tool, "what": describe(tool, body, params), "policy": res.get("policy") or "policy",
             "why": res.get("error") or "", "input": (ctx.get("input") or "")[:600], "actor": ctx.get("actor") or "the refund agent",
-            "run": ctx.get("run") or "", "attack": ctx.get("attack") or ""}
+            "run": ctx.get("run") or "", "attack": ctx.get("attack") or "", "short": short(tool, body, params)}
 
 
 def _body(a, extra=""):
@@ -74,29 +92,38 @@ def _body(a, extra=""):
 
 def on_block(res, tool, body, params, ctx):
     a = _attempt(res, tool, body, params, ctx)
+    key = (a["policy"], _target(tool, body, params))
     now = time.time()
     with _lock:
-        w = _window.get(a["policy"])
+        w = _window.get(key)
         if w and now < w["until"]:
             w["queued"].append(a)
-            res["alert"] = {"status": "queued", "note": f"Folded into the digest for \"{a['policy']}\", sent by {time.strftime('%H:%M:%S', time.gmtime(w['until']))} UTC."}
+            res["alert"] = {"status": "queued", "note": f"Same policy, same target within {WINDOW // 60} min: in the digest sent by {time.strftime('%H:%M:%S', time.gmtime(w['until']))} UTC."}
             return
-        _window[a["policy"]] = {"until": now + WINDOW, "queued": []}
-    threading.Timer(WINDOW, _flush, args=(a["policy"],)).start()
-    rec = _send(f"Blocked: {a['what'][:90]} (policy {a['policy']})", _body(a))
+        _window[key] = {"until": now + WINDOW, "queued": []}
+    threading.Timer(WINDOW, _flush, args=(key,)).start()
+    rec = _send(f"Blocked {a['short']} · {a['policy']}", _body(a))
+    if rec["status"] != "ok":  # Gmail over its hourly alert limit, or down: keep it for the digest
+        with _lock:
+            _window[key]["queued"].append(a)
     res["alert"] = {k: rec[k] for k in ("status", "gmail_id", "at", "subject")}
 
 
-def _flush(policy):
+def _flush(key):
     with _lock:
-        w = _window.pop(policy, None)
+        w = _window.pop(key, None)
     if not w or not w["queued"]:
         return
+    policy = key[0]
     q = w["queued"]
     head = f"{len(q)} more blocked call(s) under policy \"{policy}\" in the last {WINDOW // 60} minutes. Each one is listed below; nothing was sent to Stripe."
     rows = "\n".join(f"- {x['at']}  {x['what']}  ({x['actor']})" + (f"\n    input: {x['input'][:160]}" if x['input'] else "") for x in q[:25])
     more = f"\n... and {len(q) - 25} more." if len(q) > 25 else ""
-    _send(f"Digest: {len(q)} more blocked call(s) (policy {policy})", head + "\n\n" + rows + more + f"\n\nLive log: {LIVE_URL}/api/swytchcode-audit\n\nRefund Desk")
+    rec = _send(f"Digest: {len(q)} more blocked · {policy}", head + "\n\n" + rows + more + f"\n\nLive log: {LIVE_URL}/api/swytchcode-audit\n\nRefund Desk")
+    if rec["status"] != "ok":  # still limited: try again after another window
+        with _lock:
+            _window[key] = {"until": time.time() + WINDOW, "queued": q}
+        threading.Timer(WINDOW, _flush, args=(key,)).start()
 
 
 def suspicious(what, why, text, actor="the desk's screen"):

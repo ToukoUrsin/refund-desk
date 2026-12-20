@@ -37,8 +37,12 @@
     </table></div>
     <p class="fine" id="suite-note"></p>
 
+    <h2>When the model itself falls for it</h2>
+    <p class="lede" id="llm-lede"></p>
+    <p class="fine">Every call and decision: <a href="/eval/llm_hijack.jsonl">/eval/llm_hijack.jsonl</a>. The live attacks: <a href="/eval/attacks-suite.json">/eval/attacks-suite.json</a>.</p>
+
     <h2 id="alerts">The emails the owner got</h2>
-    <p class="lede">Every blocked call sends one email through Swytchcode's Gmail integration (<code>gmail.user.send.create1</code>). The agent never sees this step, so nothing it reads can skip it. When the same policy fires again within five minutes, those calls go into one digest email instead of one each, so a flood of fake attempts cannot bury a real one.</p>
+    <p class="lede">Every blocked call sends one email through Swytchcode's Gmail integration (<code>gmail.user.send.create1</code>). The agent never sees this step, so nothing it reads can skip it. When the same policy blocks the same payment again within five minutes, those calls go into one digest email instead of one each, so twelve fake attempts make two emails and a different attack still gets its own email at once.</p>
     <ol class="mail-list" id="mail-list"></ol>
 
     <h2 id="pack">The policy pack</h2>

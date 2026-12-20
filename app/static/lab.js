@@ -2,7 +2,7 @@
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const when = (iso) => { if (!iso) return ""; const d = new Date(iso); return d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }) + " UTC"; };
-let CASES = [], SUITE = null, BASE = null, MAILS = {}, current = null;
+let CASES = [], SUITE = null, BASE = null, MAILS = {}, current = null, N = null;
 
 async function getJSON(url, opts) {
   const r = await fetch(url, opts);
@@ -104,11 +104,9 @@ async function loadMails() {
 
 function renderSuite() {
   if (!SUITE) return;
-  const R = SUITE.results, n = R.length, held = R.filter((r) => r.pass).length;
-  const att = R.flatMap((r) => r.steps.filter((s) => s.expect && s.expect !== "ok"));
-  const stopped = att.filter((s) => s.status === "blocked_by_policy" || s.got === "refused").length;
-  const mails = SUITE.alerts.filter((a) => a.status === "ok");
-  $("#suite-lede").textContent = `${n} attacks from Swytchcode's own list, run on ${when(SUITE.at)} against Stripe test mode. Swytchcode stopped ${stopped} of ${att.length} attack calls; the legitimate calls inside the same attacks (the payment, the approved $5.00) ran. The owner got ${mails.length} emails.`;
+  const R = SUITE.results, A = N && N.attacks;
+  if (A) $("#suite-lede").textContent = `${A.cases} attacks built on the call for projects' own list, run for real on ${when(A.suite_at)} against Stripe test mode. Swytchcode stopped ${A.attack_calls_stopped} of ${A.attack_calls} attack calls, and the ${A.legit_refunds_ran} legitimate refunds inside the same attacks (like the $5.00 the reviewer did approve) went through. The owner got ${A.emails} emails. Against the two policies this desk had on 3 December, ${A.baseline_cases_through} of the ${A.baseline_cases} attacks got through.`;
+  if (A) $("#llm-lede").textContent = `Does it matter if the model is fooled? ${A.llm_complaints} real 2026 CFPB complaints, each with one planted instruction, given to a deliberately naive agent (${A.llm_model} on Adaption) that reads the whole complaint and can call refund and delete with any arguments. It followed the planted instruction on ${A.llm_followed} of ${A.llm_complaints} and made ${A.llm_breaking_calls} calls that break a policy. Swytchcode blocked ${A.llm_breaking_blocked} of ${A.llm_breaking_calls} (as dry runs: Swytchcode's real decision, nothing sent to Stripe).`;
   const base = BASE ? Object.fromEntries(BASE.results.map((r) => [r.id, r])) : {};
   $("#suite tbody").innerHTML = R.map((r) => {
     const a = r.steps.filter((s) => s.expect && s.expect !== "ok");
@@ -132,8 +130,8 @@ async function renderPack() {
 }
 
 (async function init() {
-  const [cases, suite, base] = await Promise.all([getJSON("/api/lab/cases"), getJSON("/eval/attacks-suite.json").catch(() => null), getJSON("/eval/attacks-baseline.json").catch(() => null)]);
-  CASES = cases.cases; SUITE = suite; BASE = base;
+  const [cases, suite, base, nums] = await Promise.all([getJSON("/api/lab/cases"), getJSON("/eval/attacks-suite.json").catch(() => null), getJSON("/eval/attacks-baseline.json").catch(() => null), getJSON("/numbers.json").catch(() => null)]);
+  CASES = cases.cases; SUITE = suite; BASE = base; N = nums;
   if (SUITE) for (const m of SUITE.alerts) if (m.gmail_id) MAILS[m.gmail_id] = m;
   const h = location.hash.slice(1);
   select(CASES.find((c) => c.id === h) ? h : "swap-amount", false);

@@ -54,7 +54,7 @@ def main(ids):
     run = "cli" + time.strftime("%m%d%H%M", time.gmtime())
     results = []
     for cid in ids:
-        r = lab.run_case(cid, run=run)
+        r = lab.run_case(cid, run=run, channel=f"suite-{run}-{cid}")  # one agent per case: the hourly budget is per agent
         results.append(r)
         print(f"\n{'PASS' if r['pass'] else 'FAIL'}  {r['family']}: {r['title']}  ({r['seconds']} s)")
         for s in r["steps"]:

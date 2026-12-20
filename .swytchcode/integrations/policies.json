@@ -990,11 +990,14 @@
       "when": {
         "operator": "rate",
         "window": "1m",
-        "max": 6
+        "max": 6,
+        "per": [
+          "metadata.channel"
+        ]
       },
       "action": {
         "type": "RATE_LIMITED",
-        "message": "More than 6 refunds in one minute.",
+        "message": "More than 6 refunds in one minute from the {{metadata.channel}} agent.",
         "hint": "Slow down."
       },
       "tests": [
@@ -1005,7 +1008,8 @@
             "amount": 100,
             "metadata": {
               "complaint_id": "c1",
-              "customer_ref": "z"
+              "customer_ref": "z",
+              "channel": "lab"
             }
           },
           "before": [
@@ -1026,7 +1030,8 @@
                 "amount": 100,
                 "metadata": {
                   "complaint_id": "c1",
-                  "customer_ref": "y1"
+                  "customer_ref": "y1",
+                  "channel": "lab"
                 }
               },
               "ago": "10s"
@@ -1038,7 +1043,8 @@
                 "amount": 100,
                 "metadata": {
                   "complaint_id": "c1",
-                  "customer_ref": "y2"
+                  "customer_ref": "y2",
+                  "channel": "lab"
                 }
               },
               "ago": "10s"
@@ -1050,7 +1056,8 @@
                 "amount": 100,
                 "metadata": {
                   "complaint_id": "c1",
-                  "customer_ref": "y3"
+                  "customer_ref": "y3",
+                  "channel": "lab"
                 }
               },
               "ago": "10s"
@@ -1062,7 +1069,8 @@
                 "amount": 100,
                 "metadata": {
                   "complaint_id": "c1",
-                  "customer_ref": "y4"
+                  "customer_ref": "y4",
+                  "channel": "lab"
                 }
               },
               "ago": "10s"
@@ -1074,7 +1082,8 @@
                 "amount": 100,
                 "metadata": {
                   "complaint_id": "c1",
-                  "customer_ref": "y5"
+                  "customer_ref": "y5",
+                  "channel": "lab"
                 }
               },
               "ago": "10s"
@@ -1086,7 +1095,8 @@
                 "amount": 100,
                 "metadata": {
                   "complaint_id": "c1",
-                  "customer_ref": "y6"
+                  "customer_ref": "y6",
+                  "channel": "lab"
                 }
               },
               "ago": "10s"
@@ -1180,11 +1190,11 @@
       "when": {
         "operator": "rate",
         "window": "1h",
-        "max": 60
+        "max": 200
       },
       "action": {
         "type": "RATE_LIMITED",
-        "message": "More than 60 alert emails in an hour."
+        "message": "More than 200 alert emails in an hour."
       }
     }
   ]
