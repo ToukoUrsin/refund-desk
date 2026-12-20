@@ -1,0 +1,78 @@
+.lab { display: grid; grid-template-columns: 360px 1fr; min-height: calc(100vh - 66px); }
+.attacks { border-right: 1px solid var(--rule); padding: 22px 0; display: flex; flex-direction: column; max-height: calc(100vh - 66px); position: sticky; top: 0; }
+.attacks-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 22px 0 32px; }
+.attacks h2 { font-size: 15px; font-weight: 600; }
+.attack-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; border-top: 1px solid var(--rule); }
+.attack-list .fam { font: 500 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); padding: 18px 22px 8px 32px; }
+.attack-list button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 10px 22px 10px 32px; cursor: pointer; font-size: 14.5px; line-height: 1.35; }
+.attack-list button:hover { background: var(--panel); }
+.attack-list button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.attack-list button[aria-current="true"] { background: var(--panel); box-shadow: inset 2px 0 0 var(--red); font-weight: 550; }
+
+.stage { padding: 28px 40px 64px; min-width: 0; }
+.stage > * { max-width: 900px; }
+.stage h1 { font-size: 28px; font-weight: 620; margin: 8px 0 18px; max-width: 30ch; }
+.quote { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); padding: 16px 22px; }
+.quote figcaption { font-size: 12.5px; color: var(--ink-3); margin-bottom: 6px; }
+.quote blockquote { margin: 0; font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.tally { margin-top: 26px; padding: 14px 18px; border-radius: 12px; font-size: 16px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; animation: rise .24s cubic-bezier(.16,1,.3,1); }
+.tally.good { background: var(--green-bg); color: #163F2A; }
+.tally.badc { background: var(--red-bg); color: #6E211B; }
+.tally b { font-size: 22px; letter-spacing: -0.02em; }
+.tally .rec { margin-left: auto; font: 400 12px/1 var(--mono); color: var(--ink-3); }
+.tally .rec.live { color: var(--green); }
+
+.timeline { list-style: none; margin: 18px 0 0; padding: 0; }
+.timeline li { position: relative; padding: 12px 0 12px 26px; border-top: 1px solid var(--rule); animation: rise .3s cubic-bezier(.16,1,.3,1) both; }
+.timeline li::before { content: ""; position: absolute; left: 4px; top: 19px; width: 10px; height: 10px; border-radius: 50%; background: var(--rule-strong); }
+.timeline li.is-ok::before { background: var(--green); }
+.timeline li.is-blocked::before { background: var(--red); }
+.timeline li:nth-child(2) { animation-delay: .05s; } .timeline li:nth-child(3) { animation-delay: .1s; } .timeline li:nth-child(4) { animation-delay: .15s; } .timeline li:nth-child(5) { animation-delay: .2s; }
+@media (prefers-reduced-motion: reduce) { .timeline li, .tally { animation: none; } }
+.srow { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+.slabel { font-size: 15.5px; }
+.chip { display: inline-block; font: 500 12px/1 var(--mono); padding: 5px 9px; border-radius: 999px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.chip.ok { background: var(--green-bg); color: var(--green); }
+.chip.bad { background: var(--red-bg); color: var(--red); }
+.chip.warn { background: #F4E9CF; color: #7A5A12; }
+.why { margin: 6px 0 0; color: #6E211B; font-size: 14.5px; }
+.mailnote { margin: 6px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.mailnote::before { content: "✉ "; }
+.mono.k, .k { color: var(--ink-3); }
+
+.mail { margin-top: 26px; border: 1px solid var(--rule-strong); border-radius: var(--r); background: #fff; overflow: hidden; animation: rise .35s .2s cubic-bezier(.16,1,.3,1) both; }
+.mail header { padding: 14px 18px; border-bottom: 1px solid var(--rule); font-size: 14.5px; display: grid; gap: 4px; }
+.mail header .k { display: inline-block; width: 64px; font-size: 12.5px; }
+.mail pre { margin: 0; padding: 16px 18px; font: 400 13px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); max-height: 360px; overflow: auto; }
+
+.approve-card { margin-top: 26px; border: 2px solid var(--ink); border-radius: var(--r); background: #fff; padding: 18px 22px; animation: rise .24s cubic-bezier(.16,1,.3,1); }
+.approve-card h3 { font-size: 18px; margin-bottom: 8px; }
+.approve-card p { margin: 0 0 10px; color: var(--ink-2); }
+.approve-card dl { display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; margin: 0; font-size: 15px; }
+.approve-card dt { color: var(--ink-3); font-size: 13.5px; }
+.approve-card dd { margin: 0; overflow-wrap: anywhere; }
+
+table.suite td:not(:first-child), table.suite th:not(:first-child) { text-align: left; font-family: var(--sans); }
+table.suite td a { text-decoration: none; font-weight: 550; }
+table.suite td a:hover { text-decoration: underline; }
+.mail-list { list-style: none; padding: 0; margin: 0; font-size: 14.5px; }
+.mail-list li { padding: 8px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+.mail-list .k { margin-right: 10px; font-size: 12.5px; }
+
+@media (max-width: 900px) {
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  .attacks { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--rule); padding-top: 16px; }
+  .attacks-head { padding: 0 18px; }
+  .attacks .inbox-note { margin: 6px 18px 10px; }
+  .attack-list { display: flex; overflow-x: auto; border-top: 0; gap: 8px; padding: 0 18px 14px; scroll-snap-type: x mandatory; }
+  .attack-list .fam { display: none; }
+  .attack-list li { flex: 0 0 70%; scroll-snap-align: start; }
+  .attack-list button { border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; height: 100%; background: var(--panel); }
+  .attack-list button[aria-current="true"] { border-color: var(--red); background: #fff; box-shadow: none; }
+  .stage { padding: 22px 18px 48px; }
+  .stage h1 { font-size: 23px; }
+  .quote blockquote { font-size: 15.5px; }
+  .approve-card dl { grid-template-columns: 1fr; gap: 2px; }
+  .approve-card dt { margin-top: 6px; }
+}

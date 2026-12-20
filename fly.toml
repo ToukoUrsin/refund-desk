@@ -3,6 +3,8 @@ primary_region = "arn"
 
 [env]
   DECIDE_MODEL = "gemma-4-31b-it"
+  ALERT_TO = "touko.ursin@gmail.com"
+  LIVE_URL = "https://hk-holiday-hacks.fly.dev"
 
 [build]
 

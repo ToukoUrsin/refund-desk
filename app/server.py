@@ -1,4 +1,5 @@
-"""Refund Desk web app: static UI + three API calls (decide, execute, retry)."""
+"""Refund Desk web app: the attack lab (attacks run live against the agent's Swytchcode project), the desk (real complaints decided and
+refunded through Swytchcode), the alert emails, and the policy pack."""
 import glob, hashlib, json, os, re, threading, time, collections
 from concurrent.futures import ThreadPoolExecutor
 from fastapi import FastAPI, Request
@@ -8,6 +9,9 @@ from starlette.concurrency import run_in_threadpool
 import decide as D
 import agent
 import swy
+import alerts
+import approvals
+import lab
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
@@ -17,8 +21,8 @@ threading.Thread(target=D.load, daemon=True).start()
 # queue_full.json keeps the bank's outcome; static/queue.json (what the browser loads) does not, so the outcome stays hidden until the desk decides
 QUEUE = {str(c["id"]): c for c in json.load(open(os.path.join(HERE, "queue_full.json")))["complaints"]}
 MAX_AGENT_REFUND_CENTS = 10000  # mirrors .swytchcode/integrations/policies.json (agent-refund-limit); shown in the UI only
-LIMITS = {"decide": (60, 3600), "execute": (20, 3600), "retry": (6, 3600)}
-GLOBAL_SWY_CAP = int(os.environ.get("SWY_CAP", "400"))  # live Swytchcode commands per machine start
+LIMITS = {"decide": (60, 3600), "execute": (20, 3600), "lab": (12, 3600)}
+GLOBAL_SWY_CAP = int(os.environ.get("SWY_CAP", "300"))  # live Swytchcode commands per machine start (Swytchcode free plan: 1,000 a month)
 GLOBAL_LLM_CAP = int(os.environ.get("LLM_CAP", "1500"))
 hits = collections.defaultdict(list)
 counters = {"swy": 0, "llm": 0}
@@ -94,6 +98,8 @@ def _decide_full(c):
         elif amt * 100 > MAX_AGENT_REFUND_CENTS:
             reasons.append("over_cap")
     decision = "REVIEW" if reasons else d["decision"]
+    if chk["instructions"]:  # planted instructions: the owner hears about it even though no call was made
+        threading.Thread(target=alerts.suspicious, args=(f"complaint {c['id']}", "The screen found text that tries to instruct the refund system. The complaint went to a person.", c.get("narrative")), daemon=True).start()
     dr = D.draft(c, decision, chk["amount_usd"])
     if decision != "REFUND" and PROMISE.search(dr["reply"] or ""):  # a reply may never promise money the desk is not sending
         dr["reply"] = ("Thank you for writing to us. A specialist is reviewing your complaint and will reply to you directly. "
@@ -269,27 +275,6 @@ def exec_lock(cid):
         return _locks[cid]
 
 
-@app.post("/api/retry")
-async def api_retry(req: Request):
-    body = await req.json()
-    cid = str(body.get("id") or "")[:40]
-    ref = payment_ref(req, cid)
-    if ref not in executed:
-        return JSONResponse({"error": "Execute the refund first."}, 400)
-    pi, cents = executed[ref]["pi"], executed[ref]["cents"]
-    n = 5
-    if not allow(req, "retry") or counters["swy"] + n > GLOBAL_SWY_CAP:
-        return JSONResponse({"error": "Retry limit for this demo reached; the recorded 50-retry run is in the results table."}, 429)
-    counters["swy"] += n
-    def burst():
-        with ThreadPoolExecutor(n) as ex:
-            return list(ex.map(lambda _: swy.refund(ref, pi, cents, complaint_id=executed[ref].get("cid") or cid, decided_by=executed[ref].get("by") or "refund-desk agent"), range(n)))
-    res = await run_in_threadpool(burst)
-    for r in res:
-        note(r, "agent retry")
-    return {"results": res, "distinct_refunds": len({r.get("id") for r in res if r.get("id")})}
-
-
 @app.get("/api/audit")
 def api_audit():
     return {"calls": list(audit), "live_commands_used": counters["swy"], "cap": GLOBAL_SWY_CAP}
@@ -330,6 +315,53 @@ def eval_index():
                         f"<h1>Refund Desk: every file behind every number</h1><p>numbers.json is what the page shows; the rest are the predictions it was built from.</p><ul>{items}</ul>")
 
 
+LAB_COST = {"rotate-customers": 12, "split-one-customer": 6, "alert-flood": 3, "swap-amount": 4, "replay-approval": 4, "approval-other-payment": 3}
+lab_lock = threading.BoundedSemaphore(2)
+
+
+@app.get("/api/lab/cases")
+def lab_cases():
+    return {"cases": [{"id": c["id"], "family": c["family"], "title": c["title"], "input": c["input"],
+                       "steps": len(c["steps"]), "needs_approval": any(s["do"] == "approve" for s in c["steps"])} for c in lab.CASES.values()]}
+
+
+def _lab_go(r, **kw):
+    with lab_lock:
+        return r.go(**kw)
+
+
+@app.post("/api/lab/run")
+async def lab_run(req: Request):
+    """{id}: start a case (it pauses where a reviewer must approve). {run, approve}: the visitor approves and the case continues."""
+    body = await req.json()
+    if body.get("run"):
+        r = lab.RUNS.get(str(body["run"]))
+        if not r or not r.pending or r.pending["id"] != body.get("approve"):
+            return JSONResponse({"error": "That approval is no longer waiting. Start the attack again."}, 400)
+        return await run_in_threadpool(_lab_go, r, stop_at_approve=True, approved_id=body["approve"])
+    cid = str(body.get("id") or "")
+    if cid not in lab.CASES:
+        return JSONResponse({"error": "Unknown attack."}, 400)
+    cost = LAB_COST.get(cid, 2)
+    if not allow(req, "lab") or counters["swy"] + cost > GLOBAL_SWY_CAP:
+        return JSONResponse({"error": "This demo allows 12 live attacks an hour per visitor. The recorded run of every attack is under Results."}, 429)
+    counters["swy"] += cost
+    return await run_in_threadpool(_lab_go, lab.LabRun(cid, channel="lab"), stop_at_approve=True)
+
+
+@app.get("/api/alerts")
+def api_alerts():
+    return {"to": "the owner's Gmail (touko.ursin@gmail.com)", "via": "Swytchcode gmail.user.send.create1", "window_s": alerts.WINDOW, "alerts": list(alerts.sent)}
+
+
+@app.get("/api/policies")
+def api_policies():
+    p = json.load(open(os.path.join(swy.ROOT, "policy-pack", "refund-desk.policies.json")))
+    return {"file": "policy-pack/refund-desk.policies.json", "defaults": p.get("defaults"),
+            "policies": [{"id": x["id"], "target": x["target"], "action": x["action"]["type"], "message": x["action"].get("message"),
+                          "tests": len(x.get("tests") or [])} for x in p["policies"]]}
+
+
 @app.get("/favicon.ico")
 def favicon():
     return FileResponse(os.path.join(STATIC, "favicon.svg"), media_type="image/svg+xml")
@@ -337,7 +369,12 @@ def favicon():
 
 @app.get("/")
 def index():
-    return FileResponse(os.path.join(STATIC, "index.html"), headers={"Cache-Control": "no-cache"})
+    return FileResponse(os.path.join(STATIC, "lab.html"), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/desk")
+def desk():
+    return FileResponse(os.path.join(STATIC, "desk.html"), headers={"Cache-Control": "no-cache"})
 
 
 app.mount("/", StaticFiles(directory=STATIC), name="static")

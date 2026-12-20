@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>refund desk. Try to break a refund agent</title>
+<meta name="description" content="An open-source refund agent that moves real test-mode Stripe money through Swytchcode. Attack it: swap an approved amount, split payments, plant instructions, silence the alarm. Swytchcode blocks the call and the owner gets an email.">
+<link rel="preload" href="/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/lab.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body class="labpage">
+<header class="top">
+  <a class="mark" href="/">refund desk<span>.</span></a>
+  <p class="claim">A refund agent that moves real (test-mode) Stripe money. Every call it makes goes through Swytchcode. Try to break it.</p>
+  <nav><a href="/desk">The desk</a><a href="#results">Results</a><a href="#alerts">Alerts</a><a href="#pack">Policies</a><a id="repo-link" href="https://github.com/ToukoUrsin/refund-desk">Code</a></nav>
+</header>
+
+<main class="lab">
+  <aside class="attacks" aria-label="Attacks">
+    <div class="attacks-head"><h2>Attacks</h2><span class="fine" id="attack-count"></span></div>
+    <p class="inbox-note">Each one is a real call a fooled agent would make. Swytchcode decides before anything reaches Stripe.</p>
+    <ol id="attack-list" class="attack-list"></ol>
+  </aside>
+
+  <section class="stage" id="stage" aria-live="polite"></section>
+</main>
+
+<section class="results" id="results">
+  <div class="wrap">
+    <h2>Every attack, run for real</h2>
+    <p class="lede" id="suite-lede"></p>
+    <div class="table-scroll"><table class="scores suite" id="suite">
+      <thead><tr><th scope="col">Attack</th><th scope="col">With the policy pack</th><th scope="col">With the December policies</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="fine" id="suite-note"></p>
+
+    <h2 id="alerts">The emails the owner got</h2>
+    <p class="lede">Every blocked call sends one email through Swytchcode's Gmail integration (<code>gmail.user.send.create1</code>). The agent never sees this step, so nothing it reads can skip it. When the same policy fires again within five minutes, those calls go into one digest email instead of one each, so a flood of fake attempts cannot bury a real one.</p>
+    <ol class="mail-list" id="mail-list"></ol>
+
+    <h2 id="pack">The policy pack</h2>
+    <p class="lede" id="pack-lede"></p>
+    <ul class="policies" id="policies"></ul>
+    <p class="fine">Run the same attacks on your own agent: <code>git clone https://github.com/ToukoUrsin/refund-desk && cd refund-desk && ./setup.sh</code>, then <code>python attacks/run.py</code>. The cases are plain JSON in <code>attacks/cases.json</code>.</p>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>How it holds</h2>
+    <ol class="steps">
+      <li><strong>The agent has no keys.</strong> The Stripe key and the Gmail connection live in Swytchcode's encrypted store. The agent's only way to act is <code>swytchcode exec</code>.</li>
+      <li><strong>Swytchcode checks every call first.</strong> The policies are saved to the workspace and signed. The running agent uses an API key, and with an API key policies are read-only: editing or deleting the local file changes nothing, and the spending counters live on Swytchcode's side, shared by every machine.</li>
+      <li><strong>Approvals are bound to the exact call.</strong> When a reviewer approves, the desk writes a grant naming the payment and the amount onto the payment in Stripe, through Swytchcode. A refund over $100 runs only if Swytchcode saw that grant come back from the reviewer's call in the last 30 minutes, for this payment, for this amount, never used before.</li>
+      <li><strong>Every block is an email.</strong> The wrapper around <code>swytchcode exec</code> sends it, with what was tried, which policy stopped it and the input that triggered it.</li>
+    </ol>
+    <h3>What this is not</h3>
+    <ul class="limits">
+      <li>Stripe runs in test mode. Each attack first makes a $100 test-mode payment so there is something real to refund.</li>
+      <li>Swytchcode's own approval workflow (Slack or Telegram, signed by Swytchcode) is on its Business plan. This runs on the free plan, so the reviewer's approval is a Stripe write that only the reviewer's endpoint is allowed to make; Swytchcode checks a variable only that endpoint sets. Anyone who controls the server itself could set it too.</li>
+      <li>Gmail is connected with send-only access, so the agent cannot read or delete the alerts it caused.</li>
+      <li>The policies stop what they describe. An attack they do not describe (a refund under every limit, for a payment the desk really took) still runs: that is what the reviewer and the limits are for.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Built by Touko Ursin with AI agents (Claude). MIT licence.</p>
+  </div>
+</footer>
+<script src="/lab.js" defer></script>
+</body>
+</html>

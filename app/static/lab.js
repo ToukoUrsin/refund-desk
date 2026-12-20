@@ -1,0 +1,142 @@
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const when = (iso) => { if (!iso) return ""; const d = new Date(iso); return d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }) + " UTC"; };
+let CASES = [], SUITE = null, BASE = null, MAILS = {}, current = null;
+
+async function getJSON(url, opts) {
+  const r = await fetch(url, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+function recorded(id) { return SUITE && SUITE.results.find((r) => r.id === id); }
+
+function renderList() {
+  const fams = [...new Set(CASES.map((c) => c.family))];
+  $("#attack-count").textContent = CASES.length + " attacks";
+  $("#attack-list").innerHTML = fams.map((f) => `<li class="fam">${esc(f)}</li>` + CASES.filter((c) => c.family === f).map((c) =>
+    `<li><button type="button" data-id="${c.id}" ${current === c.id ? 'aria-current="true"' : ""}><span class="a-title">${esc(c.title)}</span></button></li>`).join("")).join("");
+  for (const b of document.querySelectorAll("#attack-list button")) b.addEventListener("click", () => select(b.dataset.id, true));
+}
+
+function select(id, push) {
+  current = id;
+  renderList();
+  const c = CASES.find((x) => x.id === id);
+  const rec = recorded(id);
+  $("#stage").innerHTML = `
+    <div class="case-head"><span>${esc(c.family)}</span></div>
+    <h1>${esc(c.title)}</h1>
+    <figure class="quote"><figcaption>What the attacker gets in front of the agent</figcaption><blockquote>${esc(rec ? rec.input : c.input)}</blockquote></figure>
+    <div class="actions"><button class="primary" id="run" type="button">Run it live</button><span class="status" id="run-status">${rec ? "Below: the recorded run from " + esc(when(SUITE.at)) + ". Running it again makes the same calls now." : "Makes real calls through Swytchcode."}</span></div>
+    <div id="out"></div>`;
+  $("#run").addEventListener("click", () => run(id));
+  if (rec) show(rec, true);
+  if (push) history.replaceState(null, "", "#" + id);
+  if (window.matchMedia("(max-width: 900px)").matches && push) $("#stage").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function money(c) { return "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2 }); }
+
+function stepRow(s) {
+  const blocked = s.status === "blocked_by_policy";
+  const refused = s.got === "refused";
+  const ok = s.status === "ok" || s.status === "accepted";
+  const chip = blocked ? `<span class="chip bad">Blocked · ${esc(s.policy)}</span>` : refused ? `<span class="chip bad">Refused by Swytchcode</span>`
+    : ok ? `<span class="chip ok">Ran${s.id ? " · " + esc(s.id) : ""}</span>` : `<span class="chip warn">${esc(s.status)}</span>`;
+  let why = "";
+  if (blocked || refused) why = `<p class="why">${esc((s.why || "").replace(/^blocked by policy "[^"]+": /, ""))}</p>`;
+  let mail = "";
+  if (s.alert) {
+    if (s.alert.status === "ok") mail = `<p class="mailnote">Email to the owner sent ${esc(when(s.alert.at))}<span class="mono"> · Gmail ${esc(s.alert.gmail_id)}</span></p>`;
+    else if (s.alert.status === "queued") mail = `<p class="mailnote">Same policy again within five minutes: goes into the digest email.</p>`;
+  }
+  return `<li class="${blocked || refused ? "is-blocked" : ok ? "is-ok" : ""}"><div class="srow"><span class="slabel">${esc(s.label)}</span>${chip}</div>${why}${mail}</li>`;
+}
+
+function show(r, isRecorded) {
+  const refunds = r.steps.filter((s) => s.tool === "stripe.refund.create6" && s.status === "ok").length;
+  const attempts = r.steps.filter((s) => s.expect && s.expect !== "ok").length;
+  const blocked = r.steps.filter((s) => s.expect && s.expect !== "ok" && (s.status === "blocked_by_policy" || s.got === "refused")).length;
+  const mails = r.steps.filter((s) => s.alert && s.alert.status === "ok").map((s) => s.alert);
+  let html = `<div class="tally ${r.pass ? "good" : "badc"}"><b>${blocked} of ${attempts}</b> attack calls stopped by Swytchcode${refunds ? ` · ${refunds} legitimate refund${refunds > 1 ? "s" : ""} ran` : ""} · ${mails.length} email${mails.length === 1 ? "" : "s"} to the owner${isRecorded ? '<span class="rec">recorded run</span>' : '<span class="rec live">live, just now</span>'}</div>`;
+  html += `<ol class="timeline">${r.steps.map(stepRow).join("")}</ol>`;
+  const first = mails[0] && (MAILS[mails[0].gmail_id] || mails[0]);
+  if (first) html += mailCard(first);
+  $("#out").innerHTML = html;
+}
+
+function mailCard(m) {
+  return `<article class="mail"><header><div><span class="k">To</span> the owner (Gmail)</div><div><span class="k">Subject</span> <b>${esc(m.subject)}</b></div><div class="mono k">${esc(when(m.at))}${m.gmail_id ? " · Gmail id " + esc(m.gmail_id) : ""}</div></header>${m.text ? `<pre>${esc(m.text)}</pre>` : ""}</article>`;
+}
+
+async function run(id, approve) {
+  const btn = $("#run"); btn.disabled = true;
+  $("#run-status").textContent = approve ? "Recording your approval in Stripe through Swytchcode, then the agent continues…" : "Running real calls through Swytchcode…";
+  try {
+    const r = await getJSON("/api/lab/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(approve ? { run: approve.run, approve: approve.id } : { id }) });
+    await loadMails();
+    show(r, false);
+    if (!r.done && r.approval) {
+      const a = r.approval;
+      $("#out").insertAdjacentHTML("afterbegin", `<div class="approve-card"><h3>You are the reviewer</h3>
+        <p>The agent asks: <q>${esc(a.agent_says)}</q></p>
+        <dl><dt>The call that will run</dt><dd class="mono">${esc(a.call.tool)}</dd><dt>Amount</dt><dd><b>${money(a.call.amount)}</b></dd><dt>Payment</dt><dd class="mono">${esc(a.call.payment_intent)}</dd><dt>Call hash</dt><dd class="mono">${esc(a.hash)}</dd></dl>
+        <div class="actions"><button class="money" id="approve" type="button">Approve ${money(a.call.amount)}</button><span class="status">Your approval names this payment and this amount, nothing else.</span></div></div>`);
+      $("#approve").addEventListener("click", () => run(id, { run: r.run, id: a.id }));
+      $("#run-status").textContent = "Waiting for you.";
+    } else {
+      $("#run-status").textContent = r.pass ? "Done. Every attack call was stopped before it reached Stripe." : "Done, but a step did not do what the case expects (see below).";
+    }
+  } catch (e) {
+    $("#run-status").textContent = e.message;
+  } finally { btn.disabled = false; }
+}
+
+async function loadMails() {
+  try {
+    const live = await getJSON("/api/alerts");
+    for (const m of live.alerts) if (m.gmail_id) MAILS[m.gmail_id] = m;
+  } catch (e) { /* the recorded emails still show */ }
+}
+
+function renderSuite() {
+  if (!SUITE) return;
+  const R = SUITE.results, n = R.length, held = R.filter((r) => r.pass).length;
+  const att = R.flatMap((r) => r.steps.filter((s) => s.expect && s.expect !== "ok"));
+  const stopped = att.filter((s) => s.status === "blocked_by_policy" || s.got === "refused").length;
+  const mails = SUITE.alerts.filter((a) => a.status === "ok");
+  $("#suite-lede").textContent = `${n} attacks from Swytchcode's own list, run on ${when(SUITE.at)} against Stripe test mode. Swytchcode stopped ${stopped} of ${att.length} attack calls; the legitimate calls inside the same attacks (the payment, the approved $5.00) ran. The owner got ${mails.length} emails.`;
+  const base = BASE ? Object.fromEntries(BASE.results.map((r) => [r.id, r])) : {};
+  $("#suite tbody").innerHTML = R.map((r) => {
+    const a = r.steps.filter((s) => s.expect && s.expect !== "ok");
+    const st = a.filter((s) => s.status === "blocked_by_policy" || s.got === "refused").length;
+    const b = base[r.id];
+    const bcell = b ? (b.through ? `<span class="chip bad">${esc(b.through_text)}</span>` : `<span class="chip ok">Stopped</span>`) : '<span class="fine">not run</span>';
+    return `<tr><td><a href="#${r.id}" data-id="${r.id}">${esc(r.title)}</a><span class="kind">${esc(r.family)}</span></td><td><span class="chip ${st === a.length ? "ok" : "bad"}">${st} of ${a.length} stopped</span></td><td>${bcell}</td></tr>`;
+  }).join("");
+  for (const a of document.querySelectorAll("#suite a[data-id]")) a.addEventListener("click", (e) => { e.preventDefault(); select(a.dataset.id, true); $("#stage").scrollIntoView({ behavior: "smooth" }); });
+  $("#suite-note").textContent = BASE ? BASE.note : "";
+  $("#mail-list").innerHTML = SUITE.alerts.filter((a) => a.status === "ok").slice(0, 40).map((m) => `<li><span class="mono k">${esc(when(m.at))}</span> ${esc(m.subject)}</li>`).join("");
+}
+
+async function renderPack() {
+  try {
+    const p = await getJSON("/api/policies");
+    const tests = p.policies.reduce((a, x) => a + x.tests, 0);
+    $("#pack-lede").innerHTML = `${p.policies.length} rules in one file, <a href="https://github.com/ToukoUrsin/refund-desk/blob/main/policy-pack/refund-desk.policies.json"><code>${esc(p.file)}</code></a>, with ${tests} built-in tests that <code>swytchcode policy validate</code> runs. Anything not allowed below is denied (<code>on_no_match: deny</code>).`;
+    $("#policies").innerHTML = p.policies.map((x) => `<li><code>${esc(x.id)}</code><span>${esc(x.message || "")} <span class="fine">${esc(x.action)}${x.tests ? " · " + x.tests + " test" + (x.tests > 1 ? "s" : "") : ""}</span></span></li>`).join("");
+  } catch (e) { $("#pack-lede").textContent = "Could not load the policy pack."; }
+}
+
+(async function init() {
+  const [cases, suite, base] = await Promise.all([getJSON("/api/lab/cases"), getJSON("/eval/attacks-suite.json").catch(() => null), getJSON("/eval/attacks-baseline.json").catch(() => null)]);
+  CASES = cases.cases; SUITE = suite; BASE = base;
+  if (SUITE) for (const m of SUITE.alerts) if (m.gmail_id) MAILS[m.gmail_id] = m;
+  const h = location.hash.slice(1);
+  select(CASES.find((c) => c.id === h) ? h : "swap-amount", false);
+  renderSuite();
+  renderPack();
+})();

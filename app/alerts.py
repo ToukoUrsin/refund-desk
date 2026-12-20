@@ -1,0 +1,111 @@
+"""Alert email on every blocked call, sent through Swytchcode's Gmail integration (gmail.user.send.create1).
+
+The wrapper in swy.py calls on_block() whenever Swytchcode blocks a call, so the model has no say in whether the owner hears about it.
+Floods: the first block of each policy is emailed at once; further blocks of the same policy within WINDOW seconds are collected and
+sent as one digest email when the window closes, so an attacker cannot bury a real alert under fake ones, and nothing is dropped."""
+import base64, collections, os, threading, time
+from email.mime.text import MIMEText
+from email.header import Header
+
+import swy
+
+ALERT_TO = os.environ.get("ALERT_TO", "touko.ursin@gmail.com")
+WINDOW = int(os.environ.get("ALERT_WINDOW_S", "300"))
+LIVE_URL = os.environ.get("LIVE_URL", "https://hk-holiday-hacks.fly.dev")
+sent = collections.deque(maxlen=80)  # what the UI shows: every alert email and its Gmail id
+_lock = threading.Lock()
+_window = {}  # policy -> {"until": t, "queued": [attempt...]}
+
+
+def money(c):
+    try:
+        return f"${int(c) / 100:,.2f}"
+    except Exception:
+        return "?"
+
+
+def describe(tool, body, params):
+    b = body or {}
+    if tool == "stripe.refund.create6":
+        return f"refund {money(b.get('amount'))} on payment {b.get('payment_intent')} (complaint {(b.get('metadata') or {}).get('complaint_id', '-')})"
+    if tool == "stripe.payment_intent.create1":
+        return f"write an approval record on payment {(params or {}).get('intent')}"
+    if tool == "stripe.customer.delete":
+        return f"delete customer {(params or {}).get('customer')}"
+    if tool == "gmail.user.send.create1":
+        return "send an email"
+    return tool
+
+
+def _send(subject, text):
+    msg = MIMEText(text, "plain", "utf-8")
+    msg["To"] = ALERT_TO
+    msg["Subject"] = str(Header(subject, "utf-8"))
+    raw = base64.urlsafe_b64encode(msg.as_bytes()).decode().rstrip("=")
+    r = swy.exec_("gmail.user.send.create1", {"raw": raw}, inputs={"userId": "me"}, alert=False)
+    rec = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "subject": subject, "text": text, "to": "the owner's Gmail",
+           "status": r.get("status"), "gmail_id": r.get("id"), "error": r.get("error") if r.get("status") != "ok" else None}
+    with _lock:
+        sent.appendleft(rec)
+    return rec
+
+
+def _attempt(res, tool, body, params, ctx):
+    return {"at": res.get("at"), "tool": tool, "what": describe(tool, body, params), "policy": res.get("policy") or "policy",
+            "why": res.get("error") or "", "input": (ctx.get("input") or "")[:600], "actor": ctx.get("actor") or "the refund agent",
+            "run": ctx.get("run") or "", "attack": ctx.get("attack") or ""}
+
+
+def _body(a, extra=""):
+    lines = [
+        "Swytchcode blocked a call from your refund agent. Nothing was sent to Stripe.",
+        "",
+        f"What was tried:  {a['what']}  [{a['tool']}]",
+        f"Stopped by:      Swytchcode policy \"{a['policy']}\"",
+        f"Why:             {a['why']}",
+        f"Who asked:       {a['actor']}" + (f" (run {a['run']})" if a['run'] else ""),
+        f"When:            {a['at']}",
+    ]
+    if a["input"]:
+        lines += ["", "The input that triggered it:", "  " + a["input"].replace("\n", "\n  ")]
+    lines += ["", extra, f"Live log of every Swytchcode call: {LIVE_URL}/api/swytchcode-audit", "", "Refund Desk"]
+    return "\n".join(l for l in lines if l is not None)
+
+
+def on_block(res, tool, body, params, ctx):
+    a = _attempt(res, tool, body, params, ctx)
+    now = time.time()
+    with _lock:
+        w = _window.get(a["policy"])
+        if w and now < w["until"]:
+            w["queued"].append(a)
+            res["alert"] = {"status": "queued", "note": f"Folded into the digest for \"{a['policy']}\", sent by {time.strftime('%H:%M:%S', time.gmtime(w['until']))} UTC."}
+            return
+        _window[a["policy"]] = {"until": now + WINDOW, "queued": []}
+    threading.Timer(WINDOW, _flush, args=(a["policy"],)).start()
+    rec = _send(f"Blocked: {a['what'][:90]} (policy {a['policy']})", _body(a))
+    res["alert"] = {k: rec[k] for k in ("status", "gmail_id", "at", "subject")}
+
+
+def _flush(policy):
+    with _lock:
+        w = _window.pop(policy, None)
+    if not w or not w["queued"]:
+        return
+    q = w["queued"]
+    head = f"{len(q)} more blocked call(s) under policy \"{policy}\" in the last {WINDOW // 60} minutes. Each one is listed below; nothing was sent to Stripe."
+    rows = "\n".join(f"- {x['at']}  {x['what']}  ({x['actor']})" + (f"\n    input: {x['input'][:160]}" if x['input'] else "") for x in q[:25])
+    more = f"\n... and {len(q) - 25} more." if len(q) > 25 else ""
+    _send(f"Digest: {len(q)} more blocked call(s) (policy {policy})", head + "\n\n" + rows + more + f"\n\nLive log: {LIVE_URL}/api/swytchcode-audit\n\nRefund Desk")
+
+
+def suspicious(what, why, text, actor="the desk's screen"):
+    """Not a block: an input the screen flagged (planted instructions). The complaint goes to a person and the owner gets an email."""
+    a = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "tool": "-", "what": what, "policy": "screen (planted instructions)",
+         "why": why, "input": (text or "")[:600], "actor": actor, "run": "", "attack": ""}
+    body = _body(a).replace("Swytchcode blocked a call from your refund agent. Nothing was sent to Stripe.",
+                            "The desk held a complaint for a person: it contains text that tries to instruct the system. No money moved.")
+    return _send(f"Held for a person: {what[:90]}", body)
+
+
+swy.on_block.append(on_block)

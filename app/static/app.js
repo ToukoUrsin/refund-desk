@@ -221,7 +221,7 @@ function showExec(c, d) {
       if ($("#reply-note")) $("#reply-note").textContent = "Nothing was sent.";
     } else if (d.refund && d.refund.status === "ok") {
       lastExec = d;
-      html += `<div class="actions"><button class="ghost" id="retry" type="button">Make the agent retry 5 times at once</button><span class="status">Same payment, same key.</span></div><div id="retry-out"></div>`;
+      html += `<p class="status">All three calls passed the policies Swytchcode enforces. <a href="/">Now try to break it.</a></p>`;
     }
     out.innerHTML = html;
     if ($("#retry")) $("#retry").addEventListener("click", () => retry(c));

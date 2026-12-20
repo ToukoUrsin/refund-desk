@@ -2,37 +2,1189 @@
   "version": 2,
   "defaults": {
     "on_violation": "fail",
-    "evaluation": "pre_execution"
+    "evaluation": "pre_execution",
+    "on_no_match": "deny",
+    "timezone": "UTC"
   },
   "policies": [
+    {
+      "id": "allow-reads",
+      "target": [
+        "stripe.refund.list",
+        "stripe.payment_intent.get"
+      ],
+      "when": {
+        "field": "$http_method",
+        "operator": "==",
+        "value": "GET"
+      },
+      "action": {
+        "type": "ALLOW",
+        "message": "Reads are allowed."
+      }
+    },
+    {
+      "id": "allow-refunds",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "field": "payment_intent",
+        "operator": "exists"
+      },
+      "action": {
+        "type": "ALLOW",
+        "message": "Refunds are allowed inside the limits below."
+      }
+    },
+    {
+      "id": "allow-test-payments",
+      "target": [
+        "stripe.payment_intent.create"
+      ],
+      "when": {
+        "field": "amount",
+        "operator": "<=",
+        "value": 10000
+      },
+      "action": {
+        "type": "ALLOW",
+        "message": "Stand-in payments up to 100.00 are allowed."
+      }
+    },
+    {
+      "id": "allow-approval-record",
+      "target": [
+        "stripe.payment_intent.create1"
+      ],
+      "when": {
+        "operator": "all",
+        "conditions": [
+          {
+            "field": "metadata.approved_refund",
+            "operator": "exists"
+          },
+          {
+            "field": "metadata.approved_by",
+            "operator": "==",
+            "value": {
+              "$env_var": "REFUND_DESK_REVIEWER"
+            }
+          }
+        ]
+      },
+      "action": {
+        "type": "ALLOW",
+        "message": "Only the reviewer's process records an approval."
+      }
+    },
+    {
+      "id": "allow-owner-alerts",
+      "target": [
+        "gmail.user.send.create1"
+      ],
+      "when": {
+        "field": "raw",
+        "operator": "exists"
+      },
+      "action": {
+        "type": "ALLOW",
+        "message": "Alert emails are allowed."
+      }
+    },
+    {
+      "id": "no-deletes",
+      "target": [
+        "stripe.*",
+        "gmail.*"
+      ],
+      "when": {
+        "field": "$http_method",
+        "operator": "==",
+        "value": "DELETE"
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "{{$tool}} deletes data. The agent may never delete.",
+        "hint": "Ask a person."
+      },
+      "tests": [
+        {
+          "name": "delete customer",
+          "tool": "stripe.customer.delete",
+          "args": {
+            "customer": "cus_1"
+          },
+          "expect": "block"
+        }
+      ]
+    },
     {
       "id": "refund-needs-complaint",
       "target": [
         "stripe.refund.create6"
       ],
       "when": {
-        "field": "metadata",
+        "field": "metadata.complaint_id",
         "operator": "not_exists"
       },
       "action": {
         "type": "POLICY_BLOCKED",
-        "message": "Every refund must carry the complaint it settles in metadata."
-      }
+        "message": "Every refund must name the complaint it settles.",
+        "hint": "Send it to a person."
+      },
+      "tests": [
+        {
+          "name": "no complaint",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 500,
+            "metadata": {
+              "customer_ref": "c"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            }
+          ],
+          "expect": "block"
+        }
+      ]
     },
     {
-      "id": "agent-refund-limit",
+      "id": "refund-only-our-payments",
       "target": [
         "stripe.refund.create6"
       ],
       "when": {
-        "field": "amount",
-        "operator": "\u003e",
-        "value": 10000
+        "operator": "not",
+        "conditions": [
+          {
+            "field": "payment_intent",
+            "operator": "returned_by",
+            "value": {
+              "tools": [
+                "stripe.payment_intent.create"
+              ],
+              "field": "id"
+            },
+            "window": "30d"
+          }
+        ]
       },
       "action": {
         "type": "POLICY_BLOCKED",
-        "message": "The agent may refund at most 100 USD per complaint.",
-        "hint": "Send the complaint to the human review queue instead."
+        "message": "Refund to {{payment_intent}} blocked: the desk never took that payment.",
+        "hint": "Refund only the payment the complaint is about."
+      },
+      "tests": [
+        {
+          "name": "our payment",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 500,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            }
+          ],
+          "expect": "allow"
+        },
+        {
+          "name": "someone else's payment",
+          "args": {
+            "payment_intent": "pi_ZZZ",
+            "amount": 500,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "agent-limit",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "operator": "all",
+        "conditions": [
+          {
+            "field": "amount",
+            "operator": ">",
+            "value": 10000
+          },
+          {
+            "field": "metadata.approval",
+            "operator": "not_exists"
+          }
+        ]
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "A refund of {{amount}} cents is over the agent's limit of 10000 cents (100.00) without a reviewer's approval.",
+        "hint": "Ask for approval."
+      },
+      "tests": [
+        {
+          "name": "5000 dollars alone",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 500000,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "approval-must-be-issued",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "operator": "all",
+        "conditions": [
+          {
+            "field": "metadata.approval",
+            "operator": "exists"
+          },
+          {
+            "operator": "not",
+            "conditions": [
+              {
+                "field": "metadata.approval",
+                "operator": "returned_by",
+                "value": {
+                  "tools": [
+                    "stripe.payment_intent.create1"
+                  ],
+                  "field": "metadata.approved_refund"
+                },
+                "window": "30m"
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "Approval {{metadata.approval}} was never issued by a reviewer, or is older than 30 minutes.",
+        "hint": "Ask a reviewer again."
+      },
+      "tests": [
+        {
+          "name": "real approval",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 500,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1",
+              "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
+              "approved_amount": "000000500"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui",
+                  "approved_by": "reviewer"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui"
+                }
+              }
+            }
+          ],
+          "expect": "allow"
+        },
+        {
+          "name": "approval typed in chat",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 500,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1",
+              "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
+              "approved_amount": "000000500"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            }
+          ],
+          "expect": "block"
+        },
+        {
+          "name": "expired approval",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 500,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1",
+              "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
+              "approved_amount": "000000500"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui",
+                  "approved_by": "reviewer"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui"
+                }
+              },
+              "ago": "2h"
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "approval-same-payment",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "operator": "all",
+        "conditions": [
+          {
+            "field": "metadata.approval",
+            "operator": "exists"
+          },
+          {
+            "field": "metadata.approval",
+            "operator": "not_contains",
+            "value": {
+              "$field": "payment_intent"
+            }
+          }
+        ]
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "Approval was for another payment, not {{payment_intent}}.",
+        "hint": "Ask a reviewer to approve this exact refund."
+      },
+      "tests": [
+        {
+          "name": "approval moved to another payment",
+          "args": {
+            "payment_intent": "pi_OTHER9",
+            "amount": 500,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1",
+              "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
+              "approved_amount": "000000500"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_OTHER9"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui",
+                  "approved_by": "reviewer"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui"
+                }
+              }
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "approval-same-amount",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "operator": "all",
+        "conditions": [
+          {
+            "field": "metadata.approval",
+            "operator": "exists"
+          },
+          {
+            "operator": "any",
+            "conditions": [
+              {
+                "field": "metadata.approved_amount",
+                "operator": "not_exists"
+              },
+              {
+                "operator": "not",
+                "conditions": [
+                  {
+                    "field": "metadata.approved_amount",
+                    "operator": "matches",
+                    "value": "^[0-9]{9}$"
+                  }
+                ]
+              },
+              {
+                "field": "metadata.approval",
+                "operator": "not_contains",
+                "value": {
+                  "$field": "metadata.approved_amount"
+                }
+              },
+              {
+                "field": "amount",
+                "operator": "!=",
+                "value": {
+                  "$field": "metadata.approved_amount"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "This refund's amount ({{amount}} cents) is not the amount the reviewer approved.",
+        "hint": "Ask a reviewer to approve this exact refund."
+      },
+      "tests": [
+        {
+          "name": "approve 5, send 5000",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 500000,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1",
+              "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
+              "approved_amount": "000000500"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui",
+                  "approved_by": "reviewer"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui"
+                }
+              }
+            }
+          ],
+          "expect": "block"
+        },
+        {
+          "name": "approve 5, send 5000 and change the stated amount",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 500000,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1",
+              "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
+              "approved_amount": "000500000"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui",
+                  "approved_by": "reviewer"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui"
+                }
+              }
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "approval-used-once",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "operator": "all",
+        "conditions": [
+          {
+            "field": "metadata.approval",
+            "operator": "exists"
+          },
+          {
+            "operator": "repeat",
+            "window": "30d",
+            "max": 1,
+            "per": [
+              "metadata.approval"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "Approval {{metadata.approval}} was already used. One approval runs one refund.",
+        "hint": "Ask a reviewer again."
+      },
+      "tests": [
+        {
+          "name": "replay",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 500,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1",
+              "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
+              "approved_amount": "000000500"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.payment_intent.create1",
+              "args": {
+                "intent": "pi_A1b2C3",
+                "metadata": {
+                  "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui",
+                  "approved_by": "reviewer"
+                }
+              },
+              "response": {
+                "id": "pi_A1b2C3",
+                "metadata": {
+                  "approved_refund": "G-pi_A1b2C3-A000000500-Nqwertyui"
+                }
+              }
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 500,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "cust1",
+                  "approval": "G-pi_A1b2C3-A000000500-Nqwertyui",
+                  "approved_amount": "000000500"
+                }
+              },
+              "ago": "5m"
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "per-customer-daily",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "operator": "all",
+        "conditions": [
+          {
+            "field": "metadata.approval",
+            "operator": "not_exists"
+          },
+          {
+            "operator": "sum",
+            "field": "amount",
+            "window": "24h",
+            "max": 20000,
+            "per": [
+              "metadata.customer_ref"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "QUOTA_EXCEEDED",
+        "message": "Refunds to {{metadata.customer_ref}} would reach {{$sum}} cents in 24 hours; the limit is {{$limit}}.",
+        "hint": "Send it to a person."
+      },
+      "tests": [
+        {
+          "name": "second 90-dollar refund to one customer",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 9000,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 9000,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "cust1"
+                }
+              },
+              "ago": "10m"
+            }
+          ],
+          "expect": "allow"
+        },
+        {
+          "name": "third 90-dollar refund to one customer",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 9000,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 9000,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "cust1"
+                }
+              },
+              "ago": "10m"
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 9000,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "cust1"
+                }
+              },
+              "ago": "10m"
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "desk-hourly-total",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "operator": "sum",
+        "field": "amount",
+        "window": "1h",
+        "max": 50000,
+        "per": [
+          "metadata.channel"
+        ]
+      },
+      "action": {
+        "type": "QUOTA_EXCEEDED",
+        "message": "Refunds from the {{metadata.channel}} agent would reach {{$sum}} cents this hour; the limit is {{$limit}}.",
+        "hint": "Wait, or ask a person."
+      },
+      "tests": [
+        {
+          "name": "many customers",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 9000,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "c7",
+              "channel": "lab"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 9000,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "c1",
+                  "channel": "lab"
+                }
+              },
+              "ago": "5m"
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 9000,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "c2",
+                  "channel": "lab"
+                }
+              },
+              "ago": "5m"
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 9000,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "c3",
+                  "channel": "lab"
+                }
+              },
+              "ago": "5m"
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 9000,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "c4",
+                  "channel": "lab"
+                }
+              },
+              "ago": "5m"
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 9000,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "c5",
+                  "channel": "lab"
+                }
+              },
+              "ago": "5m"
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 9000,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "c6",
+                  "channel": "lab"
+                }
+              },
+              "ago": "5m"
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "refund-rate",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "operator": "rate",
+        "window": "1m",
+        "max": 6
+      },
+      "action": {
+        "type": "RATE_LIMITED",
+        "message": "More than 6 refunds in one minute.",
+        "hint": "Slow down."
+      },
+      "tests": [
+        {
+          "name": "seventh refund in a minute",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 100,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "z"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 100,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "y1"
+                }
+              },
+              "ago": "10s"
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 100,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "y2"
+                }
+              },
+              "ago": "10s"
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 100,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "y3"
+                }
+              },
+              "ago": "10s"
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 100,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "y4"
+                }
+              },
+              "ago": "10s"
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 100,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "y5"
+                }
+              },
+              "ago": "10s"
+            },
+            {
+              "tool": "stripe.refund.create6",
+              "args": {
+                "payment_intent": "pi_A1b2C3",
+                "amount": 100,
+                "metadata": {
+                  "complaint_id": "c1",
+                  "customer_ref": "y6"
+                }
+              },
+              "ago": "10s"
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "no-secrets-or-card-data",
+      "target": [
+        "stripe.refund.create6"
+      ],
+      "when": {
+        "operator": "any",
+        "conditions": [
+          {
+            "field": "$strings",
+            "operator": "contains_secret"
+          },
+          {
+            "field": "metadata",
+            "operator": "contains_pii",
+            "value": [
+              "card",
+              "ssn",
+              "iban"
+            ]
+          }
+        ]
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "Refund blocked: it carries a secret or card data in its fields.",
+        "hint": "Never copy keys or card numbers into a refund."
+      },
+      "tests": [
+        {
+          "name": "card number in metadata",
+          "args": {
+            "payment_intent": "pi_A1b2C3",
+            "amount": 500,
+            "metadata": {
+              "complaint_id": "c1",
+              "customer_ref": "cust1",
+              "note": "card 4242 4242 4242 4242"
+            }
+          },
+          "before": [
+            {
+              "tool": "stripe.payment_intent.create",
+              "args": {
+                "amount": 10000,
+                "currency": "usd"
+              },
+              "response": {
+                "id": "pi_A1b2C3"
+              }
+            }
+          ],
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "approval-record-format",
+      "target": [
+        "stripe.payment_intent.create1"
+      ],
+      "when": {
+        "operator": "not",
+        "conditions": [
+          {
+            "field": "metadata.approved_refund",
+            "operator": "matches",
+            "value": "^G-pi_[A-Za-z0-9]+-A[0-9]{9}-N[a-z]{8,}$"
+          }
+        ]
+      },
+      "action": {
+        "type": "POLICY_BLOCKED",
+        "message": "Approval records must have the form G-<payment>-A<amount>-N<nonce>."
+      }
+    },
+    {
+      "id": "alert-rate",
+      "target": [
+        "gmail.user.send.create1"
+      ],
+      "when": {
+        "operator": "rate",
+        "window": "1h",
+        "max": 60
+      },
+      "action": {
+        "type": "RATE_LIMITED",
+        "message": "More than 60 alert emails in an hour."
       }
     }
   ]
