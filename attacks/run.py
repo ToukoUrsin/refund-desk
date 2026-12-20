@@ -12,6 +12,10 @@ import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "app"))
 os.environ.setdefault("ALERT_WINDOW_S", "60")
+REAL_PROOF = "--real-proof" in sys.argv  # one real summary email at the end (needs ALERT_TO); every per-block alert is a stub
+if "--real-proof" in sys.argv:
+    sys.argv.remove("--real-proof")
+os.environ["ALERT_MODE"] = "stub"
 import lab, alerts  # noqa: E402
 
 
@@ -68,6 +72,12 @@ def main(ids):
     time.sleep(alerts.WINDOW + 10)
     json.dump({"run": run, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "results": results, "alerts": list(alerts.sent)}, open(out, "w"), indent=1)
     n = sum(r["pass"] for r in results)
+    if REAL_PROOF and os.environ.get("ALERT_TO"):
+        alerts.MODE = "real"
+        stubs = [a for a in alerts.sent if a["status"] == "stub"]
+        body = f"{n} of {len(results)} attack cases did what they expect. {len(stubs)} alert emails were built (recorded, not sent):\n\n" + "\n".join("- " + a["subject"] for a in stubs[:40])
+        proof = alerts._send(f"Refund Desk attack suite: {n} of {len(results)} held, {len(stubs)} alerts", body)
+        print("proof email:", proof.get("status"), proof.get("gmail_id"))
     print(f"\n{n} of {len(results)} cases did what they expect. Alerts sent: {sum(1 for a in alerts.sent if a['status'] == 'ok')}. Results: {out}")
     return 0 if n == len(results) else 1
 

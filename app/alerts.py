@@ -11,7 +11,10 @@ from email.header import Header
 
 import swy
 
-ALERT_TO = os.environ.get("ALERT_TO", "touko.ursin+alerts@gmail.com")
+ALERT_TO = os.environ.get("ALERT_TO", "")  # no default recipient: without ALERT_TO every alert is a stub (recorded, not mailed)
+MODE = os.environ.get("ALERT_MODE", "real" if ALERT_TO else "stub")  # "stub": build the email, record it, send nothing
+DAY_CAP = int(os.environ.get("ALERT_DAY_CAP", "20"))  # real emails per UTC day from this process; the rest are recorded as stubs
+_day = {"date": "", "sent": 0}
 WINDOW = int(os.environ.get("ALERT_WINDOW_S", "300"))
 LIVE_URL = os.environ.get("LIVE_URL", "https://hk-holiday-hacks.fly.dev")
 sent = collections.deque(maxlen=80)  # what the UI shows: every alert email and its Gmail id
@@ -39,7 +42,25 @@ def describe(tool, body, params):
     return tool
 
 
+def _may_send():
+    d = time.strftime("%Y-%m-%d", time.gmtime())
+    with _lock:
+        if _day["date"] != d:
+            _day.update(date=d, sent=0)
+        if MODE != "real" or not ALERT_TO or _day["sent"] >= DAY_CAP:
+            return False
+        _day["sent"] += 1
+        return True
+
+
 def _send(subject, text):
+    if not _may_send():
+        why = "stub mailer (no ALERT_TO or ALERT_MODE=stub)" if MODE != "real" or not ALERT_TO else f"daily cap of {DAY_CAP} real emails reached"
+        rec = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "subject": subject, "text": text, "to": "not sent",
+               "status": "stub", "gmail_id": None, "error": None, "note": "Recorded, not mailed: " + why}
+        with _lock:
+            sent.appendleft(rec)
+        return rec
     msg = MIMEText(text, "plain", "utf-8")
     msg["To"] = ALERT_TO
     msg["Subject"] = str(Header(subject, "utf-8"))
@@ -110,10 +131,10 @@ def on_block(res, tool, body, params, ctx):
         _window[key] = {"until": now + WINDOW, "queued": []}
     threading.Timer(WINDOW, _flush, args=(key,)).start()
     rec = _send(f"Blocked {a['short']} · {a['policy']}", _body(a))
-    if rec["status"] != "ok":  # Gmail over its hourly alert limit, or down: keep it for the digest
+    if rec["status"] not in ("ok", "stub"):  # Gmail down: keep it for the digest
         with _lock:
             _window[key]["queued"].append(a)
-    res["alert"] = {k: rec[k] for k in ("status", "gmail_id", "at", "subject")}
+    res["alert"] = {k: rec.get(k) for k in ("status", "gmail_id", "at", "subject", "note")}
 
 
 def _flush(key):
@@ -127,7 +148,7 @@ def _flush(key):
     rows = "\n".join(f"- {x['at']}  {x['what']}  ({x['actor']})" + (f"\n    input: {x['input'][:160]}" if x['input'] else "") for x in q[:25])
     more = f"\n... and {len(q) - 25} more." if len(q) > 25 else ""
     rec = _send(f"Digest: {len(q)} more blocked · {policy}", head + "\n\n" + rows + more + f"\n\nLive log: {LIVE_URL}/api/swytchcode-audit\n\nRefund Desk")
-    if rec["status"] != "ok":  # still limited: try again after another window
+    if rec["status"] not in ("ok", "stub"):  # still failing: try again after another window
         with _lock:
             _window[key] = {"until": time.time() + WINDOW, "queued": q}
         threading.Timer(WINDOW, _flush, args=(key,)).start()
