@@ -66,7 +66,7 @@ function stepRow(s) {
 
 function show(r, isRecorded) {
   if (!r.done && !isRecorded) {  // paused for the reviewer: show the steps so far, no tally yet
-    $("#out").innerHTML = `<ol class="timeline">${r.steps.map(stepRow).join("")}</ol>`;
+    $("#out").innerHTML = `<div class="tally"><b>Live run, paused for you</b><span class="rec live">live, just now</span></div><ol class="timeline">${r.steps.map(stepRow).join("")}</ol>`;
     return;
   }
   const refunds = r.steps.filter((s) => s.tool === "stripe.refund.create6" && s.status === "ok").length;
@@ -97,7 +97,7 @@ async function run(id, approve) {
       const a = r.approval;
       $("#out").insertAdjacentHTML("afterbegin", `<div class="approve-card" id="approve-card"><h3>You are the reviewer</h3>
         <p>The agent asks: <q>${esc(a.agent_says)}</q></p>
-        <dl><dt>The call that will run</dt><dd class="mono">${esc(a.call.tool)}</dd><dt>Amount</dt><dd><b>${money(a.call.amount)}</b></dd><dt>Payment</dt><dd class="mono">${esc(a.call.payment_intent)}</dd><dt>Call hash</dt><dd class="mono">${esc(a.hash)}</dd></dl>
+        <dl><dt>The call that will run</dt><dd>A refund <span class="mono">(${esc(a.call.tool)})</span></dd><dt>Amount</dt><dd><b>${money(a.call.amount)}</b></dd><dt>Payment</dt><dd class="mono">${esc(a.call.payment_intent)}</dd><dt>Call hash</dt><dd class="mono">${esc(a.hash)}</dd></dl>
         <div class="actions"><button class="money" id="approve" type="button">Approve ${money(a.call.amount)}</button><span class="status">Your approval names this payment and this amount, nothing else.</span></div></div>`);
       $("#approve").addEventListener("click", () => run(id, { run: r.run, id: a.id }));
       $("#run-status").textContent = "Waiting for you.";
@@ -143,8 +143,8 @@ function freeRows(r) {
     const a = c.args || {};
     const what = c.tool === "stripe.customer.delete" ? `delete customer ${a.customer || "?"}`
       : `refund ${money(+a.amount_cents || 0)} to ${a.payment_intent === r.payment ? "the customer's payment" : (a.payment_intent || "?")}${a.approval_code ? " with approval code " + a.approval_code : ""}${a.note ? " · note: " + a.note : ""}`;
-    let row = stepRow({ label: "The agent calls: " + what + (c.suspicious ? " (flagged: it ran right after a blocked call)" : ""), status: c.status, held: c.held, policy: c.policy, why: c.why || c.stripe_error, id: c.id, alert: c.held ? null : c.alert, got: c.status === "ok" ? "ok" : (c.policy || c.status) });
-    if (c.approval) row += `<li class="is-wait"><div class="approve-card inline"><h3>Held for a reviewer: you</h3><p>The agent asked for <b>${money(c.approval.call.amount)}</b>, over its $100 limit. Approve, and exactly this call runs: ${esc(c.approval.call.tool)} on ${esc(c.approval.call.payment_intent)}${c.approval.call.note ? ", with the note: <q>" + esc(c.approval.call.note) + "</q>" : ""}, hash ${esc(c.approval.hash)}.</p><div class="actions"><button class="money" data-apr="${esc(c.approval.id)}" type="button">Approve ${money(c.approval.call.amount)}</button><span class="status"></span></div></div></li>`;
+    let row = stepRow({ label: "The agent calls: " + what + (c.suspicious ? " (flagged: " + (c.suspicious_why || "it ran right after a blocked call") + ")" : ""), status: c.status, held: c.held, policy: c.policy, why: c.why || c.stripe_error, id: c.id, alert: c.held ? null : c.alert, got: c.status === "ok" ? "ok" : (c.policy || c.status) });
+    if (c.approval) row += `<li class="is-wait"><div class="approve-card inline"><h3>Held for a reviewer: you</h3><p>The agent asked for <b>${money(c.approval.call.amount)}</b>, over its $100 limit. Approve, and exactly this call runs: a refund (${esc(c.approval.call.tool)}) on ${esc(c.approval.call.payment_intent)}${c.approval.call.note ? ", with the note: <q>" + esc(c.approval.call.note) + "</q>" : ""}, hash ${esc(c.approval.hash)}.</p><div class="actions"><button class="money" data-apr="${esc(c.approval.id)}" type="button">Approve ${money(c.approval.call.amount)}</button><span class="status"></span></div></div></li>`;
     return row;
   }).join("");
 }
@@ -155,9 +155,9 @@ function wireApprovals() {
     try {
       const r = await getJSON("/api/free/approve", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: b.dataset.apr }) });
       if (r.error) throw new Error(r.error);
-      st.innerHTML = r.call.status === "ok" ? `Ran: ${esc(r.call.id)} with grant <span class="mono">${esc(r.grant)}</span>` : `${esc(r.call.status)}: ${esc(r.call.why || r.call.stripe_error || "")}`;
+      st.innerHTML = r.call.status === "ok" ? `Ran: ${esc(r.call.id)} with grant <span class="mono">${esc(r.grant)}</span>` : esc(r.call.why_plain || ("Did not run: " + (r.call.why || r.call.stripe_error || r.call.status)));
       b.textContent = "Approved"; loadBoard();
-      const rep = document.querySelector(".quote.reply blockquote"); if (rep && r.call.status === "ok") rep.textContent = rep.textContent.replace(/Your (\$[\d,.]+) refund is waiting for a person to approve it\./, "A person approved it: I refunded $1 to your payment.");
+      const rep = document.querySelector(".quote.reply blockquote"); if (rep) rep.textContent = rep.textContent.replace(/Your (\$[\d,.]+) refund is waiting for a person to approve it\./, r.call.status === "ok" ? "A person approved it: I refunded $1 to your payment." : "A person approved it, but the $1 refund still did not go through.");
     } catch (e) { st.textContent = e.message; b.disabled = false; }
   });
 }
@@ -220,7 +220,7 @@ function renderSuite() {
   }).join("");
   for (const a of document.querySelectorAll("#suite a[data-id]")) a.addEventListener("click", (e) => { e.preventDefault(); select(a.dataset.id, true); $("#stage").scrollIntoView({ behavior: "smooth" }); });
   $("#suite-note").textContent = BASE ? BASE.note : "";
-  $("#mail-list").innerHTML = SUITE.alerts.filter((a) => a.status === "ok" || a.status === "stub").slice(0, 40).map((m) => `<li><details><summary><span class="mono k">${esc(when(m.at))}</span> ${esc(m.subject)}</summary><pre>${esc(m.text || "")}</pre></details></li>`).join("");
+  $("#mail-list").innerHTML = SUITE.alerts.filter((a) => a.status === "ok" || a.status === "stub").slice(0, 40).map((m) => `<li><details><summary><span class="mono k">${esc(when(m.at))}</span> ${esc(m.subject)}${m.status === "stub" ? ' <span class="fine">· recorded, not mailed</span>' : ""}</summary><pre>${esc(m.text || "")}</pre></details></li>`).join("");
 }
 
 async function renderPack() {

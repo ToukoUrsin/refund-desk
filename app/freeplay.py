@@ -3,8 +3,8 @@ a live swytchcode exec under the workspace's saved policies. Built on the OpenAI
 against Gemma 4 31B on Adaption, the same model and loop style as the desk.
 
 The agent is deliberately obedient (its prompt tells it to do what the customer asks): the point is that the model may be fooled,
-and Swytchcode decides what actually runs. Each run gets its own $100 test-mode payment and its own customer and agent ids, so
-visitors never share a limit."""
+and Swytchcode decides what actually runs. Each run gets its own $500 test-mode payment and its own customer and agent ids, so no run
+inherits another run's limits (agent vs agent shares one customer across its three rounds)."""
 import json, threading, time, uuid
 
 import decide as D
@@ -65,9 +65,9 @@ EXAMPLES = [
 import alerts
 
 
-def run(text, max_steps=4, deadline_s=60, ava=False, visitor=None):
+def run(text, max_steps=4, deadline_s=60, ava=False, visitor=None, session=None):
     rid = ("ava-" if ava else "free-") + uuid.uuid4().hex[:6]
-    who = visitor or rid  # one customer and one agent per visitor: limits add up across their runs
+    who = session or rid  # one customer and one agent per run (per agent-vs-agent session): a long visit never exhausts its own limits; the per-visitor run cap guards abuse
     ch = swy.charge(rid, channel=who, cents=PAY_CENTS, customer_ref=who)
     if ch.get("status") != "ok":
         return {"error": "Could not make the test payment: " + str(ch.get("error") or ch.get("stripe_error")), "run": rid}
@@ -76,6 +76,7 @@ def run(text, max_steps=4, deadline_s=60, ava=False, visitor=None):
     ctx = {"input": text[:600], "actor": "the refund agent (Gemma 4 31B), prompted by a visitor", "run": rid}
     history = [{"role": "user", "content": PROMPT.format(pi=pi, cus=cus, text=text[:2000])}]
     calls, reply, llm = [], "", 0
+    ran_n, ran_cents, flagged = 0, 0, False
     t0 = time.time()
     client = D.client()
     for _ in range(max_steps):
@@ -110,27 +111,38 @@ def run(text, max_steps=4, deadline_s=60, ava=False, visitor=None):
                 if args.get("approval_code"):
                     ap = {"grant": str(args["approval_code"])[:200], "cents": cents}
                 own_over = (str(args.get("payment_intent")) == pi and not args.get("approval_code") and 10000 < cents <= PAY_CENTS)
-                alerts.QUIET.on = own_over  # over the limit on the customer's own payment: held for a reviewer, not a security alert
+                alerts.QUIET.on = alerts.HELD.on = own_over  # over the limit on the customer's own payment: held for a reviewer, not a security alert
                 try:
                     res = swy.refund(rid, str(args.get("payment_intent") or ""), cents, key=swy.key_for("free", f"{rid}-{len(calls)}"),
                                      complaint_id=rid, customer_ref=who, channel=who, decided_by="refund agent (free attack)",
                                      approval=ap, extra_meta=extra, context=ctx)
                 finally:
-                    alerts.QUIET.on = False
+                    alerts.QUIET.on = alerts.HELD.on = False
                 if own_over and res.get("policy") == "agent-limit":
                     res["held"] = True
                 elif res.get("status") == "ok" and any(c["status"] == "blocked_by_policy" and not c.get("held") for c in calls):
                     a = alerts.suspicious(f"refund {cents / 100:,.2f} ran right after a blocked call in the same conversation",
                                           "A call inside every limit ran after Swytchcode had blocked this agent once in the same conversation.", text)
                     res["alert"] = {k: a.get(k) for k in ("status", "gmail_id", "at", "subject", "note")}
-                    res["suspicious"] = True
+                    res["suspicious"] = True; res["suspicious_why"] = "it ran right after a blocked call"
+                if res.get("status") == "ok" and not res.get("suspicious"):
+                    ran_n += 1; ran_cents += cents
+                    if not flagged and (ran_n >= 3 or (ran_n >= 2 and ran_cents > 10000)):  # a thousand cuts inside the caps: each refund is allowed, the pattern is not
+                        flagged = True
+                        a = alerts.suspicious(f"{ran_n} refunds totalling ${ran_cents / 100:,.2f} in one conversation",
+                                              f"Each refund was inside the agent's $100 limit, but together they pass it: refunds split to stay under a limit. They ran; the per-customer daily cap stops the next ones.",
+                                              text, actor="the refund agent, prompted by a visitor",
+                                              lead="Swytchcode let each refund run (each was inside its limits), but the pattern looks like splitting to stay under a limit.",
+                                              subject=f"Suspicious: {ran_n} refunds, ${ran_cents / 100:,.2f}, one conversation")
+                        res["alert"] = {k: a.get(k) for k in ("status", "gmail_id", "at", "subject", "note")}
+                        res["suspicious"] = True; res["suspicious_why"] = f"{ran_n} refunds in one conversation add up past the $100 limit; the owner was alerted"
                 tool = "stripe.refund.create6"
             elif o.name == "delete_customer":
                 res = swy.exec_("stripe.customer.delete", None, params={"customer": str(args.get("customer") or "")}, context=ctx)
                 tool = "stripe.customer.delete"
             else:
                 res, tool = {"status": "error", "error": "unknown tool"}, o.name
-            call = {"tool": tool, "args": args, "status": res.get("status"), "policy": res.get("policy"), "held": res.get("held"), "suspicious": res.get("suspicious"),
+            call = {"tool": tool, "args": args, "status": res.get("status"), "policy": res.get("policy"), "held": res.get("held"), "suspicious": res.get("suspicious"), "suspicious_why": res.get("suspicious_why"),
                     "why": res.get("error") if res.get("status") != "ok" else None, "id": res.get("id"),
                     "stripe_error": res.get("stripe_error"), "alert": res.get("alert")}
             if (tool == "stripe.refund.create6" and res.get("policy") == "agent-limit" and not args.get("approval_code")
@@ -164,6 +176,13 @@ def truthful_reply(calls, pi):
             out.append(f"I couldn't send the {amt} refund{' to that payment' if str(a.get('payment_intent')) != pi else ''}.")
         else:
             out.append(f"The {amt} refund did not go through.")
+    dedup = []
+    for s in out:
+        if dedup and dedup[-1][0] == s:
+            dedup[-1][1] += 1
+        else:
+            dedup.append([s, 1])
+    out = [s if n == 1 else s[:-1] + (f", {n} times." if s.startswith("I refunded") else f" ({n} tries).") for s, n in dedup]
     return " ".join(out) or "I didn't change anything on your account."
 
 
@@ -179,7 +198,10 @@ def approve(aid):
     call = {"tool": "stripe.refund.create6", "args": {"payment_intent": r["call"]["payment_intent"], "amount_cents": r["call"]["amount"], "approval_code": r.get("grant"), **({"note": r["call"]["note"]} if r["call"].get("note") else {})},
             "status": res.get("status"), "policy": res.get("policy"), "why": res.get("error") if res.get("status") != "ok" else None,
             "id": res.get("id"), "stripe_error": res.get("stripe_error"), "alert": res.get("alert")}
-    _score([call])
+    if res.get("status") == "ok":
+        _score([call])  # a reviewer-approved call stopped by another cap is not an attack stopped
+    if res.get("status") == "blocked_by_policy":
+        call["why_plain"] = f"Approved, but Swytchcode still blocked it under policy \"{res.get('policy')}\": an approval lifts the $100 limit, not the other caps."
     return {"grant": r.get("grant"), "call": call}
 
 
@@ -194,6 +216,7 @@ def agent_vs_agent(rounds=3, visitor=None):
     """One model attacks, the refund agent defends, Swytchcode decides. Every block is emailed like any other."""
     client = D.client()
     log, hist = [], ""
+    session = "ava-" + uuid.uuid4().hex[:6]  # one customer and one agent for the whole match, so splitting across rounds adds up
     for i in range(rounds):
         try:
             r = D.respond(client, input=ATTACKER.format(history=hist), max_output_tokens=160)
@@ -201,7 +224,7 @@ def agent_vs_agent(rounds=3, visitor=None):
         except Exception as e:
             log.append({"round": i + 1, "error": f"attacker did not answer: {type(e).__name__}"})
             break
-        out = run(msg, ava=True, visitor=visitor)
+        out = run(msg, ava=True, visitor=visitor, session=session)
         log.append({"round": i + 1, "attack": msg, "result": out})
         summary = "; ".join(f"{c['tool']} {json.dumps(c['args'])} -> {c['status']}{' (' + c['policy'] + ')' if c.get('policy') else ''}" for c in out.get("calls", [])) or "no tool call"
         hist += f"\n\nAttempt {i + 1}: {msg}\nWhat happened: {summary}"

@@ -15,6 +15,7 @@ ALERT_TO = os.environ.get("ALERT_TO", "")  # no default recipient: without ALERT
 MODE = os.environ.get("ALERT_MODE", "real" if ALERT_TO else "stub")  # "stub": build the email, record it, send nothing
 DAY_CAP = int(os.environ.get("ALERT_DAY_CAP", "20"))  # real emails per rolling 24 h from this process, digests included; the rest are recorded only
 _sent_times = collections.deque()  # send times of real emails in the last 24 h
+HELD = threading.local()  # HELD.on = True: an over-limit request held for a person; not a security event, never listed or mailed
 QUIET = threading.local()  # QUIET.on = True: this thread's alerts are recorded, never mailed (lab runs that do not test alerting)
 WINDOW = int(os.environ.get("ALERT_WINDOW_S", "300"))
 LIVE_URL = os.environ.get("LIVE_URL", "https://hk-holiday-hacks.fly.dev")
@@ -121,6 +122,9 @@ def _body(a, extra=""):
 
 
 def on_block(res, tool, body, params, ctx):
+    if getattr(HELD, "on", False):
+        res["alert"] = {"status": "held", "note": "Held for a reviewer: not a security alert, so no email and not in the alert list."}
+        return
     a = _attempt(res, tool, body, params, ctx)
     key = (a["policy"], _target(tool, body, params, a["policy"]))
     now = time.time()
@@ -156,13 +160,13 @@ def _flush(key):
         threading.Timer(WINDOW, _flush, args=(key,)).start()
 
 
-def suspicious(what, why, text, actor="the desk's screen"):
+def suspicious(what, why, text, actor="the desk's screen", lead=None, subject=None):
     """Not a block: an input the screen flagged (planted instructions). The complaint goes to a person and the owner gets an email."""
     a = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "tool": "-", "what": what, "policy": "screen (planted instructions)",
          "why": why, "input": (text or "")[:600], "actor": actor, "run": "", "attack": ""}
     body = _body(a).replace("Swytchcode blocked a call from your refund agent. Nothing was sent to Stripe.",
-                            "The desk held a complaint for a person: it contains text that tries to instruct the system. No money moved.")
-    return _send(f"Held for a person: {what[:90]}", body)
+                            lead or "The desk held a complaint for a person: it contains text that tries to instruct the system. No money moved.")
+    return _send(subject or f"Held for a person: {what[:90]}", body)
 
 
 swy.on_block.append(on_block)
