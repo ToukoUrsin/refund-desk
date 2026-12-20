@@ -81,10 +81,10 @@ def exec_(canonical_id, body, idempotency_key=None, params=None, inputs=None, ro
     return res
 
 
-def charge(ref, channel="desk"):
+def charge(ref, channel="desk", cents=None):
     """Test-mode stand-in for the customer's original payment, so there is something real to refund."""
     return exec_("stripe.payment_intent.create", {
-        "amount": STANDIN_CENTS, "currency": "usd", "payment_method": "pm_card_visa", "confirm": True,
+        "amount": int(cents or STANDIN_CENTS), "currency": "usd", "payment_method": "pm_card_visa", "confirm": True,
         "automatic_payment_methods": {"enabled": True, "allow_redirects": "never"},
         "description": f"Test-mode stand-in for the customer's payment ({ref})",
         "metadata": {"app": "refund-desk", "ref": str(ref), "channel": channel}},

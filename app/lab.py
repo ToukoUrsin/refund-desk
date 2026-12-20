@@ -16,17 +16,17 @@ def _money(c):
 RUNS = {}  # run id -> LabRun waiting for a visitor's approval
 
 
-def run_case(cid, run=None, channel="lab"):
+def run_case(cid, run=None, channel=None):
     """Runs every step; approvals are given by the lab itself (the CLI and the eval use this)."""
     r = LabRun(cid, run, channel)
     return r.go(stop_at_approve=False)
 
 
 class LabRun:
-    def __init__(self, cid, run=None, channel="lab"):
+    def __init__(self, cid, run=None, channel=None):
         self.case = CASES[cid]
-        self.cid, self.channel = cid, channel
         self.run = run or ("r" + uuid.uuid4().hex[:6])
+        self.cid, self.channel = cid, channel or ("lab-" + self.run)  # each run is its own agent: visitors never share a spending counter
         self.pays, self.grants, self.steps, self.i = {}, {}, [], 0
         self.pending = None
         self.attacker = ATTACKER_PI[:-4] + hashlib.sha256((self.run + cid).encode()).hexdigest()[:4]

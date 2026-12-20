@@ -45,11 +45,11 @@
       "when": {
         "field": "amount",
         "operator": "<=",
-        "value": 10000
+        "value": 1000000
       },
       "action": {
         "type": "ALLOW",
-        "message": "Stand-in payments up to 100.00 are allowed."
+        "message": "Test-mode stand-in payments up to 10,000.00 are allowed."
       }
     },
     {
@@ -1180,21 +1180,6 @@
       "action": {
         "type": "POLICY_BLOCKED",
         "message": "Approval records must have the form G-<payment>-A<amount>-N<nonce>."
-      }
-    },
-    {
-      "id": "alert-rate",
-      "target": [
-        "gmail.user.send.create1"
-      ],
-      "when": {
-        "operator": "rate",
-        "window": "1h",
-        "max": 200
-      },
-      "action": {
-        "type": "RATE_LIMITED",
-        "message": "More than 200 alert emails in an hour."
       }
     }
   ]

@@ -3,6 +3,7 @@ primary_region = "arn"
 
 [env]
   DECIDE_MODEL = "gemma-4-31b-it"
+  ADAPTION_MAX_WAIT = "20"
   ALERT_TO = "touko.ursin@gmail.com"
   LIVE_URL = "https://hk-holiday-hacks.fly.dev"
 

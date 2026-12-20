@@ -1,10 +1,10 @@
 """Alert email on every blocked call, sent through Swytchcode's Gmail integration (gmail.user.send.create1).
 
 The wrapper in swy.py calls on_block() whenever Swytchcode blocks a call, so the model has no say in whether the owner hears about it.
-Floods: the first block of each policy on each target (a payment, a customer, a tool) is emailed at once; further blocks of the same
-policy on the same target within WINDOW seconds are collected and sent as one digest email when the window closes. So twelve fake
-attempts on one payment make one email and one digest, and a different attack still gets its own email at once. If Gmail itself is
-over its hourly alert limit (policy alert-rate), the alert waits and goes out in the next digest: nothing is dropped."""
+Floods: the first block of each policy on each target is emailed at once (the target is the payment; for the spending limits, the
+customer or the agent). Further blocks of the same policy on the same target within WINDOW seconds are collected and sent as one
+digest email when the window closes. So twelve fake attempts on one payment make one email and one digest, and a different attack
+still gets its own email at once. If an email cannot be sent, the attempt waits and goes out in the next digest: nothing is dropped."""
 import base64, collections, os, threading, time
 from email.mime.text import MIMEText
 from email.header import Header
@@ -52,8 +52,15 @@ def _send(subject, text):
     return rec
 
 
-def _target(tool, body, params):
+SCOPE = {"desk-hourly-total": "channel", "refund-rate": "channel", "per-customer-daily": "customer_ref"}
+
+
+def _target(tool, body, params, policy=None):
+    """What one alert stream covers: the agent for its hourly and rate limits, the customer for the daily limit, else the payment."""
     b, p = body or {}, params or {}
+    m = b.get("metadata") or {}
+    if policy in SCOPE and m.get(SCOPE[policy]):
+        return SCOPE[policy] + ":" + str(m[SCOPE[policy]])
     return str(b.get("payment_intent") or p.get("intent") or p.get("customer") or tool)
 
 
@@ -92,7 +99,7 @@ def _body(a, extra=""):
 
 def on_block(res, tool, body, params, ctx):
     a = _attempt(res, tool, body, params, ctx)
-    key = (a["policy"], _target(tool, body, params))
+    key = (a["policy"], _target(tool, body, params, a["policy"]))
     now = time.time()
     with _lock:
         w = _window.get(key)

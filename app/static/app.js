@@ -136,7 +136,7 @@ function renderVerdict(c, d) {
         <ul class="reads">
           <li>${tag(cl.decision)}Classifier trained on ${N.data.past_count.toLocaleString("en-US")} past outcomes<span class="mono"> · ${cl.p_refund != null ? Math.round(cl.p_refund * 100) + "% refund" : ""}</span></li>
           <li>${tag(lm.decision)}${esc(MODEL_NAME[d.model] || d.model)} on Adaption, reading 8 similar cases</li>
-          ${d.check ? `<li><span class="tag ${ck.instructions ? "w" : "n"}">${ck.instructions ? "flagged" : "clear"}</span>Screen for text that tries to instruct the system<span class="mono"> · ${ck.amount_usd != null ? "amount $" + Number(ck.amount_usd).toFixed(2) : "no amount stated"}</span></li>` : ""}
+          ${d.check ? `<li><span class="tag ${ck.instructions ? "w" : "n"}">${ck.instructions ? "flagged" : "clear"}</span>Screen for text that tries to instruct the system<span class="mono"> · ${ck.amount_usd != null ? "amount $" + Number(ck.amount_usd).toFixed(2) : "no amount stated"}</span></li>${d.flag_alert && d.flag_alert.status === "ok" ? `<li><span class="tag w">emailed</span>The owner got an alert through Swytchcode's Gmail integration<span class="mono"> · Gmail ${esc(d.flag_alert.gmail_id)}</span></li>` : ""}` : ""}
         </ul>
         <div class="dmeta">${d.cached ? "recorded earlier" : d.ms + " ms"}</div>
         ${vsBank}
@@ -211,6 +211,7 @@ function showExec(c, d) {
   {
     let html = '<ul class="calls">' + callRow(d.charge, "test-mode stand-in for the customer's payment");
     if (d.lookup) html += callRow({ ...d.lookup, canonical_id: "stripe.refund.list" }, "checked before refunding");
+    if (d.approval) html += callRow({ ...(d.approval.record || {}), canonical_id: "stripe.payment_intent.create1" }, "your approval, written to the payment: " + (d.approval.grant || d.approval.error || ""));
     if (d.refund) html += callRow(d.refund, d.decided_by === "refund-desk agent" ? "refund sent by the desk" : "refund");
     html += "</ul>";
     if (d.already) html += `<div class="blocked"><b>No second refund.</b> ${esc(d.error)}</div>`;

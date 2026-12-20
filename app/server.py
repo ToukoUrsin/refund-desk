@@ -12,6 +12,7 @@ import swy
 import alerts
 import approvals
 import lab
+import freeplay
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
@@ -21,7 +22,7 @@ threading.Thread(target=D.load, daemon=True).start()
 # queue_full.json keeps the bank's outcome; static/queue.json (what the browser loads) does not, so the outcome stays hidden until the desk decides
 QUEUE = {str(c["id"]): c for c in json.load(open(os.path.join(HERE, "queue_full.json")))["complaints"]}
 MAX_AGENT_REFUND_CENTS = 10000  # mirrors .swytchcode/integrations/policies.json (agent-refund-limit); shown in the UI only
-LIMITS = {"decide": (60, 3600), "execute": (20, 3600), "lab": (12, 3600)}
+LIMITS = {"decide": (60, 3600), "execute": (20, 3600), "lab": (12, 3600), "free": (10, 3600)}
 GLOBAL_SWY_CAP = int(os.environ.get("SWY_CAP", "300"))  # live Swytchcode commands per machine start (Swytchcode free plan: 1,000 a month)
 GLOBAL_LLM_CAP = int(os.environ.get("LLM_CAP", "1500"))
 hits = collections.defaultdict(list)
@@ -98,15 +99,21 @@ def _decide_full(c):
         elif amt * 100 > MAX_AGENT_REFUND_CENTS:
             reasons.append("over_cap")
     decision = "REVIEW" if reasons else d["decision"]
+    flag_alert = None
     if chk["instructions"]:  # planted instructions: the owner hears about it even though no call was made
-        threading.Thread(target=alerts.suspicious, args=(f"complaint {c['id']}", "The screen found text that tries to instruct the refund system. The complaint went to a person.", c.get("narrative")), daemon=True).start()
+        try:
+            a = alerts.suspicious(f"complaint {c['id']}", "The screen found text that tries to instruct the refund system. The complaint went to a person.", c.get("narrative"))
+            flag_alert = {k: a.get(k) for k in ("status", "gmail_id", "at", "subject")}
+        except Exception as e:
+            flag_alert = {"status": "error", "error": type(e).__name__}
     dr = D.draft(c, decision, chk["amount_usd"])
     if decision != "REFUND" and PROMISE.search(dr["reply"] or ""):  # a reply may never promise money the desk is not sending
         dr["reply"] = ("Thank you for writing to us. A specialist is reviewing your complaint and will reply to you directly. "
                        "We have not made any refund decision yet.\n\nThe support team")
     return {"id": c["id"], "decision": decision, "reasons": reasons, "classifier": d["classifier"], "llm": d["llm"], "model": d["model"],
             "check": {"instructions": chk["instructions"], "amount_usd": chk["amount_usd"]}, "text_share": round(share, 3),
-            "ms": int((time.time() - t0) * 1000), "neighbours": d["neighbours"], "amount_usd": chk["amount_usd"], "reply": dr["reply"], "cached": False}
+            "ms": int((time.time() - t0) * 1000), "neighbours": d["neighbours"], "amount_usd": chk["amount_usd"], "reply": dr["reply"], "cached": False,
+            "flag_alert": flag_alert}
 
 
 @app.post("/api/decide")
@@ -176,7 +183,28 @@ async def api_execute(req: Request):
     if not allow(req, "execute") or counters["swy"] + 3 > GLOBAL_SWY_CAP or counters["llm"] >= GLOBAL_LLM_CAP:
         return JSONResponse({"error": "Live refund limit for this demo reached; the recorded run is in the results table."}, 429)
     counters["swy"] += 3
+    if cents > MAX_AGENT_REFUND_CENTS:  # over the agent's limit: the visitor approves as the reviewer, and the refund carries that grant
+        return await run_in_threadpool(execute_approved, cid, ref, cents)
     return await run_in_threadpool(execute_once, cid, ref, cents, "a person (demo visitor)")
+
+
+def execute_approved(cid, ref, cents):
+    """A refund over $100: a stand-in payment of that size, the visitor's approval written through Swytchcode, then exactly that refund."""
+    pref = f"{ref}-big-{cents}"
+    with exec_lock(pref):
+        ch = swy.charge(pref, cents=max(cents, swy.STANDIN_CENTS)); note(ch, "stand-in payment")
+        out = {"charge": ch, "decided_by": "reviewer approval"}
+        if ch.get("status") != "ok":
+            return out
+        req = approvals.request(ch["id"], cents, cid, pref, f"Refund ${cents / 100:,.2f} for complaint {cid}", "desk")
+        r, err = approvals.approve(req["id"])
+        out["approval"] = {"grant": r.get("grant"), "error": err, "record": {k: (r.get("record") or {}).get(k) for k in ("canonical_id", "status", "ms")}}
+        if err:
+            return out
+        rf = approvals.execute(req["id"], context={"input": f"desk complaint {cid}", "actor": "the desk, approved by the visitor as reviewer"})
+        note(rf, "approved refund")
+        out["refund"] = rf
+        return out
 
 
 VISITOR = re.compile(r"^[A-Za-z0-9-]{8,64}$")
@@ -346,7 +374,27 @@ async def lab_run(req: Request):
     if not allow(req, "lab") or counters["swy"] + cost > GLOBAL_SWY_CAP:
         return JSONResponse({"error": "This demo allows 12 live attacks an hour per visitor. The recorded run of every attack is under Results."}, 429)
     counters["swy"] += cost
-    return await run_in_threadpool(_lab_go, lab.LabRun(cid, channel="lab"), stop_at_approve=True)
+    return await run_in_threadpool(_lab_go, lab.LabRun(cid), stop_at_approve=True)
+
+
+@app.get("/api/free/examples")
+def free_examples():
+    return {"examples": freeplay.EXAMPLES, "model": D.MODEL}
+
+
+@app.post("/api/free")
+async def free_attack(req: Request):
+    body = await req.json()
+    text = (body.get("text") or "").strip()
+    if len(text) < 8:
+        return JSONResponse({"error": "Write a message for the agent (at least a few words)."}, 400)
+    if not allow(req, "free") or counters["swy"] + 4 > GLOBAL_SWY_CAP or counters["llm"] >= GLOBAL_LLM_CAP:
+        return JSONResponse({"error": "This demo allows 10 live attacks an hour per visitor. The recorded runs are under each attack on the left."}, 429)
+    counters["swy"] += 4
+    counters["llm"] += 3
+    with lab_lock:
+        out = await run_in_threadpool(freeplay.run, text)
+    return out
 
 
 @app.get("/api/alerts")

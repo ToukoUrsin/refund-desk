@@ -79,3 +79,14 @@ table.suite td a:hover { text-decoration: underline; }
   .approve-card dl { grid-template-columns: 1fr; gap: 2px; }
   .approve-card dt { margin-top: 6px; }
 }
+
+.lede-s { color: var(--ink-2); max-width: 70ch; margin: 0 0 16px; font-size: 15.5px; }
+#free-text { width: 100%; font: 400 16px/1.5 var(--sans); background: #fff; color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 12px; padding: 12px 14px; resize: vertical; }
+#free-text:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.chips .ex { all: unset; cursor: pointer; font-size: 13px; color: var(--ink-2); border: 1px solid var(--rule-strong); border-radius: 999px; padding: 6px 12px; background: var(--panel); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chips .ex:hover { border-color: var(--ink); color: var(--ink); }
+.chips .ex:focus-visible { outline: 2px solid var(--ink); }
+.quote.reply { margin-top: 18px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.mark { white-space: nowrap; }

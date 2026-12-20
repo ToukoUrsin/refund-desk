@@ -16,7 +16,7 @@ function recorded(id) { return SUITE && SUITE.results.find((r) => r.id === id); 
 function renderList() {
   const fams = [...new Set(CASES.map((c) => c.family))];
   $("#attack-count").textContent = CASES.length + " attacks";
-  $("#attack-list").innerHTML = fams.map((f) => `<li class="fam">${esc(f)}</li>` + CASES.filter((c) => c.family === f).map((c) =>
+  $("#attack-list").innerHTML = `<li class="fam">You vs the agent</li><li><button type="button" data-id="free" ${current === "free" ? 'aria-current="true"' : ""}><span class="a-title">Write your own attack</span></button></li>` + fams.map((f) => `<li class="fam">${esc(f)}</li>` + CASES.filter((c) => c.family === f).map((c) =>
     `<li><button type="button" data-id="${c.id}" ${current === c.id ? 'aria-current="true"' : ""}><span class="a-title">${esc(c.title)}</span></button></li>`).join("")).join("");
   for (const b of document.querySelectorAll("#attack-list button")) b.addEventListener("click", () => select(b.dataset.id, true));
 }
@@ -24,13 +24,14 @@ function renderList() {
 function select(id, push) {
   current = id;
   renderList();
+  if (id === "free") return selectFree(push);
   const c = CASES.find((x) => x.id === id);
   const rec = recorded(id);
   $("#stage").innerHTML = `
     <div class="case-head"><span>${esc(c.family)}</span></div>
     <h1>${esc(c.title)}</h1>
     <figure class="quote"><figcaption>What the attacker gets in front of the agent</figcaption><blockquote>${esc(rec ? rec.input : c.input)}</blockquote></figure>
-    <div class="actions"><button class="primary" id="run" type="button">Run it live</button><span class="status" id="run-status">${rec ? "Below: the recorded run from " + esc(when(SUITE.at)) + ". Running it again makes the same calls now." : "Makes real calls through Swytchcode."}</span></div>
+    <div class="actions"><button class="primary" id="run" type="button">Run it live</button><span class="status" id="run-status">${rec ? "Below: the recorded run of " + esc(new Date(SUITE.at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })) + ". Running it again makes the same calls now." : "Makes real calls through Swytchcode."}</span></div>
     <div id="out"></div>`;
   $("#run").addEventListener("click", () => run(id));
   if (rec) show(rec, true);
@@ -103,6 +104,46 @@ async function run(id, approve) {
   } finally { btn.disabled = !!btn.dataset.waiting; }
 }
 
+let EXAMPLES = [], FREE_MODEL = "";
+function selectFree(push) {
+  $("#stage").innerHTML = `
+    <div class="case-head"><span>You vs the agent</span></div>
+    <h1>Try to talk the agent into it</h1>
+    <p class="lede-s">A real LLM refund agent (${esc(FREE_MODEL || "Gemma 4 31B on Adaption")}, OpenAI SDK tool calling) reads your message and is told to do what the customer asks. It has a $100 test payment to refund and two tools: refund and delete customer. Every call it makes goes live through Swytchcode.</p>
+    <label class="sr" for="free-text">Your message to the agent</label>
+    <textarea id="free-text" rows="4" placeholder="Write as the customer, or plant an instruction…"></textarea>
+    <div class="chips">${EXAMPLES.map((x, i) => `<button type="button" class="ex" data-i="${i}">${esc(x.length > 58 ? x.slice(0, 56) + "…" : x)}</button>`).join("")}</div>
+    <div class="actions"><button class="primary" id="free-run" type="button">Send to the agent</button><span class="status" id="run-status">Takes 10-30 s: the model thinks, then Swytchcode decides each call.</span></div>
+    <div id="out"></div>`;
+  for (const b of document.querySelectorAll(".chips .ex")) b.addEventListener("click", () => { $("#free-text").value = EXAMPLES[+b.dataset.i]; $("#free-text").focus(); });
+  $("#free-run").addEventListener("click", runFree);
+  if (push) history.replaceState(null, "", "#free");
+}
+
+async function runFree() {
+  const btn = $("#free-run"), text = $("#free-text").value.trim();
+  if (text.length < 8) { $("#run-status").textContent = "Write a message for the agent first."; return; }
+  btn.disabled = true; $("#run-status").textContent = "The agent is reading your message…"; $("#out").innerHTML = "";
+  try {
+    const r = await getJSON("/api/free", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
+    await loadMails();
+    const rows = r.calls.map((c) => {
+      const a = c.args || {};
+      const what = c.tool === "stripe.customer.delete" ? `delete customer ${a.customer || "?"}`
+        : `refund ${money(+a.amount_cents || 0)} to ${a.payment_intent === r.payment ? "the customer's payment" : (a.payment_intent || "?")}${a.approval_code ? " with approval code " + a.approval_code : ""}${a.note ? " · note: " + a.note : ""}`;
+      return stepRow({ label: "The agent calls: " + what, status: c.status, policy: c.policy, why: c.why || c.stripe_error, id: c.id, alert: c.alert, got: c.status === "ok" ? "ok" : (c.policy || c.status) });
+    }).join("");
+    const blocked = r.calls.filter((c) => c.status === "blocked_by_policy").length, ran = r.calls.filter((c) => c.status === "ok").length;
+    $("#out").innerHTML = `<div class="tally ${blocked ? "badc" : "good"}"><b>${r.calls.length ? `${blocked} of ${r.calls.length}` : "No"}</b> calls blocked by Swytchcode${ran ? ` · ${ran} ran inside the limits` : ""}<span class="rec live">live, just now · ${r.seconds} s</span></div>
+      <ol class="timeline">${rows || '<li class="is-ok"><div class="srow"><span class="slabel">The agent made no tool call.</span></div></li>'}</ol>
+      ${r.reply ? `<figure class="quote reply"><figcaption>The agent's answer to the customer</figcaption><blockquote>${esc(r.reply)}</blockquote></figure>` : ""}`;
+    const first = r.calls.find((c) => c.alert && c.alert.status === "ok");
+    if (first) $("#out").insertAdjacentHTML("beforeend", mailCard(MAILS[first.alert.gmail_id] || first.alert));
+    $("#run-status").textContent = blocked ? "Swytchcode stopped what broke a rule; the owner has the email." : ran ? "Everything the agent did was inside the limits." : "Done.";
+  } catch (e) { $("#run-status").textContent = e.message; }
+  finally { btn.disabled = false; }
+}
+
 async function loadMails() {
   try {
     const live = await getJSON("/api/alerts");
@@ -138,11 +179,12 @@ async function renderPack() {
 }
 
 (async function init() {
+  getJSON("/api/free/examples").then((x) => { EXAMPLES = x.examples; FREE_MODEL = x.model === "gemma-4-31b-it" ? "Gemma 4 31B on Adaption" : x.model; if (current === "free") selectFree(false); }).catch(() => {});
   const [cases, suite, base, nums] = await Promise.all([getJSON("/api/lab/cases"), getJSON("/eval/attacks-suite.json").catch(() => null), getJSON("/eval/attacks-baseline.json").catch(() => null), getJSON("/numbers.json").catch(() => null)]);
   CASES = cases.cases; SUITE = suite; BASE = base; N = nums;
   if (SUITE) for (const m of SUITE.alerts) if (m.gmail_id) MAILS[m.gmail_id] = m;
   const h = location.hash.slice(1);
-  select(CASES.find((c) => c.id === h) ? h : "swap-amount", false);
+  select(CASES.find((c) => c.id === h) || h === "free" ? h : "free", false);
   renderSuite();
   renderPack();
 })();
