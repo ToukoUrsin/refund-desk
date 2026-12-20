@@ -95,3 +95,5 @@ table.suite td a:hover { text-decoration: underline; }
 .approve-card.inline { margin: 4px 0 0; padding: 14px 16px; }
 .approve-card.inline h3 { font-size: 16px; }
 .timeline li.is-wait::before { background: #B8860B; }
+.mail-list details summary { cursor: pointer; }
+.mail-list pre { white-space: pre-wrap; font: 400 12.5px/1.5 var(--mono); background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; margin: 8px 0 0; overflow-wrap: anywhere; }

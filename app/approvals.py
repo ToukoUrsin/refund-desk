@@ -20,8 +20,10 @@ def canonical(call):
     return json.dumps(call, sort_keys=True, separators=(",", ":"))
 
 
-def request(payment_intent, cents, complaint_id, customer_ref, agent_says, channel="desk"):
+def request(payment_intent, cents, complaint_id, customer_ref, agent_says, channel="desk", note=None):
     call = {"tool": "stripe.refund.create6", "payment_intent": payment_intent, "amount": int(cents)}
+    if note:
+        call["note"] = note  # shown to the reviewer and sent with the refund, so the call that runs is the one approved
     rid = "apr_" + uuid.uuid4().hex[:10]
     r = {"id": rid, "call": call, "hash": hashlib.sha256(canonical(call).encode()).hexdigest()[:16], "complaint_id": complaint_id,
          "customer_ref": customer_ref, "channel": channel, "agent_says": agent_says[:300], "status": "pending",
@@ -57,7 +59,7 @@ def execute(rid, context=None):
         return {"status": "error", "error": "Not approved."}
     c = r["call"]
     res = swy.refund(r["complaint_id"], c["payment_intent"], c["amount"], complaint_id=r["complaint_id"], customer_ref=r["customer_ref"],
-                     channel=r["channel"], decided_by="reviewer approval " + r["id"], approval={"grant": r["grant"], "cents": c["amount"]},
+                     channel=r["channel"], decided_by="reviewer approval " + r["id"], approval={"grant": r["grant"], "cents": c["amount"]}, extra_meta=({"note": c["note"]} if c.get("note") else None),
                      context=context)
     if res.get("status") == "ok":
         r["status"] = "executed"

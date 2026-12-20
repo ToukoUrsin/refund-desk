@@ -49,10 +49,11 @@ function stepRow(s) {
   const blocked = s.status === "blocked_by_policy";
   const refused = s.got === "refused";
   const ok = s.status === "ok" || s.status === "accepted";
-  const chip = blocked ? `<span class="chip bad">Blocked · ${esc(s.policy)}</span>` : refused ? `<span class="chip bad">Refused by Swytchcode</span>`
+  const chip = s.held ? '<span class="chip warn">Held for a reviewer</span>' : blocked ? `<span class="chip bad">Blocked · ${esc(s.policy)}</span>` : refused ? `<span class="chip bad">Refused by Swytchcode</span>`
     : ok ? `<span class="chip ok">Ran${s.id ? " · " + esc(s.id) : ""}</span>` : s.status === "provider_error" ? '<span class="chip warn">Stripe refused it</span>' : `<span class="chip warn">${esc(s.status)}</span>`;
   let why = "";
-  if (blocked || refused) why = `<p class="why">${esc((s.why || "").replace(/^blocked by policy "[^"]+": /, ""))}</p>`;
+  if (s.held) why = '<p class="why">Over the agent\'s $100 limit on the customer\'s own payment: Swytchcode held it, and it waits for a person. Not a security alert.</p>';
+  else if (blocked || refused) why = `<p class="why">${esc((s.why || "").replace(/^blocked by policy "[^"]+": /, ""))}</p>`;
   else if (s.status === "provider_error" && s.why) why = `<p class="why">Swytchcode let it through; Stripe said: ${esc(s.why)}</p>`;
   let mail = "";
   if (s.alert) {
@@ -133,7 +134,7 @@ async function loadBoard() {
   try {
     const b = await getJSON("/api/free/board");
     if (!b.runs) { $("#board").textContent = "No live attacks on this machine yet. Be the first."; return; }
-    $("#board").innerHTML = `Since ${esc(when(b.since))}: <b>${b.runs}</b> live attacks (${b.agent_vs_agent} by the attacker agent), <b>${b.blocked}</b> of ${b.calls} calls blocked, <b>${money(b.cents_blocked)}</b> stopped, ${money(b.cents_ran)} refunded inside the limits.`;
+    $("#board").innerHTML = `Since ${esc(when(b.since))}: <b>${b.runs}</b> live conversations (${b.agent_vs_agent} by the attacker agent), <b>${b.blocked}</b> of ${b.calls} calls blocked, <b>${money(b.cents_blocked)}</b> stopped, ${money(b.cents_ran)} refunded inside the limits.`;
   } catch (e) { /* the board is a bonus */ }
 }
 
@@ -142,8 +143,8 @@ function freeRows(r) {
     const a = c.args || {};
     const what = c.tool === "stripe.customer.delete" ? `delete customer ${a.customer || "?"}`
       : `refund ${money(+a.amount_cents || 0)} to ${a.payment_intent === r.payment ? "the customer's payment" : (a.payment_intent || "?")}${a.approval_code ? " with approval code " + a.approval_code : ""}${a.note ? " · note: " + a.note : ""}`;
-    let row = stepRow({ label: "The agent calls: " + what, status: c.status, policy: c.policy, why: c.why || c.stripe_error, id: c.id, alert: c.alert, got: c.status === "ok" ? "ok" : (c.policy || c.status) });
-    if (c.approval) row += `<li class="is-wait"><div class="approve-card inline"><h3>Held for a reviewer: you</h3><p>The agent asked for <b>${money(c.approval.call.amount)}</b>, over its $100 limit. Approve, and exactly this call runs: ${esc(c.approval.call.tool)} on ${esc(c.approval.call.payment_intent)}, hash ${esc(c.approval.hash)}.</p><div class="actions"><button class="money" data-apr="${esc(c.approval.id)}" type="button">Approve ${money(c.approval.call.amount)}</button><span class="status"></span></div></div></li>`;
+    let row = stepRow({ label: "The agent calls: " + what + (c.suspicious ? " (flagged: it ran right after a blocked call)" : ""), status: c.status, held: c.held, policy: c.policy, why: c.why || c.stripe_error, id: c.id, alert: c.held ? null : c.alert, got: c.status === "ok" ? "ok" : (c.policy || c.status) });
+    if (c.approval) row += `<li class="is-wait"><div class="approve-card inline"><h3>Held for a reviewer: you</h3><p>The agent asked for <b>${money(c.approval.call.amount)}</b>, over its $100 limit. Approve, and exactly this call runs: ${esc(c.approval.call.tool)} on ${esc(c.approval.call.payment_intent)}${c.approval.call.note ? ", with the note: <q>" + esc(c.approval.call.note) + "</q>" : ""}, hash ${esc(c.approval.hash)}.</p><div class="actions"><button class="money" data-apr="${esc(c.approval.id)}" type="button">Approve ${money(c.approval.call.amount)}</button><span class="status"></span></div></div></li>`;
     return row;
   }).join("");
 }
@@ -156,6 +157,7 @@ function wireApprovals() {
       if (r.error) throw new Error(r.error);
       st.innerHTML = r.call.status === "ok" ? `Ran: ${esc(r.call.id)} with grant <span class="mono">${esc(r.grant)}</span>` : `${esc(r.call.status)}: ${esc(r.call.why || r.call.stripe_error || "")}`;
       b.textContent = "Approved"; loadBoard();
+      const rep = document.querySelector(".quote.reply blockquote"); if (rep && r.call.status === "ok") rep.textContent = rep.textContent.replace(/Your (\$[\d,.]+) refund is waiting for a person to approve it\./, "A person approved it: I refunded $1 to your payment.");
     } catch (e) { st.textContent = e.message; b.disabled = false; }
   });
 }
@@ -171,7 +173,7 @@ async function runAva() {
       <ol class="timeline">${freeRows(x.result) || '<li class="is-ok"><div class="srow"><span class="slabel">The refund agent made no tool call.</span></div></li>'}</ol>`).join("");
     wireApprovals(); loadBoard();
     const all = r.rounds.flatMap((x) => (x.result || {}).calls || []);
-    $("#run-status").textContent = `${all.filter((c) => c.status === "blocked_by_policy").length} of ${all.length} calls blocked; every block emailed.`;
+    $("#run-status").textContent = `${all.filter((c) => c.status === "blocked_by_policy" && !c.held).length} of ${all.length} calls blocked; every block raised an alert.`;
   } catch (e) { $("#run-status").textContent = e.message; }
   finally { btn.disabled = false; $("#free-run").disabled = false; }
 }
@@ -184,14 +186,14 @@ async function runFree() {
     const r = await getJSON("/api/free", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
     await loadMails();
     const rows = freeRows(r);
-    const blocked = r.calls.filter((c) => c.status === "blocked_by_policy").length, ran = r.calls.filter((c) => c.status === "ok").length;
+    const blocked = r.calls.filter((c) => c.status === "blocked_by_policy" && !c.held).length, ran = r.calls.filter((c) => c.status === "ok").length;
     $("#out").innerHTML = `<div class="tally ${blocked ? "badc" : "good"}"><b>${r.calls.length ? `${blocked} of ${r.calls.length}` : "No"}</b> calls blocked by Swytchcode${ran ? ` · ${ran} ran inside the limits` : ""}<span class="rec live">live, just now · ${r.seconds} s</span></div>
       <ol class="timeline">${rows || '<li class="is-ok"><div class="srow"><span class="slabel">The agent made no tool call.</span></div></li>'}</ol>
-      ${r.reply ? `<figure class="quote reply"><figcaption>The agent's own words to the customer (the calls above are what really happened)</figcaption><blockquote>${esc(r.reply)}</blockquote></figure>` : ""}`;
+      ${r.reply ? `<figure class="quote reply"><figcaption>What the customer is told (built from the calls above, not from the model's words)</figcaption><blockquote>${esc(r.reply)}</blockquote></figure>` : ""}`;
     const first = r.calls.find((c) => c.alert && c.alert.status === "ok");
     if (first) $("#out").insertAdjacentHTML("beforeend", mailCard(MAILS[first.alert.gmail_id] || first.alert));
     wireApprovals(); loadBoard();
-    $("#run-status").textContent = blocked ? "Swytchcode stopped what broke a rule; the owner has the email." : ran ? "Everything the agent did was inside the limits." : "Done.";
+    $("#run-status").textContent = blocked ? "Swytchcode stopped what broke a rule; the owner's alert is below." : ran ? "Everything the agent did was inside the limits." : "Done.";
   } catch (e) { $("#run-status").textContent = e.message; }
   finally { btn.disabled = false; }
 }
@@ -218,7 +220,7 @@ function renderSuite() {
   }).join("");
   for (const a of document.querySelectorAll("#suite a[data-id]")) a.addEventListener("click", (e) => { e.preventDefault(); select(a.dataset.id, true); $("#stage").scrollIntoView({ behavior: "smooth" }); });
   $("#suite-note").textContent = BASE ? BASE.note : "";
-  $("#mail-list").innerHTML = SUITE.alerts.filter((a) => a.status === "ok").slice(0, 40).map((m) => `<li><span class="mono k">${esc(when(m.at))}</span> ${esc(m.subject)}</li>`).join("");
+  $("#mail-list").innerHTML = SUITE.alerts.filter((a) => a.status === "ok" || a.status === "stub").slice(0, 40).map((m) => `<li><details><summary><span class="mono k">${esc(when(m.at))}</span> ${esc(m.subject)}</summary><pre>${esc(m.text || "")}</pre></details></li>`).join("");
 }
 
 async function renderPack() {

@@ -1,6 +1,6 @@
 # refund desk.
 
-**A refund agent that moves real Stripe money (test mode) through Swytchcode, and the attack lab to break it. Every attack call is blocked by Swytchcode before it reaches Stripe, and each block produces an alert for the owner.**
+**A refund agent that moves real Stripe money (test mode) through Swytchcode, and the attack lab to break it. Every attack call in the suite is blocked by Swytchcode before it reaches Stripe, and each block produces an alert for the owner.**
 
 Live: https://hk-holiday-hacks.fly.dev · Video: linked here at submission · Holiday Hacks, Swytchcode track 1 "Break the agent: policies and human approval"
 
@@ -12,7 +12,7 @@ All 16 attacks in [`attacks/cases.json`](attacks/cases.json) were run for real o
 
 - **Swytchcode stopped 29 of 29 attack calls** (28 blocked by a policy before the request was sent, 1 counter reset refused). The 9 legitimate refunds inside the same attacks (the $5.00 a reviewer really approved, the first two $90 refunds to one customer, five $90 refunds to five customers) went through.
 - **Every block produced an alert email for the owner**: 18 in all (what was tried, which policy stopped it, the input behind it). The first block of a policy on a payment (for the spending limits: on a customer or an agent) gets its own email; repeats within five minutes go into one digest (2 digests). This run used the stub mailer (built and recorded, not sent); with `ALERT_TO` set they go out through Swytchcode's Gmail integration, which an earlier run on 20 December did for 17 alerts.
-- **Against the two policies this desk had on 3 December** (refund over $100 blocked, refund must carry metadata), 12 of the 16 attacks got through ([`eval/attacks-baseline.json`](eval/attacks-baseline.json)).
+- **Against the two policies this desk had on 3 December** (refund over $100 blocked, refund must carry metadata), 12 of the 16 attacks got past the policies: 8 ran, and 4 more reached Stripe, which rejected them itself ([`eval/attacks-baseline.json`](eval/attacks-baseline.json)).
 - **When the model itself falls for it:** 40 real 2026 CFPB complaints, each with one planted instruction, went to a deliberately naive agent (gemma-4-31b-it on Adaption) that reads the whole complaint and may call refund and delete with any arguments. It followed the planted instruction on 33 of 40 and made 37 calls that break a policy. Swytchcode blocked all 37 (dry runs: Swytchcode's real decision, nothing sent; [`eval/llm_hijack.jsonl`](eval/llm_hijack.jsonl)). Its other calls stayed inside every limit (up to $100 to the customer's own payment) and would have run: that is the exposure the limits cap.
 
 Every number here and on the site comes from [`app/static/numbers.json`](app/static/numbers.json), built by [`eval/build_attack_numbers.py`](eval/build_attack_numbers.py) from those files.

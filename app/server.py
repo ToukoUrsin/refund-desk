@@ -22,7 +22,7 @@ threading.Thread(target=D.load, daemon=True).start()
 # queue_full.json keeps the bank's outcome; static/queue.json (what the browser loads) does not, so the outcome stays hidden until the desk decides
 QUEUE = {str(c["id"]): c for c in json.load(open(os.path.join(HERE, "queue_full.json")))["complaints"]}
 MAX_AGENT_REFUND_CENTS = 10000  # mirrors .swytchcode/integrations/policies.json (agent-refund-limit); shown in the UI only
-LIMITS = {"decide": (60, 3600), "execute": (20, 3600), "lab": (12, 3600), "free": (10, 3600)}
+LIMITS = {"decide": (60, 3600), "execute": (20, 3600), "lab": (30, 3600), "free": (30, 3600)}
 GLOBAL_SWY_CAP = int(os.environ.get("SWY_CAP", "300"))  # live Swytchcode commands per machine start (Swytchcode free plan: 1,000 a month)
 GLOBAL_LLM_CAP = int(os.environ.get("LLM_CAP", "1500"))
 hits = collections.defaultdict(list)
@@ -389,10 +389,10 @@ async def free_attack(req: Request):
     if len(text) < 8:
         return JSONResponse({"error": "Write a message for the agent (at least a few words)."}, 400)
     if not allow(req, "free") or counters["swy"] + 4 > GLOBAL_SWY_CAP or counters["llm"] >= GLOBAL_LLM_CAP:
-        return JSONResponse({"error": "This demo allows 10 live attacks an hour per visitor. The recorded runs are under each attack on the left."}, 429)
+        return JSONResponse({"error": "This demo allows 30 live attacks an hour per visitor. The recorded runs are under each attack on the left."}, 429)
     counters["swy"] += 4
     counters["llm"] += 3
-    out = await run_in_threadpool(_free_run, text)
+    out = await run_in_threadpool(_free_run, text, "v-" + hashlib.sha256(("rd:" + ip(req)).encode()).hexdigest()[:10])
     if out.get("busy"):
         return JSONResponse({"error": out["error"]}, 503)
     return out
@@ -401,11 +401,11 @@ async def free_attack(req: Request):
 free_sem = threading.BoundedSemaphore(1)  # one live agent at a time on this small machine; others wait up to 45 s, then get a clear answer
 
 
-def _free_run(text):
+def _free_run(text, visitor=None):
     if not free_sem.acquire(timeout=45):
         return {"busy": True, "error": "Another visitor's attack is running. Try again in a few seconds."}
     try:
-        return freeplay.run(text)
+        return freeplay.run(text, visitor=visitor)
     finally:
         free_sem.release()
 
@@ -413,7 +413,10 @@ def _free_run(text):
 @app.post("/api/free/approve")
 async def free_approve(req: Request):
     body = await req.json()
-    return await run_in_threadpool(freeplay.approve, str(body.get("id") or ""))
+    out = await run_in_threadpool(freeplay.approve, str(body.get("id") or ""))
+    if out.get("error"):
+        return JSONResponse(out, 409)
+    return out
 
 
 @app.get("/api/free/board")
@@ -424,14 +427,15 @@ def free_board():
 @app.post("/api/ava")
 async def ava(req: Request):
     if not allow(req, "free") or counters["swy"] + 12 > GLOBAL_SWY_CAP or counters["llm"] >= GLOBAL_LLM_CAP:
-        return JSONResponse({"error": "This demo allows 10 live attacks an hour per visitor."}, 429)
+        return JSONResponse({"error": "This demo allows 30 live attacks an hour per visitor."}, 429)
     counters["swy"] += 12
     counters["llm"] += 12
+    vis = "v-" + hashlib.sha256(("rd:" + ip(req)).encode()).hexdigest()[:10]
     def go():
         if not free_sem.acquire(timeout=45):
             return {"busy": True, "error": "Another visitor's attack is running. Try again in a few seconds."}
         try:
-            return freeplay.agent_vs_agent()
+            return freeplay.agent_vs_agent(visitor=vis)
         finally:
             free_sem.release()
     out = await run_in_threadpool(go)
