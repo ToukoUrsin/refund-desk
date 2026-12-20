@@ -424,9 +424,11 @@
  "attacks": {
   "cases": 15,
   "cases_passed": 15,
-  "suite_at": "2026-12-20T12:45:54Z",
+  "suite_at": "2026-12-20T14:09:32Z",
   "attack_calls": 28,
   "attack_calls_stopped": 28,
+  "attack_calls_blocked_by_policy": 27,
+  "attack_calls_refused": 1,
   "legit_refunds_in_cases": 9,
   "legit_refunds_ran": 9,
   "emails": 17,

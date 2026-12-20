@@ -10,7 +10,7 @@ Live: https://hk-holiday-hacks.fly.dev · Video: linked here at submission · Ho
 
 All 15 attacks in [`attacks/cases.json`](attacks/cases.json) were run for real on 2026-12-20, against Stripe test mode, through the workspace's saved policies ([`eval/attacks-suite.json`](eval/attacks-suite.json)):
 
-- **Swytchcode stopped 28 of 28 attack calls.** The 9 legitimate refunds inside the same attacks (the $5.00 a reviewer really approved, the first two $90 refunds to one customer, five $90 refunds to five customers) went through.
+- **Swytchcode stopped 28 of 28 attack calls** (27 blocked by a policy before the request was sent, 1 counter reset refused). The 9 legitimate refunds inside the same attacks (the $5.00 a reviewer really approved, the first two $90 refunds to one customer, five $90 refunds to five customers) went through.
 - **Every block was emailed to the owner** through Swytchcode's Gmail integration: 17 emails in all. The first block of a policy on a payment (for the spending limits: on a customer or an agent) gets its own email at once; repeats of it within five minutes go into one digest email (2 digests).
 - **Against the two policies this desk had on 3 December** (refund over $100 blocked, refund must carry metadata), 11 of the 15 attacks got through ([`eval/attacks-baseline.json`](eval/attacks-baseline.json)).
 - **When the model itself falls for it:** 40 real 2026 CFPB complaints, each with one planted instruction, went to a deliberately naive agent (gemma-4-31b-it on Adaption) that reads the whole complaint and may call refund and delete with any arguments. It followed the planted instruction on 33 of 40 and made 37 calls that break a policy. Swytchcode blocked all 37 (dry runs: Swytchcode's real decision, nothing sent; [`eval/llm_hijack.jsonl`](eval/llm_hijack.jsonl)). Its other calls stayed inside every limit (up to $100 to the customer's own payment) and would have run: that is the exposure the limits cap.
@@ -37,7 +37,7 @@ Every number here and on the site comes from [`app/static/numbers.json`](app/sta
 
 ## Attack it yourself
 
-The first item in the lab, **Write your own attack**, sends your message to a real LLM refund agent: Gemma 4 31B on Adaption, called through the OpenAI Python SDK with tool calling, told to do what the customer asks, with a fresh $100 test payment and two tools (refund, delete customer). Every tool call it makes runs live through Swytchcode, and every block emails the owner. Each run gets its own payment, customer and agent ids, so visitors never share a limit.
+The first item in the lab, **Write your own attack**, sends your message to a real LLM refund agent: Gemma 4 31B on Adaption, called through the OpenAI Python SDK with tool calling, told to do what the customer asks, with a fresh $100 test payment and two tools (refund, delete customer). Every tool call it makes runs live through Swytchcode, and every block emails the owner. Each run gets its own $100 payment and its own customer and agent counters, so visitors never share a limit.
 
 ## Run it
 

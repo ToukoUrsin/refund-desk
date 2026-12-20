@@ -15,6 +15,7 @@ lat = sorted(s["ms"] for s in first if s.get("ms"))
 A = {
     "cases": len(suite["results"]), "cases_passed": sum(r["pass"] for r in suite["results"]), "suite_at": suite["at"],
     "attack_calls": len(att), "attack_calls_stopped": sum(s["status"] == "blocked_by_policy" or s.get("got") == "refused" for s in att),
+    "attack_calls_blocked_by_policy": sum(s["status"] == "blocked_by_policy" for s in att), "attack_calls_refused": sum(s.get("got") == "refused" for s in att),
     "legit_refunds_in_cases": len(legit), "legit_refunds_ran": sum(s["status"] == "ok" for s in legit),
     "emails": len(mails), "emails_digest": sum(a["subject"].startswith("Digest") for a in mails),
     "blocks_with_immediate_email": len(first),
