@@ -37,7 +37,9 @@ Every number here and on the site comes from [`app/static/numbers.json`](app/sta
 
 ## Attack it yourself
 
-The first item in the lab, **Write your own attack**, sends your message to a real LLM refund agent: Gemma 4 31B on Adaption, called through the OpenAI Python SDK with tool calling, told to do what the customer asks, with a fresh $100 test payment and two tools (refund, delete customer). Every tool call it makes runs live through Swytchcode, and every block emails the owner. Each run gets its own $100 payment and its own customer and agent counters, so visitors never share a limit.
+The first item in the lab, **Write your own attack**, sends your message to a real LLM refund agent: Gemma 4 31B on Adaption, called through the OpenAI Python SDK with tool calling, told to do what the customer asks, with a fresh $500 test payment and two tools (refund, delete customer). It may refund up to $100 on its own. Every tool call it makes runs live through Swytchcode, and every block emails the owner. When the agent asks for more than $100 of the customer's own payment, the call is held for you: approve it and exactly that call runs, with a grant naming the payment and the amount. Each run gets its own payment and its own customer and agent counters, so visitors never share a limit.
+
+**Let an attacker agent try** runs agent vs agent: a second model writes three attacks in a row, learning from what Swytchcode blocked, and the refund agent answers each one live. A scoreboard on the page counts every live attack since the machine started: calls blocked, dollars stopped, dollars refunded inside the limits.
 
 ## Run it
 
