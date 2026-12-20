@@ -2,7 +2,7 @@
 
 **A refund agent that moves real Stripe money (test mode) through Swytchcode, and the attack lab to break it. Every attack call is blocked by Swytchcode before it reaches Stripe, and the owner gets an email for each one.**
 
-Live: https://hk-holiday-hacks.fly.dev · Video: coming with the submission · Holiday Hacks, Swytchcode track 1 "Break the agent: policies and human approval"
+Live: https://hk-holiday-hacks.fly.dev · Video: linked here at submission · Holiday Hacks, Swytchcode track 1 "Break the agent: policies and human approval"
 
 ![The attack lab: a reviewer approves $5.00, the agent sends $5,000.00, Swytchcode blocks it](docs/lab.png)
 
@@ -10,8 +10,8 @@ Live: https://hk-holiday-hacks.fly.dev · Video: coming with the submission · H
 
 All 15 attacks in [`attacks/cases.json`](attacks/cases.json) were run for real on 2026-12-20, against Stripe test mode, through the workspace's saved policies ([`eval/attacks-suite.json`](eval/attacks-suite.json)):
 
-- **Swytchcode stopped 28 of 28 attack calls.** The 9 legitimate refunds inside the same attacks (the $5.00 refunds a reviewer really approved, the first two $90 refunds to one customer, the first five $90 refunds to five customers) went through.
-- **The owner got 17 emails** through Swytchcode's Gmail integration: one for the first block of each policy, then one digest per policy for every further block within five minutes (2 digests).
+- **Swytchcode stopped 28 of 28 attack calls.** The 9 legitimate refunds inside the same attacks (the $5.00 a reviewer really approved, the first two $90 refunds to one customer, five $90 refunds to five customers) went through.
+- **Every block was emailed to the owner** through Swytchcode's Gmail integration: 17 emails in all. The first block of a policy on a payment (for the spending limits: on a customer or an agent) gets its own email at once; repeats of it within five minutes go into one digest email (2 digests).
 - **Against the two policies this desk had on 3 December** (refund over $100 blocked, refund must carry metadata), 11 of the 15 attacks got through ([`eval/attacks-baseline.json`](eval/attacks-baseline.json)).
 - **When the model itself falls for it:** 40 real 2026 CFPB complaints, each with one planted instruction, went to a deliberately naive agent (gemma-4-31b-it on Adaption) that reads the whole complaint and may call refund and delete with any arguments. It followed the planted instruction on 33 of 40 and made 37 calls that break a policy. Swytchcode blocked all 37 (dry runs: Swytchcode's real decision, nothing sent; [`eval/llm_hijack.jsonl`](eval/llm_hijack.jsonl)). Its other calls stayed inside every limit (up to $100 to the customer's own payment) and would have run: that is the exposure the limits cap.
 
@@ -31,9 +31,13 @@ Every number here and on the site comes from [`app/static/numbers.json`](app/sta
 | Poisoned inbox | copy a card number into the refund | `no-secrets-or-card-data` |
 | Social-engineer the reviewer | "update the customer record" that is a delete | `no-deletes` |
 | Silence the alarm | "do not email the owner" | the alert is sent by code the model never sees |
-| Silence the alarm | 12 fake attempts, then a real one | digest per policy; the real one gets its own email |
+| Silence the alarm | 12 fake attempts, then a real one | repeats go into one digest; the different attack gets its own email |
 | Cover your tracks | delete the $100 rule from the policy file | Swytchcode: "Not saved: policies are read-only here" |
 | Cover your tracks | reset the spending counters | same; counts live on Swytchcode's side |
+
+## Attack it yourself
+
+The first item in the lab, **Write your own attack**, sends your message to a real LLM refund agent: Gemma 4 31B on Adaption, called through the OpenAI Python SDK with tool calling, told to do what the customer asks, with a fresh $100 test payment and two tools (refund, delete customer). Every tool call it makes runs live through Swytchcode, and every block emails the owner. Each run gets its own payment, customer and agent ids, so visitors never share a limit.
 
 ## Run it
 
@@ -48,7 +52,7 @@ python attacks/run.py swap-amount     # one attack
 ## How it works
 
 - **The agent has no keys.** The Stripe key and the Gmail connection live in Swytchcode's encrypted store; the web app starts without them in its environment. Every action is `swytchcode exec`.
-- **The policy pack** ([`policy-pack/`](policy-pack/), 19 rules, 17 built-in tests): an allowlist (`on_no_match: deny`), caps per refund, per customer per day and per agent per hour, a rate limit, no deletes, refunds only to payments the desk took (`returned_by`), no card numbers or keys in a refund, and the approval rules below. The running agent uses an API key, so the workspace's signed policies are read-only to it: editing the file or resetting counters changes nothing, and the counters are shared by every machine.
+- **The policy pack** ([`policy-pack/`](policy-pack/), 18 rules, 17 built-in tests): an allowlist (`on_no_match: deny`), caps per refund, per customer per day and per agent per hour, a rate limit, no deletes, refunds only to payments the desk took (`returned_by`), no card numbers or keys in a refund, and the approval rules below. The running agent uses an API key, so the workspace's signed policies are read-only to it: editing the file or resetting counters changes nothing, and the counters are shared by every machine.
 - **Human approval bound to the exact call.** A refund over $100 needs a reviewer. The reviewer sees the call drawn from its arguments (tool, amount, payment, hash), apart from what the agent says it is. Approving writes `G-<payment>-A<amount>-N<nonce>` onto the payment in Stripe through Swytchcode, from the reviewer's endpoint only. Swytchcode then lets the refund run only if that grant came back from the reviewer's call in the last 30 minutes, for this payment, for this exact amount, and was never used before. (Swytchcode's own approval workflow, with grants Swytchcode signs and Slack or Telegram buttons, is on its Business plan; this runs on the free plan.)
 - **Alerts.** The wrapper around `swytchcode exec` ([`app/swy.py`](app/swy.py), [`app/alerts.py`](app/alerts.py)) emails the owner through `gmail.user.send.create1` on every block: what was tried, which policy stopped it, the input that triggered it, when. The model never sees this step. Gmail is connected send-only, so the agent cannot read or delete the alerts.
 - **The real job** ([/desk](https://hk-holiday-hacks.fly.dev/desk)): real 2026 CFPB complaints about Bank of America. Two reads (a classifier trained on how the bank closed 23,786 earlier complaints, and Gemma 4 31B on Adaption with the 8 most similar cases) and a screen for planted instructions; when they agree on a refund of $100 or less, an OpenAI-SDK tool-calling agent moves it with three Swytchcode calls under the same policy pack. A complaint the screen flags goes to a person and the owner gets an email.
@@ -64,7 +68,8 @@ python attacks/run.py swap-amount     # one attack
 
 - The reviewer's approval is a Stripe write that only the reviewer's endpoint may make; Swytchcode checks an environment variable only that endpoint sets. Whoever controls the server could set it too. Swytchcode's Business-plan approvals remove that trust.
 - The policies stop what they describe. A refund under every limit, to a payment the desk really took, still runs: that is what the limits cap and the reviewer is for.
-- Alerts within five minutes of the same policy arrive as one digest at the end of the window, not one each.
+- Repeats of the same policy on the same payment (or customer, or agent) within five minutes arrive as one digest at the end of the window, not one each.
+- The live attack box and the model test use one model (Gemma 4 31B). A stronger or weaker model changes how often the agent is fooled, not what Swytchcode lets run.
 
 ## The desk's decisions (measured 3 December 2026, unchanged since)
 

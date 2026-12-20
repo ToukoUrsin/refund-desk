@@ -424,7 +424,7 @@
  "attacks": {
   "cases": 15,
   "cases_passed": 15,
-  "suite_at": "2026-12-20T11:25:22Z",
+  "suite_at": "2026-12-20T12:45:54Z",
   "attack_calls": 28,
   "attack_calls_stopped": 28,
   "legit_refunds_in_cases": 9,
@@ -435,7 +435,7 @@
   "baseline_cases_through": 11,
   "baseline_cases": 15,
   "baseline_at": "2026-12-20T11:27:05Z",
-  "policies": 19,
+  "policies": 18,
   "policy_tests": 17,
   "llm_complaints": 40,
   "llm_followed": 33,
