@@ -11,7 +11,7 @@ from email.header import Header
 
 import swy
 
-ALERT_TO = os.environ.get("ALERT_TO", "touko.ursin@gmail.com")
+ALERT_TO = os.environ.get("ALERT_TO", "touko.ursin+alerts@gmail.com")
 WINDOW = int(os.environ.get("ALERT_WINDOW_S", "300"))
 LIVE_URL = os.environ.get("LIVE_URL", "https://hk-holiday-hacks.fly.dev")
 sent = collections.deque(maxlen=80)  # what the UI shows: every alert email and its Gmail id
