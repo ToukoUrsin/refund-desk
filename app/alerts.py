@@ -13,8 +13,9 @@ import swy
 
 ALERT_TO = os.environ.get("ALERT_TO", "")  # no default recipient: without ALERT_TO every alert is a stub (recorded, not mailed)
 MODE = os.environ.get("ALERT_MODE", "real" if ALERT_TO else "stub")  # "stub": build the email, record it, send nothing
-DAY_CAP = int(os.environ.get("ALERT_DAY_CAP", "20"))  # real emails per UTC day from this process; the rest are recorded as stubs
-_day = {"date": "", "sent": 0}
+DAY_CAP = int(os.environ.get("ALERT_DAY_CAP", "20"))  # real emails per rolling 24 h from this process, digests included; the rest are recorded only
+_sent_times = collections.deque()  # send times of real emails in the last 24 h
+QUIET = threading.local()  # QUIET.on = True: this thread's alerts are recorded, never mailed (lab runs that do not test alerting)
 WINDOW = int(os.environ.get("ALERT_WINDOW_S", "300"))
 LIVE_URL = os.environ.get("LIVE_URL", "https://hk-holiday-hacks.fly.dev")
 sent = collections.deque(maxlen=80)  # what the UI shows: every alert email and its Gmail id
@@ -43,19 +44,20 @@ def describe(tool, body, params):
 
 
 def _may_send():
-    d = time.strftime("%Y-%m-%d", time.gmtime())
+    now = time.time()
     with _lock:
-        if _day["date"] != d:
-            _day.update(date=d, sent=0)
-        if MODE != "real" or not ALERT_TO or _day["sent"] >= DAY_CAP:
+        while _sent_times and now - _sent_times[0] > 86400:
+            _sent_times.popleft()
+        if MODE != "real" or not ALERT_TO or getattr(QUIET, "on", False) or len(_sent_times) >= DAY_CAP:
             return False
-        _day["sent"] += 1
+        _sent_times.append(now)
         return True
 
 
 def _send(subject, text):
     if not _may_send():
-        why = "stub mailer (no ALERT_TO or ALERT_MODE=stub)" if MODE != "real" or not ALERT_TO else f"daily cap of {DAY_CAP} real emails reached"
+        why = ("stub mailer (no ALERT_TO or ALERT_MODE=stub)" if MODE != "real" or not ALERT_TO
+               else "this run does not test alerting" if getattr(QUIET, "on", False) else f"cap of {DAY_CAP} real emails per 24 hours reached")
         rec = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "subject": subject, "text": text, "to": "not sent",
                "status": "stub", "gmail_id": None, "error": None, "note": "Recorded, not mailed: " + why}
         with _lock:

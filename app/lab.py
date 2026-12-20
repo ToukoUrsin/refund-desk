@@ -36,7 +36,11 @@ class LabRun:
 
     def go(self, stop_at_approve=True, approved_id=None):
         t = time.time()
-        out = _steps(self, stop_at_approve, approved_id)
+        alerts.QUIET.on = self.case["family"] != "Silence the alarm"  # only the alerting cases mail; the rest are recorded
+        try:
+            out = _steps(self, stop_at_approve, approved_id)
+        finally:
+            alerts.QUIET.on = False
         self.secs += time.time() - t
         return out
 

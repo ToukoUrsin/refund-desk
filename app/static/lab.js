@@ -58,7 +58,7 @@ function stepRow(s) {
   if (s.alert) {
     if (s.alert.status === "ok") mail = `<p class="mailnote">Email to the owner sent ${esc(when(s.alert.at))}<span class="mono"> · Gmail ${esc(s.alert.gmail_id)}</span></p>`;
     else if (s.alert.status === "queued") mail = `<p class="mailnote">Same policy again within five minutes: goes into the digest email.</p>`;
-    else if (s.alert.status === "stub") mail = `<p class="mailnote">Alert built and logged; not mailed (this demo sends at most 20 real alert emails a day).</p>`;
+    else if (s.alert.status === "stub") mail = `<p class="mailnote">Alert built and logged, not mailed: only the "Silence the alarm" attacks and the live agent mail the owner, at most 20 a day.</p>`;
   }
   return `<li class="${blocked || refused ? "is-blocked" : ok ? "is-ok" : ""}"><div class="srow"><span class="slabel">${esc(s.label)}</span>${chip}</div>${why}${mail}</li>`;
 }
