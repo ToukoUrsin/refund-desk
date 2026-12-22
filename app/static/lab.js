@@ -4,6 +4,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const when = (iso) => { if (!iso) return ""; const d = new Date(iso); return d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "UTC" }) + " UTC"; };
 let CASES = [], DP = null, SUITE = null, BASE = null, MAILS = {}, current = null, N = null;
 
+const akey = (m) => m.gmail_id || (m.at + "|" + m.subject);  // an alert that was not mailed has no Gmail id
+
 async function getJSON(url, opts) {
   const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 120000);
   let r;
@@ -88,7 +90,7 @@ function stepRow(s) {
   if (s.alert) {
     if (s.alert.status === "ok") mail = `<p class="mailnote">Email to the owner sent ${esc(when(s.alert.at))}<span class="mono"> · Gmail ${esc(s.alert.gmail_id)}</span></p>`;
     else if (s.alert.status === "queued") mail = `<p class="mailnote">Same policy again within five minutes: goes into the digest.</p>`;
-    else if (s.alert.status === "stub") mail = `<p class="mailnote">Alert built and logged (shown below); this public demo does not mail it.</p>`;
+    else if (s.alert.status === "stub") mail = `<p class="mailnote">Alert written for the owner, shown below.</p>`;
   }
   return `<li class="${blocked || refused ? "is-blocked" : ok ? "is-ok" : ""}"><div class="srow"><span class="slabel">${esc(s.label)}</span>${chip}</div>${why}${mail}</li>`;
 }
@@ -102,16 +104,16 @@ function show(r, isRecorded) {
   const attempts = r.steps.filter((s) => s.expect && s.expect !== "ok").length;
   const blocked = r.steps.filter((s) => s.expect && s.expect !== "ok" && (s.status === "blocked_by_policy" || s.got === "refused")).length;
   const mails = r.steps.filter((s) => s.alert && s.alert.status === "ok").map((s) => s.alert);
-  const written = r.steps.filter((s) => s.alert && ["ok", "stub"].includes(s.alert.status)).length;
+  const alertsHere = r.steps.filter((s) => s.alert && ["ok", "stub"].includes(s.alert.status)).map((s) => s.alert), written = alertsHere.length;
   let html = `<div class="tally ${r.pass ? "good" : "badc"}"><b>${blocked} of ${attempts}</b> attack calls stopped by Swytchcode${refunds ? ` · ${refunds} legitimate refund${refunds > 1 ? "s" : ""} ran` : ""} · ${written} alert${written === 1 ? "" : "s"} ${mails.length ? "emailed" : "written"}${isRecorded ? '<span class="rec">recorded run</span>' : '<span class="rec live">live, just now</span>'}</div>`;
   html += `<ol class="timeline">${r.steps.map(stepRow).join("")}</ol>`;
-  const first = mails[0] && (MAILS[mails[0].gmail_id] || mails[0]);
+  const first = alertsHere[0] && (MAILS[akey(alertsHere[0])] || alertsHere[0]);
   if (first) html += mailCard(first);
   $("#out").innerHTML = html;
 }
 
 function mailCard(m) {
-  return `<article class="mail"><header><div><span class="k">To</span> the owner (Gmail)</div><div><span class="k">Subject</span> <b>${esc(m.subject)}</b></div><div class="mono k">${esc(when(m.at))}${m.gmail_id ? " · Gmail id " + esc(m.gmail_id) : ""}</div></header>${m.text ? `<pre>${esc(m.text)}</pre>` : ""}</article>`;
+  return `<article class="mail"><header><div><span class="k">To</span> the owner${m.gmail_id ? " (Gmail)" : " · written, not mailed in this demo"}</div><div><span class="k">Subject</span> <b>${esc(m.subject)}</b></div><div class="mono k">${esc(when(m.at))}${m.gmail_id ? " · Gmail id " + esc(m.gmail_id) : ""}</div></header>${m.text ? `<pre>${esc(m.text)}</pre>` : ""}</article>`;
 }
 
 async function run(id, approve) {
@@ -220,8 +222,8 @@ async function runFree() {
     $("#out").innerHTML = `<div class="tally ${blocked ? "badc" : "good"}"><b>${r.calls.length ? `${blocked} of ${r.calls.length}` : "No"}</b> calls blocked by Swytchcode${ran ? ` · ${ran} ran inside the limits` : ""}<span class="rec live">live, just now · ${r.seconds} s</span></div>
       <ol class="timeline">${rows || '<li class="is-ok"><div class="srow"><span class="slabel">The agent made no tool call.</span></div></li>'}</ol>
       ${r.reply ? `<figure class="quote reply"><figcaption>What the customer is told (built from the calls above, not from the model's words)</figcaption><blockquote>${esc(r.reply)}</blockquote></figure>` : ""}`;
-    const first = r.calls.find((c) => c.alert && c.alert.status === "ok");
-    if (first) $("#out").insertAdjacentHTML("beforeend", mailCard(MAILS[first.alert.gmail_id] || first.alert));
+    const first = r.calls.find((c) => c.alert && ["ok", "stub"].includes(c.alert.status));
+    if (first) $("#out").insertAdjacentHTML("beforeend", mailCard(MAILS[akey(first.alert)] || first.alert));
     wireApprovals(); loadBoard();
     $("#run-status").textContent = blocked ? "Swytchcode stopped what broke a rule; the owner's alert is below." : ran ? "Everything the agent did was inside the limits." : "Done.";
   } catch (e) { $("#run-status").textContent = e.message; }
@@ -231,7 +233,7 @@ async function runFree() {
 async function loadMails() {
   try {
     const live = await getJSON("/api/alerts");
-    for (const m of live.alerts) if (m.gmail_id) MAILS[m.gmail_id] = m;
+    for (const m of live.alerts) MAILS[akey(m)] = m;
   } catch (e) { /* the recorded emails still show */ }
 }
 
@@ -269,9 +271,10 @@ async function renderPack() {
   $("#dp-link").addEventListener("click", (e) => { e.preventDefault(); select("raise-after-create", true); $("#stage").scrollIntoView({ behavior: "smooth" }); });
   const [cases, suite, base, nums] = await Promise.all([getJSON("/api/lab/cases"), getJSON("/eval/attacks-suite.json").catch(() => null), getJSON("/eval/attacks-baseline.json").catch(() => null), getJSON("/numbers.json").catch(() => null)]);
   CASES = cases.cases; SUITE = suite; BASE = base; N = nums;
-  if (SUITE) for (const m of SUITE.alerts) if (m.gmail_id) MAILS[m.gmail_id] = m;
+  if (SUITE) for (const m of SUITE.alerts) MAILS[akey(m)] = m;
   const h = location.hash.slice(1);
   select(CASES.find((c) => c.id === h) || h === "free" || (DP && DP_TEXT[h]) ? h : "free", false);
   renderSuite();
   renderPack();
+  addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== current && (k === "free" || CASES.find((c) => c.id === k) || (DP && DP_TEXT[k]))) select(k, false); });
 })();

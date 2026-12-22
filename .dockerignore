@@ -14,3 +14,4 @@ node_modules
 .venv
 *.zip
 .env
+app/static/film.mp4

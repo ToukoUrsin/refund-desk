@@ -446,7 +446,7 @@ async def ava(req: Request):
 
 @app.get("/api/alerts")
 def api_alerts():
-    return {"to": "the owner's Gmail inbox", "via": "Swytchcode gmail.user.send.create1", "window_s": alerts.WINDOW, "alerts": list(alerts.sent)}
+    return {"to": "the owner's Gmail inbox" if alerts.MODE == "real" else "nobody: this demo writes the alerts and shows them on the page", "via": "Swytchcode gmail.user.send.create1" if alerts.MODE == "real" else None, "window_s": alerts.WINDOW, "alerts": list(alerts.sent)}
 
 
 @app.get("/api/policies")
