@@ -7,7 +7,7 @@ Refund Desk runs on, and it carries its own tests: `swytchcode policy validate` 
 
 ```bash
 cp policy-pack/refund-desk.policies.json .swytchcode/integrations/policies.json
-REFUND_DESK_REVIEWER=reviewer swytchcode policy validate     # 21 tests
+REFUND_DESK_REVIEWER=reviewer REFUND_DESK_CHECKOUT=checkout swytchcode policy validate     # 21 tests
 swytchcode exec stripe.refund.list --param limit=1 --dry-run  # while signed in: saves the file to your workspace
 ```
 

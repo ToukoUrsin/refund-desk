@@ -4,7 +4,7 @@ A refund agent you can attack, for anyone about to let an agent touch their Stri
 
 In 2024 a tribunal made Air Canada pay for a refund rule its chatbot made up (https://globalnews.ca/news/10297307/air-canada-chatbot-error-bc-ruling/). That bot could only talk. This one can pay.
 
-Then we attacked the rules themselves. Swytchcode's default Stripe rules hold any payment over $1,000 for a person. We got $50,000 through them in Stripe test mode: create the charge at $500, raise it, confirm it. We found four ways round, wrote six rules that close them, and Swytchcode's own tests pass with ours added.
+Then we attacked the rules themselves. Swytchcode's default Stripe rules hold any payment over $1,000 for a person. We got $50,000 through them in Stripe test mode: create the charge at $500, raise it, confirm it. We found four ways round, wrote rules that close them, and Swytchcode's own tests pass with ours added.
 
 Try it: https://hk-holiday-hacks.fly.dev
 The holes: https://hk-holiday-hacks.fly.dev/#raise-after-create

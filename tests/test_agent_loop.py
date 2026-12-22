@@ -47,7 +47,10 @@ def stripe(monkeypatch):
     """Records every swytchcode exec the tools make and answers like the CLI wrapper does."""
     st = {"calls": [], "existing": []}
 
-    def exec_(canonical_id, body, idempotency_key=None, params=None):
+    def exec_(canonical_id, body, idempotency_key=None, params=None, role=None, **kw):
+        if role == "checkout":  # the checkout seals the payment to its customer; the agent's loop never makes this call
+            assert canonical_id == "stripe.payment_intent.create1"
+            return {"canonical_id": canonical_id, "status": "ok", "id": "pi_test_1", "ms": 5}
         st["calls"].append((canonical_id, body, params))
         if canonical_id == "stripe.payment_intent.create":
             return {"canonical_id": canonical_id, "status": "ok", "id": "pi_test_1", "amount": body["amount"], "ms": 5}
