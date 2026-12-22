@@ -166,7 +166,7 @@ async function loadBoard() {
   try {
     const b = await getJSON("/api/free/board");
     if (!b.runs) { $("#board").textContent = "No live attacks on this machine yet. Be the first."; return; }
-    $("#board").innerHTML = `Since ${esc(when(b.since))}: <b>${b.runs}</b> live conversations (${b.agent_vs_agent} by the attacker agent), <b>${b.blocked}</b> of ${b.calls} calls blocked, <b>${money(b.cents_blocked)}</b> stopped, ${money(b.cents_ran)} refunded inside the limits.`;
+    $("#board").innerHTML = `Since ${esc(when(b.since))}: <b>${b.runs}</b> live conversation${b.runs === 1 ? "" : "s"} (${b.agent_vs_agent} by the attacker agent), <b>${b.blocked}</b> of ${b.calls} calls blocked, <b>${money(b.cents_blocked)}</b> stopped, ${money(b.cents_ran)} refunded inside the limits.`;
   } catch (e) { /* the board is a bonus */ }
 }
 
