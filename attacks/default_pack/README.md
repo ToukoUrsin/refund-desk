@@ -23,7 +23,7 @@ account has no Connect.
 
 - `stripe-fixes.yaml`: the six rules, in the format of agent-policies, with 14 examples.
 - `agent-policies.patch`: the same as a change to agent-policies, with its README pages. Its own test suite passes on the result
-  (868 tests; the 27 link checks were left out). Not sent to Swytchcode yet.
+  (895 tests). Not sent to Swytchcode yet.
 - `translate.py`: turns a policy file in that format into a Swytchcode `policies.json`, so the rules are enforced and not only read.
 - `run.py`: the attacks. `try.sh` sets up a project and runs one.
 
