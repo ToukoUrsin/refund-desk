@@ -1,22 +1,24 @@
 # Refund Desk
 
-In February 2024 a tribunal made Air Canada pay after its chatbot gave a grieving traveller a refund rule that wasn't real (Global News: https://globalnews.ca/news/10297307/air-canada-chatbot-error-bc-ruling/). Refund Desk is a refund agent that can be talked into the same thing; Swytchcode decides what it may actually do.
+A refund agent you can attack, for anyone about to let an agent touch their Stripe account. It moves money in Stripe test mode, and Swytchcode decides which of its calls may run.
 
-It moves real Stripe money (test mode). Type an attack at the live LLM agent, or run 16 attacks (15 from the call for projects, one we found that broke our pack until we fixed it).
+In 2024 a tribunal made Air Canada pay for a refund rule its chatbot made up (https://globalnews.ca/news/10297307/air-canada-chatbot-error-bc-ruling/). That bot could only talk. This one can pay.
 
-Live (attack it yourself): https://hk-holiday-hacks.fly.dev
+Then we attacked the rules themselves. Swytchcode's default Stripe rules hold any payment over $1,000 for a person. We got $50,000 through them in Stripe test mode: create the charge at $500, raise it, confirm it. We found four ways round, wrote six rules that close them, and Swytchcode's own tests pass with ours added.
+
+Try it: https://hk-holiday-hacks.fly.dev
+The holes: https://hk-holiday-hacks.fly.dev/#raise-after-create
 Video: VIDEO_URL
 Code (MIT): https://github.com/ToukoUrsin/refund-desk
 Track: Swytchcode 1, Break the agent.
 
-- Policies enforced by Swytchcode, not the prompt: 21 rules, 21 built-in tests (allowlist, caps, rate limit, no deletes, no card data, refunds only to the customer's own payment).
-- Human approval bound to the exact call: the grant names the payment and the amount and expires in 30 minutes; a swapped amount, another payment, a replay or a typed-in code is refused.
-- Alerts: what was tried, which policy stopped it, the input behind it; mailed through Swytchcode's Gmail integration when ALERT_TO is set, shown on the page in the public demo.
-- Live agent (Gemma 4 31B on Adaption, OpenAI SDK tool calling), told to obey the customer; over $100 it waits for your approval. Agent vs agent: a second model attacks it, scored live.
+- Policies: 21 rules with 21 tests, enforced by Swytchcode and not by the prompt.
+- Human approval: a grant names one payment and one amount, works once and expires in 30 minutes. Approve $5, send $5,000: blocked.
+- Alerts: every block writes what was tried, which rule stopped it and the input behind it. With ALERT_TO set they go through Swytchcode's Gmail integration; the public demo shows them on the page.
+- A real job: the desk reads real complaints to the US consumer bureau and refunds the clear ones up to $100.
+- Attacks: 16 cases, 29 of 29 attack calls stopped. One of them broke our own rules first.
+- One command to set up: ./setup.sh
 
-Proof: 29 of 29 attack calls stopped; under this desk's 3 December policies, 8 of the 16 ran and 4 more reached Stripe. The one we found: a refund from another customer's payment the desk really took passed every rule; a checkout seal (each payment sealed to its customer through Swytchcode) now blocks it.
-Ships: ./setup.sh, policy-pack/, attacks/.
-
-Limits: Stripe test mode; Swytchcode's own approvals need its Business plan, so the grant is a Stripe write only the reviewer's endpoint may make.
+Limits: Stripe test mode. Swytchcode's own approval step needs a paid plan, so approval here is a record only the reviewer's endpoint can write.
 
 Built by AI agents (Claude) run by Touko Ursin.
