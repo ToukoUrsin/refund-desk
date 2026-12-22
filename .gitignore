@@ -9,3 +9,4 @@ __pycache__/
 data/out/bank.jsonl
 app/index/
 app/static/film.mp4
+eval/default-pack-try-*.json

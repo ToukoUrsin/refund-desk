@@ -144,7 +144,7 @@ function renderVerdict(c, d) {
       <div class="panel">
         <h3>Reply draft</h3>
         <p class="reply" id="reply">${esc(d.reply || "")}</p>
-        <p class="status" id="reply-note">${dec === "REFUND" ? "Sent with the refund." : "A person reads it before it goes out."}</p>
+        <p class="status" id="reply-note">${dec === "REFUND" ? "The reply that goes with the refund. This demo mails nobody." : "A person reads it before it goes out."}</p>
       </div>
       <div class="panel span2" id="exec-panel">
         <h3>Refund through Swytchcode</h3>

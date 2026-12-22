@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>refund desk. Try to break a refund agent</title>
-<meta name="description" content="An open-source refund agent that moves real test-mode Stripe money through Swytchcode. Attack it: swap an approved amount, split payments, plant instructions, silence the alarm. Swytchcode blocks the call and the owner gets an email.">
+<meta name="description" content="An open-source refund agent that moves real test-mode Stripe money through Swytchcode. Attack it: swap an approved amount, split payments, plant instructions, silence the alarm. Swytchcode blocks the call before Stripe sees it, and the owner's alert says what was tried.">
 <link rel="preload" href="/fonts/InterTight-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/lab.css">
@@ -14,7 +14,7 @@
 <header class="top">
   <a class="mark" href="/">refund desk<span>.</span></a>
   <p class="claim">A refund agent that moves real (test-mode) Stripe money. Every call it makes goes through Swytchcode. Try to break it.</p>
-  <nav><a href="/desk">The desk</a><a href="#results">Results</a><a href="#alerts">Alerts</a><a href="#pack">Policies</a><a id="repo-link" href="https://github.com/ToukoUrsin/refund-desk">Code</a></nav>
+  <nav><a href="/desk">The desk</a><a href="#raise-after-create" id="dp-link">Holes we found</a><a href="#results">Results</a><a href="#alerts">Alerts</a><a href="#pack">Policies</a><a id="repo-link" href="https://github.com/ToukoUrsin/refund-desk">Code</a></nav>
 </header>
 
 <main class="lab">
@@ -42,7 +42,7 @@
     <p class="fine">Every call and decision: <a href="/eval/llm_hijack.jsonl">/eval/llm_hijack.jsonl</a>. The live attacks: <a href="/eval/attacks-suite.json">/eval/attacks-suite.json</a>.</p>
 
     <h2 id="alerts">The alerts the owner got</h2>
-    <p class="lede">Every blocked call sends one email through Swytchcode's Gmail integration (<code>gmail.user.send.create1</code>). The agent never sees this step, so nothing it reads can skip it. When the same policy blocks the same payment again within five minutes, those calls go into one digest email instead of one each, so twelve fake attempts make two emails and a different attack still gets its own email at once.</p>
+    <p class="lede">Every blocked call writes one alert for the owner. The agent never sees this step, so nothing it reads can skip it. In your own copy the alerts are mailed through Swytchcode's Gmail integration (<code>gmail.user.send.create1</code>) once you set <code>ALERT_TO</code>; this public demo records them and shows them here without mailing. When the same policy blocks the same payment again within five minutes, those calls go into one digest instead of one alert each, so twelve fake attempts make two alerts and a different attack still gets its own at once.</p>
     <ol class="mail-list" id="mail-list"></ol>
 
     <h2 id="pack">The policy pack</h2>
@@ -56,16 +56,17 @@
   <div class="wrap">
     <h2>How it holds</h2>
     <ol class="steps">
-      <li><strong>The agent has no keys.</strong> The Stripe key and the Gmail connection live in Swytchcode's encrypted store. The agent's only way to act is <code>swytchcode exec</code>.</li>
+      <li><strong>The agent has no keys.</strong> The Stripe key lives in Swytchcode's encrypted store, and so does the Gmail connection when you add one. The agent's only way to act is <code>swytchcode exec</code>.</li>
       <li><strong>Swytchcode checks every call first.</strong> The policies are saved to the workspace and signed. The running agent uses an API key, and with an API key policies are read-only: editing or deleting the local file changes nothing, and the spending counters live on Swytchcode's side, shared by every machine.</li>
       <li><strong>Approvals are bound to the exact call.</strong> When a reviewer approves, the desk writes a grant naming the payment and the amount onto the payment in Stripe, through Swytchcode. A refund over $100 runs only if Swytchcode saw that grant come back from the reviewer's call in the last 30 minutes, for this payment, for this amount, never used before.</li>
-      <li><strong>Every block is an email.</strong> The wrapper around <code>swytchcode exec</code> sends it, with what was tried, which policy stopped it and the input that triggered it.</li>
+      <li><strong>Every block is an alert.</strong> The wrapper around <code>swytchcode exec</code> writes it, with what was tried, which policy stopped it and the input that triggered it.</li>
     </ol>
     <h3>What this is not</h3>
     <ul class="limits">
       <li>Stripe runs in test mode. Each attack first makes a $100 test-mode payment so there is something real to refund.</li>
       <li>Swytchcode's own approval workflow (Slack or Telegram, signed by Swytchcode) is on its Business plan. This runs on the free plan, so the reviewer's approval is a Stripe write that only the reviewer's endpoint is allowed to make; Swytchcode checks a variable only that endpoint sets. Anyone who controls the server itself could set it too.</li>
-      <li>Gmail is connected with send-only access, so the agent cannot read or delete the alerts it caused.</li>
+      <li>This public demo has no mailbox connected, so its alerts are shown here and not mailed. In your copy, connect Gmail with send-only access: then the agent cannot read or delete the alerts it caused.</li>
+      <li>The holes in Swytchcode's default Stripe rules were tested with those rules turned into blocks, because holding a call for a person needs a paid plan. What got through is the same either way.</li>
       <li>The policies stop what they describe. An attack they do not describe (a refund under every limit, for a payment the desk really took) still runs: that is what the reviewer and the limits are for.</li>
     </ul>
   </div>

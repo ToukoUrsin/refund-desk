@@ -34,6 +34,6 @@ cat <<'EOF'
   export SWYTCHCODE_TOKEN=swy_key_...        # the running agent uses an API key: policies are read-only for it
   export ALERT_TO=you@example.com            # where block alerts go
   export ADAPTION_API_KEY=...                # only for the complaint desk's model calls
-  python attacks/run.py                      # all 15 attacks, live; exit code 0 if every one does what it expects
+  python attacks/run.py                      # all 16 attacks, live; exit code 0 if every one does what it expects
   cd app && uvicorn server:app --port 8080   # the attack lab and the desk at http://localhost:8080
 EOF

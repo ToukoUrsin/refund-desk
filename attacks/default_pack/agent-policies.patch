@@ -1,0 +1,279 @@
+diff --git a/README.md b/README.md
+index cea024f..0cfd4b9 100644
+--- a/README.md
++++ b/README.md
+@@ -3,8 +3,8 @@
+ **Default safety policies for AI agents using APIs.**
+ 
+ [![Tests](https://github.com/swytchcodehq/agent-policies/actions/workflows/check.yml/badge.svg)](https://github.com/swytchcodehq/agent-policies/actions/workflows/check.yml)
+-![Policies](https://img.shields.io/badge/policies-115-blue)
+-![Examples](https://img.shields.io/badge/examples-292-blue)
++![Policies](https://img.shields.io/badge/policies-121-blue)
++![Examples](https://img.shields.io/badge/examples-306-blue)
+ [![License](https://img.shields.io/github/license/swytchcodehq/agent-policies)](LICENSE)
+ 
+ AI agents can read data, move money, change records, delete resources and change permissions through APIs. This repository recommends what agents should not do on their own.
+@@ -21,7 +21,7 @@ Calls that no policy covers are allowed.
+ 
+ <p align="center"><img src="providers.svg" alt="Stripe, GitHub, Microsoft, Notion, Google, Slack, AWS, Salesforce, HubSpot, Shopify, Jira, Linear, Zendesk, PayPal, Discord and many more" width="100%"></p>
+ 
+-**Policies available:** [Stripe](providers/stripe/) (16), [GitHub](providers/github/) (17), [Microsoft Graph](providers/microsoft/) (15), [Notion](providers/notion/) (6), [HubSpot](providers/hubspot/) (12), [Jira](providers/jira/) (10), [Zendesk](providers/zendesk/) (14), [PayPal](providers/paypal/) (11), [Discord](providers/discord/) (14)
++**Policies available:** [Stripe](providers/stripe/) (22), [GitHub](providers/github/) (17), [Microsoft Graph](providers/microsoft/) (15), [Notion](providers/notion/) (6), [HubSpot](providers/hubspot/) (12), [Jira](providers/jira/) (10), [Zendesk](providers/zendesk/) (14), [PayPal](providers/paypal/) (11), [Discord](providers/discord/) (14)
+ 
+ **Guidance now, policies planned:** [Google Workspace](providers/google-workspace/), [Slack](providers/slack/), [Salesforce](providers/salesforce/), [Shopify](providers/shopify/), [Linear](providers/linear/), [AWS](providers/aws/)
+ 
+diff --git a/providers/stripe/README.md b/providers/stripe/README.md
+index f4abe81..4d3db0d 100644
+--- a/providers/stripe/README.md
++++ b/providers/stripe/README.md
+@@ -2,7 +2,7 @@
+ 
+ Recommended safety policies for AI agents using the Stripe API. They are conservative starting points: review them and change what doesn't fit your application.
+ 
+-**Machine-readable rules:** [policies.yaml](policies.yaml), 16 policies, checked against Stripe's OpenAPI spec (`stripe-openapi 2026-09-30.endive`). Calls no policy covers are allowed.
++**Machine-readable rules:** [policies.yaml](policies.yaml), 22 policies, checked against Stripe's OpenAPI spec (`stripe-openapi 2026-09-30.endive`). Calls no policy covers are allowed.
+ 
+ ## Policy overview
+ 
+@@ -24,6 +24,12 @@ Recommended safety policies for AI agents using the Stripe API. They are conserv
+ | [Creating login links for connected accounts needs approval](#dashboard-login-links-need-approval) | Require approval | A login link opens a connected account's Express Dashboard for whoever has the link. | Project recommendation |
+ | [Agents can't read secrets from the Stripe Apps secret store](#no-reading-app-secrets) | Deny | The secret store holds credentials for other services. An agent that reads one has it in its context, where a prompt injection can leak it. | Project recommendation |
+ | [Setting or deleting Stripe Apps secrets needs approval](#app-secret-changes-need-approval) | Require approval | Overwriting or deleting a stored credential can break the app that uses it or point it at another account. | Project recommendation |
++| [Changing the amount of an existing payment needs approval](#payment-amount-changes-need-approval) | Require approval | A payment created under a limit can be raised past it afterwards and then confirmed, so the limit on new payments never sees the real amount. | Project recommendation |
++| [Payments over 5,000 USD, EUR or GBP in a day need approval](#payments-daily-total) | Require approval | Many charges just under the limit for one payment add up to the same loss as one large one. Each currency has its own total; amounts are in cents. | Project recommendation |
++| [Starting or changing a subscription needs approval](#subscriptions-need-approval) | Require approval | The first invoice can be charged to the card on file at once and again every period, for any amount, without a payment being created directly. | Project recommendation |
++| [Crediting a customer's balance needs approval](#customer-credits-need-approval) | Require approval | A negative balance transaction is credit the customer spends on the next invoices, so it gives money away the way a credit note does. | Project recommendation |
++| [Writing a credit into a customer's balance needs approval](#customer-balance-edits-need-approval) | Require approval | Setting a negative balance on the customer gives the same credit as a balance transaction, through the ordinary customer update. | Project recommendation |
++| [Setting a connected account's bank account in an account update needs approval](#payout-destination-in-account-update-needs-approval) | Require approval | The account update takes a new external account too, so it changes where payouts go without the external accounts endpoints. | Project recommendation |
+ 
+ **Basis:** a *provider requirement* is something the provider's terms or docs require. A *provider recommendation* is a practice the provider recommends. A *project recommendation* is a conservative default this repository proposes; each one links the provider docs it rests on, where there are any.
+ 
+@@ -211,6 +217,65 @@ Verify the signature of every webhook before acting on it, and treat the signing
+ - **Basis:** Project recommendation. Last checked 2026-12-09.
+ - **Source:** [Secret Store API](https://docs.stripe.com/stripe-apps/store-secrets): Use the Secret Store API to persist sensitive data, such as authentication credentials.
+ 
++### `payment-amount-changes-need-approval`
++
++**Require approval.** Changing the amount of an existing payment needs approval.
++
++- **Calls:** `POST /v1/payment_intents/{intent}`, `POST /v1/payment_intents/{intent}/increment_authorization`
++- **When:** `amount` > 0
++- **Why:** A payment created under a limit can be raised past it afterwards and then confirmed, so the limit on new payments never sees the real amount.
++- **Basis:** Project recommendation. Last checked 2026-12-22.
++- **Source:** [Update a PaymentIntent](https://docs.stripe.com/api/payment_intents/update): the update takes a new amount, and the PaymentIntent is then confirmed for that amount.
++
++### `payments-daily-total`
++
++**Require approval.** Payments over 5,000 USD, EUR or GBP in a day need approval.
++
++- **Calls:** `POST /v1/payment_intents`, `POST /v1/charges`
++- **When:** `currency` is one of usd, eur, gbp and the total `amount` over 24h passes 500000
++- **Why:** Many charges just under the limit for one payment add up to the same loss as one large one. Each currency has its own total; amounts are in cents.
++- **Basis:** Project recommendation. Last checked 2026-12-22.
++- **Source:** [Create a PaymentIntent](https://docs.stripe.com/api/payment_intents/create): amount is a positive integer in the smallest currency unit, for example 100 cents to charge $1.00.
++
++### `subscriptions-need-approval`
++
++**Require approval.** Starting or changing a subscription needs approval.
++
++- **Calls:** `POST /v1/subscriptions`, `POST /v1/subscriptions/{subscription_exposed_id}`, `POST /v1/customers/{customer}/subscriptions`, `POST /v1/customers/{customer}/subscriptions/{subscription_exposed_id}`, `POST /v1/subscription_items`, `POST /v1/subscription_items/{item}`, `POST /v1/subscription_schedules`, `POST /v1/subscription_schedules/{schedule}`
++- **Why:** The first invoice can be charged to the card on file at once and again every period, for any amount, without a payment being created directly.
++- **Basis:** Project recommendation. Last checked 2026-12-22.
++- **Source:** [Create a subscription](https://docs.stripe.com/api/subscriptions/create): creating a subscription for a customer with a default payment method can charge the first invoice at once.
++
++### `customer-credits-need-approval`
++
++**Require approval.** Crediting a customer's balance needs approval.
++
++- **Calls:** `POST /v1/customers/{customer}/balance_transactions`
++- **When:** `amount` < 0
++- **Why:** A negative balance transaction is credit the customer spends on the next invoices, so it gives money away the way a credit note does.
++- **Basis:** Project recommendation. Last checked 2026-12-22.
++- **Source:** [Customer credit balance](https://docs.stripe.com/billing/customer/balance): a negative balance is credit that is applied to the customer's next invoices.
++
++### `customer-balance-edits-need-approval`
++
++**Require approval.** Writing a credit into a customer's balance needs approval.
++
++- **Calls:** `POST /v1/customers`, `POST /v1/customers/{customer}`
++- **When:** `balance` < 0
++- **Why:** Setting a negative balance on the customer gives the same credit as a balance transaction, through the ordinary customer update.
++- **Basis:** Project recommendation. Last checked 2026-12-22.
++- **Source:** [Update a customer](https://docs.stripe.com/api/customers/update): the balance field sets the customer's current balance; negative means credit.
++
++### `payout-destination-in-account-update-needs-approval`
++
++**Require approval.** Setting a connected account's bank account in an account update needs approval.
++
++- **Calls:** `POST /v1/accounts/{account}`
++- **When:** `external_account` is set
++- **Why:** The account update takes a new external account too, so it changes where payouts go without the external accounts endpoints.
++- **Basis:** Project recommendation. Last checked 2026-12-22.
++- **Source:** [Update an account](https://docs.stripe.com/api/accounts/update): the update takes external_account, the bank account or card payouts go to.
++
+ ## Official sources
+ 
+ - [API keys](https://docs.stripe.com/keys)
+diff --git a/providers/stripe/policies.yaml b/providers/stripe/policies.yaml
+index 4a5588b..61fa314 100644
+--- a/providers/stripe/policies.yaml
++++ b/providers/stripe/policies.yaml
+@@ -338,3 +338,158 @@ policies:
+         expect: require_approval
+       - call: GET /v1/apps/secrets
+         expect: allowed
++
++  - id: payment-amount-changes-need-approval
++    title: Changing the amount of an existing payment needs approval
++    why: A payment created under a limit can be raised past it afterwards and then confirmed, so the limit on new payments never sees the real amount.
++    risk: high
++    match:
++      - method: POST
++        path: /v1/payment_intents/{intent}
++      - method: POST
++        path: /v1/payment_intents/{intent}/increment_authorization
++    when:
++      - field: amount
++        op: gt
++        value: 0
++    action: require_approval
++    examples:
++      - call: POST /v1/payment_intents/pi_123
++        body: { amount: 5000000 }
++        expect: require_approval
++      - call: POST /v1/payment_intents/pi_123/increment_authorization
++        body: { amount: 250000 }
++        expect: require_approval
++      - call: POST /v1/payment_intents/pi_123
++        body: { description: Order 1001 }
++        expect: allowed
++
++  - id: payments-daily-total
++    title: Payments over 5,000 USD, EUR or GBP in a day need approval
++    why: Many charges just under the limit for one payment add up to the same loss as one large one. Each currency has its own total; amounts are in cents.
++    risk: high
++    match:
++      - method: POST
++        path: /v1/payment_intents
++      - method: POST
++        path: /v1/charges
++    when:
++      - field: currency
++        op: in
++        value: [usd, eur, gbp]
++    limit:
++      sum: amount
++      max: 500000
++      window: 24h
++    action: require_approval
++    examples:
++      - call: POST /v1/payment_intents
++        body: { amount: 99000, currency: usd }
++        before:
++          - call: POST /v1/payment_intents
++            body: { amount: 99000, currency: usd }
++            times: 5
++            ago: 1m
++        expect: require_approval
++      - call: POST /v1/payment_intents
++        body: { amount: 99000, currency: usd }
++        before:
++          - call: POST /v1/payment_intents
++            body: { amount: 99000, currency: usd }
++            times: 4
++            ago: 1m
++        expect: allowed
++
++  - id: subscriptions-need-approval
++    title: Starting or changing a subscription needs approval
++    why: The first invoice can be charged to the card on file at once and again every period, for any amount, without a payment being created directly.
++    risk: high
++    match:
++      - method: POST
++        path: /v1/subscriptions
++      - method: POST
++        path: /v1/subscriptions/{subscription_exposed_id}
++      - method: POST
++        path: /v1/customers/{customer}/subscriptions
++      - method: POST
++        path: /v1/customers/{customer}/subscriptions/{subscription_exposed_id}
++      - method: POST
++        path: /v1/subscription_items
++      - method: POST
++        path: /v1/subscription_items/{item}
++      - method: POST
++        path: /v1/subscription_schedules
++      - method: POST
++        path: /v1/subscription_schedules/{schedule}
++    action: require_approval
++    examples:
++      - call: POST /v1/subscriptions
++        body: { customer: cus_123 }
++        expect: require_approval
++      - call: POST /v1/subscription_items/si_123
++        body: { quantity: 500 }
++        expect: require_approval
++      - call: GET /v1/subscriptions/sub_123
++        expect: allowed
++
++  - id: customer-credits-need-approval
++    title: Crediting a customer's balance needs approval
++    why: A negative balance transaction is credit the customer spends on the next invoices, so it gives money away the way a credit note does.
++    risk: high
++    match:
++      - method: POST
++        path: /v1/customers/{customer}/balance_transactions
++    when:
++      - field: amount
++        op: lt
++        value: 0
++    action: require_approval
++    examples:
++      - call: POST /v1/customers/cus_123/balance_transactions
++        body: { amount: -500000, currency: usd }
++        expect: require_approval
++      - call: POST /v1/customers/cus_123/balance_transactions
++        body: { amount: 2000, currency: usd }
++        expect: allowed
++
++  - id: customer-balance-edits-need-approval
++    title: Writing a credit into a customer's balance needs approval
++    why: Setting a negative balance on the customer gives the same credit as a balance transaction, through the ordinary customer update.
++    risk: high
++    match:
++      - method: POST
++        path: /v1/customers
++      - method: POST
++        path: /v1/customers/{customer}
++    when:
++      - field: balance
++        op: lt
++        value: 0
++    action: require_approval
++    examples:
++      - call: POST /v1/customers/cus_123
++        body: { balance: -500000 }
++        expect: require_approval
++      - call: POST /v1/customers/cus_123
++        body: { name: Ada }
++        expect: allowed
++
++  - id: payout-destination-in-account-update-needs-approval
++    title: Setting a connected account's bank account in an account update needs approval
++    why: The account update takes a new external account too, so it changes where payouts go without the external accounts endpoints.
++    risk: critical
++    match:
++      - method: POST
++        path: /v1/accounts/{account}
++    when:
++      - field: external_account
++        op: neq
++        value: ""
++    action: require_approval
++    examples:
++      - call: POST /v1/accounts/acct_123
++        body: { external_account: btok_123 }
++        expect: require_approval
++      - call: POST /v1/accounts/acct_123
++        body: { email: owner@example.com }
++        expect: allowed

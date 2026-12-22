@@ -97,3 +97,6 @@ table.suite td a:hover { text-decoration: underline; }
 .timeline li.is-wait::before { background: #B8860B; }
 .mail-list details summary { cursor: pointer; }
 .mail-list pre { white-space: pre-wrap; font: 400 12.5px/1.5 var(--mono); background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; margin: 8px 0 0; overflow-wrap: anywhere; }
+.dp-h { font-size: 16px; font-weight: 600; margin: 26px 0 0; }
+.dp-how { margin: 14px 0 0; }
+.paid { margin: 4px 0 0; font-size: 14.5px; font-weight: 600; }

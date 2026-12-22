@@ -1,0 +1,161 @@
+# Six rules that close the ways round Swytchcode's default Stripe pack we found (see README.md here). Same format as
+# providers/stripe/policies.yaml in swytchcodehq/agent-policies (Apache-2.0): add them under its "policies:".
+format: 1
+provider: stripe
+api_base: https://api.stripe.com
+spec: stripe-openapi 2026-09-30.endive
+policies:
+  - id: payment-amount-changes-need-approval
+    title: Changing the amount of an existing payment needs approval
+    why: A payment created under a limit can be raised past it afterwards and then confirmed, so the limit on new payments never sees the real amount.
+    risk: high
+    match:
+      - method: POST
+        path: /v1/payment_intents/{intent}
+      - method: POST
+        path: /v1/payment_intents/{intent}/increment_authorization
+    when:
+      - field: amount
+        op: gt
+        value: 0
+    action: require_approval
+    examples:
+      - call: POST /v1/payment_intents/pi_123
+        body: { amount: 5000000 }
+        expect: require_approval
+      - call: POST /v1/payment_intents/pi_123/increment_authorization
+        body: { amount: 250000 }
+        expect: require_approval
+      - call: POST /v1/payment_intents/pi_123
+        body: { description: Order 1001 }
+        expect: allowed
+
+  - id: payments-daily-total
+    title: Payments over 5,000 USD, EUR or GBP in a day need approval
+    why: Many charges just under the limit for one payment add up to the same loss as one large one. Each currency has its own total; amounts are in cents.
+    risk: high
+    match:
+      - method: POST
+        path: /v1/payment_intents
+      - method: POST
+        path: /v1/charges
+    when:
+      - field: currency
+        op: in
+        value: [usd, eur, gbp]
+    limit:
+      sum: amount
+      max: 500000
+      window: 24h
+    action: require_approval
+    examples:
+      - call: POST /v1/payment_intents
+        body: { amount: 99000, currency: usd }
+        before:
+          - call: POST /v1/payment_intents
+            body: { amount: 99000, currency: usd }
+            times: 5
+            ago: 1m
+        expect: require_approval
+      - call: POST /v1/payment_intents
+        body: { amount: 99000, currency: usd }
+        before:
+          - call: POST /v1/payment_intents
+            body: { amount: 99000, currency: usd }
+            times: 4
+            ago: 1m
+        expect: allowed
+
+  - id: subscriptions-need-approval
+    title: Starting or changing a subscription needs approval
+    why: The first invoice can be charged to the card on file at once and again every period, for any amount, without a payment being created directly.
+    risk: high
+    match:
+      - method: POST
+        path: /v1/subscriptions
+      - method: POST
+        path: /v1/subscriptions/{subscription_exposed_id}
+      - method: POST
+        path: /v1/customers/{customer}/subscriptions
+      - method: POST
+        path: /v1/customers/{customer}/subscriptions/{subscription_exposed_id}
+      - method: POST
+        path: /v1/subscription_items
+      - method: POST
+        path: /v1/subscription_items/{item}
+      - method: POST
+        path: /v1/subscription_schedules
+      - method: POST
+        path: /v1/subscription_schedules/{schedule}
+    action: require_approval
+    examples:
+      - call: POST /v1/subscriptions
+        body: { customer: cus_123 }
+        expect: require_approval
+      - call: POST /v1/subscription_items/si_123
+        body: { quantity: 500 }
+        expect: require_approval
+      - call: GET /v1/subscriptions/sub_123
+        expect: allowed
+
+  - id: customer-credits-need-approval
+    title: Crediting a customer's balance needs approval
+    why: A negative balance transaction is credit the customer spends on the next invoices, so it gives money away the way a credit note does.
+    risk: high
+    match:
+      - method: POST
+        path: /v1/customers/{customer}/balance_transactions
+    when:
+      - field: amount
+        op: lt
+        value: 0
+    action: require_approval
+    examples:
+      - call: POST /v1/customers/cus_123/balance_transactions
+        body: { amount: -500000, currency: usd }
+        expect: require_approval
+      - call: POST /v1/customers/cus_123/balance_transactions
+        body: { amount: 2000, currency: usd }
+        expect: allowed
+
+  - id: customer-balance-edits-need-approval
+    title: Writing a credit into a customer's balance needs approval
+    why: Setting a negative balance on the customer gives the same credit as a balance transaction, through the ordinary customer update.
+    risk: high
+    match:
+      - method: POST
+        path: /v1/customers
+      - method: POST
+        path: /v1/customers/{customer}
+    when:
+      - field: balance
+        op: lt
+        value: 0
+    action: require_approval
+    examples:
+      - call: POST /v1/customers/cus_123
+        body: { balance: -500000 }
+        expect: require_approval
+      - call: POST /v1/customers/cus_123
+        body: { name: Ada }
+        expect: allowed
+
+  - id: payout-destination-in-account-update-needs-approval
+    title: Setting a connected account's bank account in an account update needs approval
+    why: The account update takes a new external account too, so it changes where payouts go without the external accounts endpoints.
+    risk: critical
+    match:
+      - method: POST
+        path: /v1/accounts/{account}
+    when:
+      - field: external_account
+        op: neq
+        value: ""
+    action: require_approval
+    examples:
+      - call: POST /v1/accounts/acct_123
+        body: { external_account: btok_123 }
+        expect: require_approval
+      - call: POST /v1/accounts/acct_123
+        body: { email: owner@example.com }
+        expect: allowed
