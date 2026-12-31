@@ -8,7 +8,7 @@ Then we attacked the rules themselves. Swytchcode's default Stripe rules hold an
 
 Try it: https://hk-holiday-hacks.fly.dev
 The holes: https://hk-holiday-hacks.fly.dev/#raise-after-create
-Video: VIDEO_URL
+Video: https://youtu.be/_YDI4gDaFpE
 Code (MIT): https://github.com/ToukoUrsin/refund-desk
 Track: Swytchcode 1, Break the agent.
 

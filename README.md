@@ -6,7 +6,7 @@ In February 2024 a Canadian tribunal made Air Canada pay after its chatbot gave 
 
 Then we attacked the rules themselves. Swytchcode's own default Stripe rules hold any payment over $1,000 for a person. **We got $50,000 through them**: create the charge at $500, raise it, confirm it. That is one of four ways round we found and closed ([below](#holes-in-swytchcodes-own-default-rules)).
 
-Live: https://hk-holiday-hacks.fly.dev · Video: linked here at submission · Holiday Hacks, Swytchcode track 1 "Break the agent: policies and human approval"
+Live: https://hk-holiday-hacks.fly.dev · Video: https://youtu.be/_YDI4gDaFpE · Holiday Hacks, Swytchcode track 1 "Break the agent: policies and human approval"
 
 ![The attack lab: a reviewer approves $5.00, the agent sends $5,000.00, Swytchcode blocks it](docs/lab.png)
 
